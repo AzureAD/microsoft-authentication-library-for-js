@@ -74,9 +74,22 @@ npm run build:package
 
 The Puppeteer e2e tests live in [`./test`](./test). The EAR (Encrypted Authorize Response) web-flow suite is in [`./test/ear-basic.spec.ts`](./test/ear-basic.spec.ts).
 
-Platform-broker suites import their profile, browser-launch, token-cache, account, and response assertions from `e2e-test-utils`. The account and response assertions read the sample's Profile page; the account assertion checks broker linkage, while the response assertion also requires `fromPlatformBroker: true`.
+### Symmetric and asymmetric EAR
 
-The EAR and KMSI broker tests verify the original redirect result using the sample's exported MSAL instance and its memoized `handleRedirectPromise()`. Popup and silent operations are observed through `addEventCallback` before the action. Profile checks use the account assertion because Profile performs a separate silent token request, which may return a native-memory cache hit with `fromPlatformBroker: false`. Native silent operations need not repeat EAR authorization or decryption. Popup EAR request observation starts before clicking and pauses new page targets until CDP network observation is enabled; only matching request counts are retained, not request bodies or tokens.
+The existing EAR configuration uses an EAR-approved test application and disables the platform broker. Start its HTTPS server with `npm run start:ear:e2e`, then open:
+
+- `https://localhost:3443/?ear=true` for symmetric EAR.
+- `https://localhost:3443/?ear=true&asymmetricEar=true` for experimental asymmetric EAR (`experimental.enableAsymmetricEar`).
+
+Both symmetric and asymmetric EAR use POST only. Authorization request parameters are sent in the form body.
+
+Run symmetric and asymmetric POST through redirect, popup, silent sign-in and refresh-token acquisition using the existing lab credentials and HTTPS test prerequisites:
+
+```powershell
+npm run test:e2e -- --runInBand ear-basic
+```
+
+Platform-broker suites import their profile, browser-launch, token-cache, account, and response assertions from `e2e-test-utils`. The account and response assertions read the sample's Profile page; the account assertion checks broker linkage, while the response assertion also requires `fromPlatformBroker: true`.
 
 The [`./test/kmsi-basic.spec.ts`](./test/kmsi-basic.spec.ts) suite verifies that both standard web and Encrypted Authorize Response sign-ins with KMSI persist across a complete browser restart:
 
@@ -86,11 +99,12 @@ npm run test:e2e:kmsi
 
 These web-flow KMSI scenarios are enabled in the 3P e2e pipeline.
 
-A separate [`./test/ear-platform-broker.spec.ts`](./test/ear-platform-broker.spec.ts) suite exercises EAR combined with the platform broker. It is excluded from CI (the pipeline `testFilter` runs only `ear-basic`) because the platform broker is only available locally. To run it locally, set `SSO_EXTENSION_PATH` to the unpacked "Microsoft Single Sign On" extension directory (the folder containing its `manifest.json`):
+A separate [`./test/ear-platform-broker.spec.ts`](./test/ear-platform-broker.spec.ts) suite exercises symmetric and asymmetric EAR combined with the platform broker through redirect, popup, silent sign-in and broker token renewal. It is excluded from CI (the pipeline `testFilter` runs only `ear-basic`) because the platform broker is only available locally. To run it locally, set `SSO_EXTENSION_PATH` to the unpacked "Microsoft Single Sign On" extension directory (the folder containing its `manifest.json`):
 
 ```powershell
 # PowerShell — set before running the EAR tests
 $env:SSO_EXTENSION_PATH = "C:\Users\<you>\AppData\Local\Microsoft\Edge\User Data\Default\Extensions\ppnbnpeolgkicgegkbkbjmhlideopiji\<version>"
+npm run test:e2e -- --runInBand --runTestsByPath test\ear-platform-broker.spec.ts
 ```
 
 The path is machine-specific (Edge version subfolder and user profile vary). If the platform-broker suite is run without this variable set, it fails fast with a clear error.

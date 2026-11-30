@@ -70,7 +70,6 @@ export {
 export {
     createPlatformBrokerProfile,
     launchPlatformBrokerBrowser,
-    observePopupEarRequests,
     PLATFORM_LOGIN_TIMEOUT,
     removePlatformBrokerProfile,
     verifyPlatformBrokerAccount,
