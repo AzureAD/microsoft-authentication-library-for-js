@@ -46,7 +46,8 @@ export class AuthenticationHeaderParser {
         if (authenticationInfo) {
             const authenticationInfoChallenges =
                 this.parseChallenges<AuthenticationInfoChallenges>(
-                    authenticationInfo
+                    authenticationInfo,
+                    HeaderNames.AuthenticationInfo
                 );
             if (authenticationInfoChallenges.nextnonce) {
                 return authenticationInfoChallenges.nextnonce;
@@ -66,7 +67,7 @@ export class AuthenticationHeaderParser {
             const wwwAuthenticateChallenges =
                 this.parseChallenges<WWWAuthenticateChallenges>(
                     wwwAuthenticate,
-                    true
+                    HeaderNames.WWWAuthenticate
                 );
             if (wwwAuthenticateChallenges.nonce) {
                 return wwwAuthenticateChallenges.nonce;
@@ -87,10 +88,16 @@ export class AuthenticationHeaderParser {
     /**
      * Parses an HTTP header's challenge set into a key/value map.
      * @param header
-     * @param isWwwAuthenticate - Whether the header requires a leading authentication scheme.
+     * @param headerName - Identifies the authentication-header format to parse.
      * @returns
      */
-    private parseChallenges<T>(header: string, isWwwAuthenticate = false): T {
+    private parseChallenges<T>(
+        header: string,
+        headerName:
+            | typeof HeaderNames.AuthenticationInfo
+            | typeof HeaderNames.WWWAuthenticate
+    ): T {
+        const isWwwAuthenticate = headerName === HeaderNames.WWWAuthenticate;
         /*
          * WWW-Authenticate starts with a scheme followed by whitespace.
          * Authentication-Info has no scheme, but we also accept its legacy "PoP " prefix.
