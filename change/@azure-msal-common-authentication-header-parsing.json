@@ -1,6 +1,6 @@
 {
     "type": "patch",
-    "comment": "Preserve opaque nonce values and correctly parse authentication header parameters and PoP challenge boundaries.",
+    "comment": "Preserve opaque nonce values and correctly parse authentication header parameters and PoP challenge boundaries. [#9015](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9015)",
     "packageName": "@azure/msal-common",
     "email": "hemoral@microsoft.com",
     "dependentChangeType": "patch"
