@@ -1,0 +1,7 @@
+{
+    "type": "patch",
+    "comment": "Preserve opaque nonce values and correctly parse authentication header parameters and PoP challenge boundaries.",
+    "packageName": "@azure/msal-common",
+    "email": "hemoral@microsoft.com",
+    "dependentChangeType": "patch"
+}
