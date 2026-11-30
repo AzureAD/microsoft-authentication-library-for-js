@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796067512080,
+  "lastUpdate": 1796069587535,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25405,6 +25405,44 @@ window.BENCHMARK_DATA = {
             "range": "±1.12%",
             "unit": "ops/sec",
             "extra": "230 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lalima.sharda@gmail.com",
+            "name": "Lalima Sharda",
+            "username": "lalimasharda"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b1d5000b0c4135f6cf0caed738a175fa8fc4a007",
+          "message": "Document trusted redirect destinations in MSAL Browser (#9006)\n\n## Summary\n\n- Document that `redirectStartPage` and `mainWindowRedirectUri` must use\napplication-controlled, trusted destinations.\n- Clarify that query parameters and other input the application does not\nfully control must be validated before use.\n- Describe HTTP(S) and same-origin validation for in-app return\nnavigation, with a fixed application-controlled fallback.\n- Update the public API comments and navigation/logout guides without\nchanging runtime behavior.\n\n## Validation\n\n- Common and Browser builds passed (`npm run build:all`).\n- Browser lint and formatting checks passed (lint reports three existing\nwarnings).\n- Browser unit tests passed: 133 suites, 3,344 tests passed, three\nskipped, two todo.\n- API Extractor and Beachball checks passed.\n- Validated all 11 repository links and anchors in the modified guides.\n- Confirmed the API comment changes leave emitted runtime code\nunchanged.\n\n```text\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: docs\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n```\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCopilot-Session: 920e91d1-c584-40a7-a93f-f2e5aadbd93d",
+          "timestamp": "2026-11-30T20:03:37Z",
+          "tree_id": "56fd5b900a10770d856b5a13059f1b18c41645e3",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/b1d5000b0c4135f6cf0caed738a175fa8fc4a007"
+        },
+        "date": 1796069583448,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 461486,
+            "range": "±1.01%",
+            "unit": "ops/sec",
+            "extra": "224 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 461178,
+            "range": "±0.73%",
+            "unit": "ops/sec",
+            "extra": "232 samples"
           }
         ]
       }
