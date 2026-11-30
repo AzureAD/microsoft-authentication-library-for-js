@@ -46,11 +46,11 @@ export function launchBrowser(): Promise<Browser> {
     });
 }
 
-export function launchKmsiBrowserContext(
+export async function launchKmsiBrowserContext(
     userDataDir: string
 ): Promise<BrowserContext> {
     return chromium.launchPersistentContext(userDataDir, {
-        executablePath: puppeteer.executablePath(),
+        executablePath: await puppeteer.executablePath(),
         headless: process.env["HEADLESS"] !== "false",
         ignoreHTTPSErrors: true,
     });
