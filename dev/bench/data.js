@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796069587535,
+  "lastUpdate": 1796080162210,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25443,6 +25443,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.73%",
             "unit": "ops/sec",
             "extra": "232 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "hemoral@microsoft.com",
+            "name": "Hector Morales",
+            "username": "hectormmg"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "d37bbb1ede2044c7ad3c84085b833609e6f29b2e",
+          "message": "AB#3825721: Correct authentication-header parsing reliability (#9015)\n\n## Summary\n\nCorrect SHR/PoP nonce extraction without changing the public API:\n\n- Preserve the complete nonce value, including equals signs and base64\npadding.\n- Parse scheme-less and legacy PoP-prefixed `Authentication-Info`\nparameters regardless of order or syntax whitespace.\n- Respect PoP challenge boundaries in `WWW-Authenticate`, including when\nanother challenge appears first.\n- Handle quoted commas and HTTP quoted-pair escapes while preserving\nopaque percent sequences and apostrophes.\n- Preserve header precedence and established missing/invalid-header\nerrors.\n\nIncludes focused regression coverage and a patch changefile.\n\n## Tracking\n\nAB#3825721 - Correct authentication-header parsing reliability.\n\nSupersedes #9010 with a fresh implementation.\n\n## Validation\n\n- `msal-common`: build, lint, formatting, API Extractor, and all 1,611\nunit tests passed.\n- Independent adversarial review exercised challenge boundaries,\nmalformed quoting, duplicate/empty parameters, and header precedence; no\nhigh-confidence newly introduced correctness defects were found.\n- Parser-level nonce-padding and parameter-order regression cases\npassed. Live resource-server end-to-end authentication was not\nexercised.\n\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: bug\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#3825721\n<!-- END pr-telemetry -->\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCopilot-Session: 4faa5b14-e5a6-4512-8f93-ee1c3b12c7b0",
+          "timestamp": "2026-11-30T14:59:40-08:00",
+          "tree_id": "83a001641a3c63246685f2249a7c785f85f939c6",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/d37bbb1ede2044c7ad3c84085b833609e6f29b2e"
+        },
+        "date": 1796080158610,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 459402,
+            "range": "±1.23%",
+            "unit": "ops/sec",
+            "extra": "224 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 471810,
+            "range": "±0.93%",
+            "unit": "ops/sec",
+            "extra": "233 samples"
           }
         ]
       }
