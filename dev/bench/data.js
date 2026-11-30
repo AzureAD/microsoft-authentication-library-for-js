@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795040175958,
+  "lastUpdate": 1796067512080,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25367,6 +25367,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.89%",
             "unit": "ops/sec",
             "extra": "233 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lalima.sharda@gmail.com",
+            "name": "Lalima Sharda",
+            "username": "lalimasharda"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "31581d23f2466fe0c7ab13cd7555e402bcd22fe7",
+          "message": "Upgrade Zod to the latest stable version (#9008)\n\n## Summary\n\nUpgrade every locked Zod copy to 4.6.7, the latest stable release, to\nremediate\n[GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5).\nVersions below 4.6.6 are affected.\n\n- Upgrade Puppeteer to 25.18.1 so its Chromium BiDi dependency supports\nZod 4 instead of retaining vulnerable Zod 3.\n- Resolve Zod 4.6.7 through parent dependencies without a Zod override.\nUpdate locked Angular CLI to 22.3.0, which requires Zod 4.6.7; keep the\nfour existing Angular CLI manifest ranges unchanged.\n- Preserve Jest 29 compatibility with a shared Node-native Puppeteer\nloader and TypeScript 5.9.3 for E2E transforms.\n- Await Puppeteer's asynchronous executable-path lookup in the NAA\nbrowser-restart test.\n\nPuppeteer 25 declares Node >=22.12.0. MSAL-Node validation retains Node\n20, 22, and 24. Node 20.20.2 passes shared-loader, real Chrome CDP/BiDi,\nZod rejection, and E2E suite-loading checks. Published MSAL library\nsource and public APIs are unchanged.\n\nRelated dependency update: #8988.\n\n## Validation\n\n- `npm ci --dry-run --ignore-scripts` accepts the root and standalone\nE2E utility lockfiles.\n- `npm ls zod --all` resolves only Zod 4.6.7.\n- `npm run build:all --workspace=lib/msal-angular` and the Angular\nstandalone production build pass with Node 24 and Angular CLI 22.3.0,\nincluding msal-common and msal-browser.\n- TypeScript checks pass for LegacyPollingSample, NestedAuthAppSample,\nPocdSample, and UntrustedTopFrameSample using the shared E2E compiler.\n- Jest 29 smoke tests pass for constrained-collection early rejection\nand real Chrome browser automation over CDP and WebDriver BiDi.\n- Prettier checks and `git diff --check` pass for the changed files.\n\nFull account-dependent authentication E2E suites were not run.\n\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: security\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n\n---------\n\nCopilot-Session: 4f06744a-e0b6-40e5-9986-2484d5ca6353",
+          "timestamp": "2026-11-30T11:29:44-08:00",
+          "tree_id": "800ccad4d6c10427ef22983bb05d8a60101d2ad6",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/31581d23f2466fe0c7ab13cd7555e402bcd22fe7"
+        },
+        "date": 1796067509002,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 669352,
+            "range": "±1.09%",
+            "unit": "ops/sec",
+            "extra": "232 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 662485,
+            "range": "±1.12%",
+            "unit": "ops/sec",
+            "extra": "230 samples"
           }
         ]
       }
