@@ -15,7 +15,6 @@
         "typescript": "^5.9.3"
     },
     "overrides": {
-        "zod": "4.6.7",
         "get-uri": {
             "basic-ftp": "6.2.2"
         }
