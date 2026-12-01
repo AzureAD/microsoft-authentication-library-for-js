@@ -439,7 +439,7 @@ export type Configuration = {
 function createGuid(): string;
 
 // @public
-export function createNestablePublicClientApplication(configuration: Configuration, correlationId?: string, pcaFactory?: (configuration: Configuration, controller: IController) => IPublicClientApplication): Promise<IPublicClientApplication>;
+export function createNestablePublicClientApplication(configuration: Configuration, correlationId?: string, pcaFactory?: (configuration: Configuration, controller: IController) => IPublicClientApplication, standardPcaFactory?: (configuration: Configuration) => IPublicClientApplication): Promise<IPublicClientApplication>;
 
 // @public
 export function createStandardPublicClientApplication(configuration: Configuration): Promise<IPublicClientApplication>;

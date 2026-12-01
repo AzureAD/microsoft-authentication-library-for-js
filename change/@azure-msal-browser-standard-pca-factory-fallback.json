@@ -1,0 +1,7 @@
+{
+    "type": "minor",
+    "comment": "Add optional standardPcaFactory parameter to createNestablePublicClientApplication for standard-controller fallback",
+    "packageName": "@azure/msal-browser",
+    "email": "kshabelko@microsoft.com",
+    "dependentChangeType": "patch"
+}
