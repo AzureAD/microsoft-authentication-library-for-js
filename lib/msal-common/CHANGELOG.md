@@ -1,8 +1,20 @@
 # Change Log - @azure/msal-common
 
-<!-- This log was last generated on Wed, 18 Nov 2026 21:34:22 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 01 Dec 2026 20:51:38 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 16.18.0
+
+Tue, 01 Dec 2026 20:51:38 GMT
+
+### Minor changes
+
+- Add opaque DPoP nonce forwarding and version-aware resource proof support (AB#3677519) [#8819](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8819) (hemoral@microsoft.com)
+
+### Patches
+
+- Preserve opaque nonce values and correctly parse authentication header parameters and PoP challenge boundaries. [#9015](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9015) (hemoral@microsoft.com)
 
 ## 16.17.0
 
