@@ -1,6 +1,6 @@
 {
     "type": "minor",
-    "comment": "Add optional standardPcaFactory parameter to createNestablePublicClientApplication for standard-controller fallback",
+    "comment": "Add optional standardPcaFactory parameter to createNestablePublicClientApplication for standard-controller fallback [#9017](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9017)",
     "packageName": "@azure/msal-browser",
     "email": "kshabelko@microsoft.com",
     "dependentChangeType": "patch"
