@@ -1,8 +1,16 @@
 # Change Log - @azure/msal-node
 
-<!-- This log was last generated on Wed, 18 Nov 2026 21:34:22 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 01 Dec 2026 00:08:15 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 7.2.4
+
+Tue, 01 Dec 2026 00:08:15 GMT
+
+### Patches
+
+- Bump @azure/msal-common to v16.18.0
 
 ## 7.2.3
 
