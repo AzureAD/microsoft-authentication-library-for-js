@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796080162210,
+  "lastUpdate": 1796166015187,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25481,6 +25481,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.93%",
             "unit": "ops/sec",
             "extra": "233 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "kshabelko@microsoft.com",
+            "name": "Konstantin",
+            "username": "konstantin-msft"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "5b787c87eee8539e12fbd77a407c4cfd8b5f79f5",
+          "message": "Add optional standardPcaFactory fallback to createNestablePublicClientApplication (#9017)\n\n<!-- copilot-assessment:v1 -->\n### Agent assessment\n\nSelf-reported assessment, not an independent review.\n\nAssessed revision: `65deeba119f08b16fce3b54d99d9909d89471034`\n\n| Dimension | Assessment | Rationale |\n|---|---|---|\n| Change confidence | 9.5/10 | ↑ Purely additive `standardPcaFactory`\nparameter preserves existing behavior when omitted.<br>↑\n`NestedAppAuthController.initialize()` now wraps\n`browserStorage.initialize()` in an `InitializeClientApplication` root\nmeasurement (`nestedAppAuthRequest: true, bridgeType: \"NAA\"`, discarding\non error), matching `StandardController.initialize()` so sub-operations\ninside `LocalStorage.initialize()` do not emit orphan root events before\n`LocalStorage.initialized = true`.<br>↑ `build:all`, `apiExtractor`,\n`lint`, `format:check`, `beachball:check`, all 133 `@azure/msal-browser`\nJest suites (3,437 passed), and all 25 `@azure/msal-browser-1p` Jest\nsuites (739 passed, including real encrypted `localStorage` regression\ntests for both NAA-positive and fallback paths) pass.<br>↓ CI checks for\nthe latest push `65deeba11` are still pending. |\n| Diagnosis confidence | 10/10 | ↑ Reproduced both `BrowserAuthError:\nuninitialized_public_client_application` failure paths in automated\n`localStorage` tests: (1) NAA-positive path emitting orphan\n`Base64Decode` mid-`LocalStorage.initialize()` before\n`LocalStorage.initialized = true`, and (2) fallback path leaving the\nwrapper PCA uninitialized when `pcaFactory` is bypassed. |\n| Evidence fit | 10/10 | ↑ Matches the incident owner's confirmed stack\n(`LocalStorage.getUserData()` via `getAllAccounts()` ->\n`BrowserCacheManager.getAccount()`, rejecting\n`createNestablePublicClientApplication()` during Hosted Calendar startup\non MSAL 5.30.0) across both NAA and standard-fallback paths. |\n<!-- /copilot-assessment -->\n\n## Summary\n- Add an optional, backwards-compatible `standardPcaFactory?:\n(configuration: Configuration) => IPublicClientApplication` parameter to\n`createNestablePublicClientApplication` in `@azure/msal-browser`.\n- When `nestedAppAuth.isAvailable()` is `false` and `standardPcaFactory`\nis provided, instantiate the PCA via `standardPcaFactory(configuration)`\nand initialize it with `correlationId ? { correlationId } : undefined`\n(avoiding `window.crypto` calls in non-browser/SSR environments).\n- When `standardPcaFactory` is omitted, behavior is unchanged\n(`createStandardPublicClientApplication(configuration)`).\n- Wrap `this.browserStorage.initialize(initCorrelationId)` in\n`NestedAppAuthController.initialize()` with a root\n`InitializeClientApplication` measurement (`nestedAppAuthRequest: true`,\n`bridgeType: \"NAA\"`, `InitializeCache` sub-measurement, `discard()` on\nerror), matching `StandardController.initialize()` so internal\n`LocalStorage.initialize()` operations (`Base64Decode`, `GenerateHKDF`,\n`ImportExistingCache`, etc.) are recorded as sub-measurements rather\nthan emitting orphan root events while `LocalStorage.initialized` is\nstill `false`.\n- Update `apiReview/msal-browser.api.md`, document `standardPcaFactory`\nwith a wrapper/subclass example in\n`lib/msal-browser/docs/initialization.md`, add unit tests in\n`createNestablePublicClientApplication.spec.ts` and\n`NestedAppAuthController.spec.ts`, and add a minor changefile.\n\n## Motivation\nWrapper packages (such as `@azure/msal-browser-1p`) attach a performance\ncallback to a shared `BrowserPerformanceClient` that queries\n`getActiveAccount()` / `getAllAccounts()` for data-boundary routing. Two\ninitialization bugs caused `BrowserAuthError:\nuninitialized_public_client_application` in `LocalStorage.getUserData()`\nwhen persisted `localStorage` accounts were present:\n1. **NAA-positive path:** `NestedAppAuthController.initialize()` did not\nstart an `InitializeClientApplication` root measurement, causing\n`LocalStorage.initialize()`'s internal `invoke(base64DecToArr,\nBase64Decode)` to emit immediately as a standalone root event before\n`LocalStorage.initialized = true`.\n2. **Standard fallback path:** When NAA was unavailable,\n`createNestablePublicClientApplication` ignored `pcaFactory` and\ninitialized a separate base `PublicClientApplication`, leaving the\nwrapper PCA uninitialized when `InitializeClientApplication` fired on\nthe shared `BrowserPerformanceClient`.\n\n## Validation\n- `npm run build:all` (`@azure/msal-common` + `@azure/msal-browser`)\n- `npm run apiExtractor`\n- `npm run lint` (0 errors)\n- `npm run format:check`\n- `npm test` (133/133 suites, 3,437 passed)\n- `npm run beachball:check`\n\n---------\n\nCo-authored-by: Copilot App <223556219+Copilot@users.noreply.github.com>",
+          "timestamp": "2026-12-01T14:50:52-08:00",
+          "tree_id": "f5994a1f8004933529db74b573c5b7138acfd3b2",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/5b787c87eee8539e12fbd77a407c4cfd8b5f79f5"
+        },
+        "date": 1796166011761,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 574186,
+            "range": "±1.10%",
+            "unit": "ops/sec",
+            "extra": "233 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 558659,
+            "range": "±1.09%",
+            "unit": "ops/sec",
+            "extra": "227 samples"
           }
         ]
       }
