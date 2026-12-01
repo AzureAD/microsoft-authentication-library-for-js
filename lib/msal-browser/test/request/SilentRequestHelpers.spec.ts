@@ -10,6 +10,7 @@ import {
     StubPerformanceClient,
     getRequestThumbprint,
 } from "@azure/msal-common/browser";
+import { PlatformAuthDOMHandler } from "../../src/broker/nativeBroker/PlatformAuthDOMHandler.js";
 import { PlatformAuthExtensionHandler } from "../../src/broker/nativeBroker/PlatformAuthExtensionHandler.js";
 import { buildConfiguration } from "../../src/config/Configuration.js";
 import {
@@ -74,8 +75,9 @@ describe("silent request preparation", () => {
             },
             input.account.homeAccountId
         );
-        expect(JSON.parse(prepared.key)).toEqual({
+        expect(JSON.parse(prepared.key!)).toEqual({
             ...originalThumbprint,
+            accountTenantId: input.account.tenantId,
             forceRefresh: true,
             cacheLookupPolicy: CacheLookupPolicy.Default,
             extraParameters: [["custom", "value"]],
@@ -85,6 +87,35 @@ describe("silent request preparation", () => {
         expect(prepared.account).toBe(input.account);
         expect(input.request.account).toBeUndefined();
         expect(input.request.correlationId).toBeUndefined();
+    });
+
+    it("distinguishes web requests for different account tenants", () => {
+        const baseline = prepareWebSilentRequest(input);
+        const prepared = prepareWebSilentRequest({
+            ...input,
+            account: {
+                ...input.account,
+                tenantId: "guest-tenant",
+            },
+        });
+
+        expect(prepared.key).not.toBe(baseline.key);
+    });
+
+    it("does not include DPoP nonce state in the web request key", () => {
+        input.request = {
+            scopes: ["User.Read"],
+            authenticationScheme: Constants.AuthenticationScheme.DPOP,
+            resourceRequestMethod: "GET",
+            resourceRequestUri: "https://api.contoso.com/resource",
+        };
+
+        const prepared = prepareWebSilentRequest(input);
+
+        expect(JSON.parse(prepared.key!)).not.toHaveProperty(
+            "dpopNonceGeneration"
+        );
+        expect(prepared.key).not.toContain("opaque-nonce");
     });
 
     it.each([
@@ -169,8 +200,8 @@ describe("silent request preparation", () => {
             storeInCache: { accessToken: false },
         };
         const prepared = preparePlatformSilentRequest(input);
-        expect(prepared.key.startsWith("platform:")).toBe(true);
-        const key = JSON.parse(prepared.key.slice("platform:".length));
+        expect(prepared.key!.startsWith("platform:")).toBe(true);
+        const key = JSON.parse(prepared.key!.slice("platform:".length));
         expect(key).toMatchObject({
             accountId: input.account.nativeAccountId,
             homeAccountIdentifier: input.account.homeAccountId,
@@ -256,16 +287,45 @@ describe("silent request preparation", () => {
             logger,
             performanceClient
         );
-        expect(prepared.key.startsWith("platform:")).toBe(true);
+        expect(prepared.key!.startsWith("platform:")).toBe(true);
         expect(prepared.request).not.toBe(input.request);
         expect(prepared.account).toBe(prepared.request.account);
     });
 
-    it.each([
-        Constants.AuthenticationScheme.DPOP,
-        Constants.AuthenticationScheme.SSH,
-    ])("keeps web preparation for unsupported broker scheme %s", (scheme) => {
-        input.request.authenticationScheme = scheme;
+    it("does not create a deduplication key for platform DPoP", () => {
+        input.request.authenticationScheme =
+            Constants.AuthenticationScheme.DPOP;
+        const prepared = resolveSilentRequestPreparation(
+            input,
+            provider,
+            logger,
+            performanceClient
+        );
+        expect(prepared.key).toBeUndefined();
+        expect(prepared.request).not.toBe(input.request);
+        expect(prepared.account).toBe(prepared.request.account);
+    });
+
+    it("selects broker DPoP preparation when the DOM provider is active", () => {
+        input.request.authenticationScheme =
+            Constants.AuthenticationScheme.DPOP;
+        const prepared = resolveSilentRequestPreparation(
+            input,
+            new PlatformAuthDOMHandler(
+                logger,
+                performanceClient,
+                "test-correlation-id"
+            ),
+            logger,
+            performanceClient
+        );
+        expect(prepared.key).toBeUndefined();
+        expect(prepared.request).not.toBe(input.request);
+        expect(prepared.account).toBe(prepared.request.account);
+    });
+
+    it("keeps web preparation for unsupported broker scheme SSH", () => {
+        input.request.authenticationScheme = Constants.AuthenticationScheme.SSH;
         const prepared = resolveSilentRequestPreparation(
             input,
             provider,
@@ -322,7 +382,7 @@ describe("silent request preparation", () => {
             logger,
             performanceClient
         );
-        expect(broker.key.startsWith("platform:")).toBe(true);
+        expect(broker.key!.startsWith("platform:")).toBe(true);
         expect(web).toEqual(prepareWebSilentRequest(input));
         expect(web.request).toBe(input.request);
         expect(web.account).toBe(input.account);

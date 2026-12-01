@@ -19,10 +19,16 @@ import {
     FlowSubmitSignInPasswordParamsV2,
     FlowSubmitSignUpAttributesParamsV2,
     FlowSignInWithContinuationParamsV2,
+    FlowAuthMethodRegistrationRequiredParamsV2,
+    FlowRegisterAuthMethodParamsV2,
+    FlowVerifyAuthMethodRegistrationParamsV2,
 } from "./parameter/FlowParamsV2.js";
 import {
     createFlowMethodSelectionRequiredResultV2,
     createFlowCodeRequiredResultV2,
+    createFlowExistingAccountCodeRequiredResultV2,
+    createFlowExistingAccountPasswordRequiredResultV2,
+    createFlowExistingAccountStartResultV2,
     createFlowPasswordRequiredResultV2,
     createFlowSignUpPasswordRequiredResultV2,
     createFlowMFARequiredResultV2,
@@ -30,22 +36,29 @@ import {
     createFlowAttributesRequiredResultV2,
     createFlowSignInContinuationRequiredResultV2,
     createFlowCompletedResultV2,
+    createFlowAuthMethodRegistrationRequiredResultV2,
+    createFlowAuthMethodVerificationRequiredResultV2,
     FLOW_CODE_REQUIRED_V2,
-    FLOW_SIGN_IN_CONTINUATION_REQUIRED_V2,
+    FLOW_PASSWORD_REQUIRED_V2,
 } from "./result/FlowActionResultV2.js";
 import type {
-    FlowMethodSelectionRequiredResultV2,
     FlowCodeRequiredResultV2,
-    FlowSignInCodeRequiredResultV2,
-    FlowResetPasswordCodeRequiredResultV2,
-    FlowPasswordRequiredResultV2,
-    FlowSignUpPasswordRequiredResultV2,
-    FlowMFARequiredResultV2,
-    FlowAttributesRequiredResultV2,
-    FlowSignInContinuationRequiredResultV2,
+    FlowExistingAccountChallengeResultV2,
+    FlowExistingAccountStartResultV2,
+    FlowMethodSelectionRequiredResultV2,
     FlowCompletedResultV2,
-    FlowSignUpActionResultV2,
+    FlowSignInContinuationRequiredResultV2,
+    FlowSignInStartResultV2,
+    FlowSignUpStartResultV2,
+    FlowResetPasswordStartResultV2,
+    FlowRequestChallengeResultV2,
+    FlowSubmitNewPasswordResultV2,
+    FlowSubmitSignInPasswordResultV2,
+    FlowSignUpSubmitAttributesResultV2,
+    FlowSignUpVerificationResultV2,
     FlowSubmitCodeResultV2,
+    FlowAuthMethodRegistrationRequiredResultV2,
+    FlowAuthMethodVerificationRequiredResultV2,
 } from "./result/FlowActionResultV2.js";
 import { BrowserConfiguration } from "../../../../config/Configuration.js";
 import { BrowserCacheManager } from "../../../../cache/BrowserCacheManager.js";
@@ -71,23 +84,35 @@ import {
 } from "../../telemetry/FlowApiIdHelperV2.js";
 import {
     AuthenticationFactorV2,
-    ChallengeNextActionV2,
     type ChallengeVerificationResultV2,
-    VerifyNextActionV2,
+    type EnrollmentResultV2,
     type VerifyResultV2,
 } from "../../network_client/custom_auth_api/v2/result/BaseResultsV2.js";
-import { AuthenticationMethodTypeV2 } from "../../network_client/custom_auth_api/v2/ApiClientConstantsV2.js";
+import {
+    AuthenticationMethodTypeV2,
+    CHALLENGE_RELATION,
+    COLLECT_ATTRIBUTES_RELATION,
+    ENROLL_RELATION,
+    POLL_RELATION,
+    PhoneRegistrationChannelV2,
+    RISK_VERIFY_RELATION,
+    UPDATE_RELATION,
+    VERIFY_RELATION,
+    ResponseStateV2,
+} from "../../network_client/custom_auth_api/v2/ApiClientConstantsV2.js";
 import type { FlowContinuationStateV2 } from "./FlowContinuationStateV2.js";
 import type { AuthenticationMethodV2 } from "../../auth_flow/v2/AuthenticationMethodV2.js";
+import type { AuthenticationMethodRegistrationV2 } from "../../auth_flow/v2/AuthenticationMethodRegistrationV2.js";
 import {
     SignUpSubmitAttributesNextActionV2,
+    type SignUpAttributeV2,
     type SignUpSubmitAttributesApiResultV2,
 } from "../../network_client/custom_auth_api/v2/result/SignUpResultsV2.js";
+import type { AuthMethodRegistrationRequestV2 } from "../../network_client/custom_auth_api/v2/request/RequestsV2.js";
+import { InvalidArgumentError } from "../../error/InvalidArgumentError.js";
+import type { ResetPasswordPollResultV2 } from "../../network_client/custom_auth_api/v2/result/ResetPasswordResultsV2.js";
+import * as ArgumentValidator from "../../utils/ArgumentValidator.js";
 
-/*
- * Polls up to five times for password-update completion, waiting 1.5 seconds
- * between attempts. The first request runs immediately.
- */
 const POLL_MAX_ATTEMPTS = 5;
 // TODO: Replace this fallback with the server-provided polling interval once available.
 const POLL_INTERVAL_MS = 1500;
@@ -96,8 +121,7 @@ const delay = (ms: number): Promise<void> =>
     new Promise((resolve) => setTimeout(resolve, ms));
 
 /*
- * Drives server-directed Native Auth V2 flows using opaque continuation state
- * and HAL links. Each operation returns only its valid discriminated results.
+ * Drives server-directed Native Auth V2 flows.
  */
 export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     constructor(
@@ -124,18 +148,11 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     }
 
     /*
-     * Starts sign-in by automatically using a sole supported method or returning
-     * multiple supported methods for user selection.
+     * Starts native auth V2 sign-in.
      */
     async signIn(
         parameters: FlowSignInStartParamsV2
-    ): Promise<
-        | FlowMethodSelectionRequiredResultV2
-        | FlowPasswordRequiredResultV2
-        | FlowSignInCodeRequiredResultV2
-        | FlowMFARequiredResultV2
-        | FlowCompletedResultV2
-    > {
+    ): Promise<FlowSignInStartResultV2> {
         const correlationId = parameters.correlationId;
         const context = this.createRequestContext(
             PublicApiId.SIGN_IN_V2_START,
@@ -214,28 +231,22 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             };
         }
 
-        if (parameters.password) {
-            return this.submitSignInPassword({
-                correlationId,
-                continuationState: challengeResult.continuationState,
-                password: parameters.password,
-            });
-        }
-
         return challengeResult;
     }
 
     /*
-     * Starts sign-up and resolves the server-provided attribute-submission transition.
+     * Starts native auth V2 sign-up.
      */
     async signUp(
         parameters: FlowSignUpStartParamsV2
-    ): Promise<
-        | FlowCodeRequiredResultV2
-        | FlowSignUpPasswordRequiredResultV2
-        | FlowAttributesRequiredResultV2
-    > {
+    ): Promise<FlowSignUpStartResultV2> {
         const correlationId = parameters.correlationId;
+        const pendingProfileAttributes =
+            ArgumentValidator.filterReservedSignUpAttributesV2(
+                parameters.attributes,
+                this.logger,
+                correlationId
+            );
         const context = this.createRequestContext(
             PublicApiId.SIGN_UP_V2_START,
             correlationId
@@ -257,68 +268,131 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             }),
             {
                 continuationToken: entryResult.continuationToken,
+                username: parameters.username,
             },
             context
         );
-        const attributes = Object.fromEntries(
-            Object.entries(parameters.attributes ?? {}).filter(
-                ([name]) =>
-                    name.toLowerCase() !== "email" &&
-                    name.toLowerCase() !== "password"
-            )
-        );
-        attributes.email = parameters.username;
-        if (parameters.password !== undefined) {
-            attributes.password = parameters.password;
-        }
-        const submitResult = await this.apiClient.submitSignUpAttributes(
-            startResult.submitAttributesHref,
-            {
-                continuationToken: startResult.continuationToken,
-                attributes,
-            },
-            context
-        );
-        const continuationState: FlowContinuationStateV2 = {
-            continuationToken: startResult.continuationToken,
-            scenario: CustomAuthFlowScenarioV2.SignUp,
-            scopes,
-            links: {},
-            signUp: {
-                passwordWasSupplied: attributes.password !== undefined,
-            },
-        };
+        if (startResult.nextAction === VERIFY_RELATION) {
+            if (
+                startResult.type?.toLowerCase() !==
+                AuthenticationMethodTypeV2.EMAIL
+            ) {
+                const message =
+                    "New-account sign-up requires an email code challenge.";
+                this.logger.error(message, correlationId);
+                throw new CustomAuthError(
+                    UNSUPPORTED_FLOW_TRANSITION,
+                    message,
+                    correlationId
+                );
+            }
 
-        const result = this.toSignUpActionResult(
-            submitResult,
-            continuationState,
+            return createFlowCodeRequiredResultV2({
+                correlationId,
+                continuationState: {
+                    continuationToken: startResult.continuationToken,
+                    scenario: CustomAuthFlowScenarioV2.SignUp,
+                    scopes,
+                    links: {
+                        verify: startResult.verifyHref,
+                        resend: startResult.resendHref,
+                    },
+                    signUp: {
+                        purpose: "newAccount",
+                        pendingProfileAttributes,
+                        submittedAttributeIds: [],
+                    },
+                },
+                channel: startResult.type,
+                sentTo: startResult.hint,
+                codeLength: startResult.codeLength,
+            });
+        }
+
+        return createFlowExistingAccountStartResultV2({
+            correlationId,
+            continuationState: {
+                continuationToken: startResult.continuationToken,
+                scenario: CustomAuthFlowScenarioV2.SignIn,
+                scopes,
+                links: {},
+                signUp: {
+                    purpose: "existingAccount",
+                },
+            },
+            authenticationFactor: startResult.authenticationFactor,
+            methods: startResult.methods,
+        });
+    }
+
+    async challengeExistingAccount(
+        parameters: FlowExistingAccountStartResultV2
+    ): Promise<
+        | FlowExistingAccountChallengeResultV2
+        | FlowMethodSelectionRequiredResultV2
+    > {
+        const { continuationState, correlationId } = parameters;
+        this.ensureAuthenticationFactor(
+            parameters.authenticationFactor,
+            AuthenticationFactorV2.SINGLE_FACTOR,
+            "existing-account sign-up",
             correlationId
         );
+        const supportedMethods = parameters.methods
+            .map((method) => ({
+                id: method.id,
+                type: method.type ?? "",
+                hint: method.hint,
+                challengeHref: method.challengeHref,
+            }))
+            .filter((method) => {
+                const methodType = method.type.toLowerCase();
+                return (
+                    methodType === AuthenticationMethodTypeV2.EMAIL ||
+                    methodType === AuthenticationMethodTypeV2.PASSWORD
+                );
+            });
 
-        if (result.type === FLOW_SIGN_IN_CONTINUATION_REQUIRED_V2) {
-            const message =
-                "Initial sign-up attribute submission cannot complete without code verification or additional attributes.";
-            this.logger.error(message, correlationId);
+        if (supportedMethods.length === 0) {
             throw new CustomAuthError(
                 UNSUPPORTED_FLOW_TRANSITION,
-                message,
+                "The existing-account sign-up response must include an email or password method.",
                 correlationId
             );
         }
 
-        return result;
+        if (supportedMethods.length > 1) {
+            return createFlowMethodSelectionRequiredResultV2({
+                correlationId,
+                continuationState,
+                methods: supportedMethods,
+            });
+        }
+
+        const selectedMethod = supportedMethods[0];
+        const challengeResult = await this.requestChallenge({
+            correlationId,
+            continuationState: {
+                ...continuationState,
+                links: {
+                    challenge: selectedMethod.challengeHref,
+                },
+            },
+        });
+
+        return this.toExistingAccountChallengeResult(
+            challengeResult,
+            selectedMethod,
+            correlationId
+        );
     }
 
     /*
-     * Starts password reset, automatically challenging a sole method or
-     * returning multiple methods for selection.
+     * Starts native auth V2 password reset.
      */
     async resetPassword(
         parameters: FlowStartParamsV2
-    ): Promise<
-        | FlowMethodSelectionRequiredResultV2
-        | FlowResetPasswordCodeRequiredResultV2
-    > {
+    ): Promise<FlowResetPasswordStartResultV2> {
         const correlationId = parameters.correlationId;
         const context = this.createRequestContext(
             PublicApiId.RESET_PASSWORD_V2_START,
@@ -378,63 +452,62 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             );
         }
 
-        if (methods.length === 1) {
-            const selectedMethod = methods[0];
-            const challengeResult = await this.requestChallenge({
-                correlationId,
-                continuationState: {
-                    ...continuationState,
-                    links: {
-                        challenge: selectedMethod.challengeHref,
-                    },
-                },
-            });
-
-            if (
-                challengeResult.type === FLOW_CODE_REQUIRED_V2 &&
-                (challengeResult.channel?.toLowerCase() ===
-                    AuthenticationMethodTypeV2.EMAIL ||
-                    challengeResult.channel?.toLowerCase() ===
-                        AuthenticationMethodTypeV2.SMS)
-            ) {
-                return {
-                    ...challengeResult,
-                    method: selectedMethod,
-                };
-            }
-
-            const channel =
-                challengeResult.type === FLOW_CODE_REQUIRED_V2
-                    ? challengeResult.channel
-                    : AuthenticationMethodTypeV2.PASSWORD;
-            const message = `Challenge type '${challengeResult.type}' with channel '${channel}' is not supported for password reset.`;
-            this.logger.error(message, correlationId);
-            throw new CustomAuthError(
-                UNSUPPORTED_FLOW_TRANSITION,
-                message,
+        if (methods.length > 1) {
+            this.logger.verbose(
+                "V2 self-service password reset method selection required.",
                 correlationId
             );
+
+            return createFlowMethodSelectionRequiredResultV2({
+                correlationId,
+                continuationState,
+                methods,
+            });
         }
 
-        this.logger.verbose(
-            "V2 self-service password reset method selection required.",
+        const selectedMethod = methods[0];
+        const challengeResult = await this.requestChallenge({
+            correlationId,
+            continuationState: {
+                ...continuationState,
+                links: {
+                    challenge: selectedMethod.challengeHref,
+                },
+            },
+        });
+
+        if (
+            challengeResult.type === FLOW_CODE_REQUIRED_V2 &&
+            (challengeResult.channel?.toLowerCase() ===
+                AuthenticationMethodTypeV2.EMAIL ||
+                challengeResult.channel?.toLowerCase() ===
+                    AuthenticationMethodTypeV2.SMS)
+        ) {
+            return {
+                ...challengeResult,
+                method: selectedMethod,
+            };
+        }
+
+        const channel =
+            challengeResult.type === FLOW_CODE_REQUIRED_V2
+                ? challengeResult.channel
+                : AuthenticationMethodTypeV2.PASSWORD;
+        const message = `Challenge type '${challengeResult.type}' with channel '${channel}' is not supported for password reset.`;
+        this.logger.error(message, correlationId);
+        throw new CustomAuthError(
+            UNSUPPORTED_FLOW_TRANSITION,
+            message,
             correlationId
         );
-
-        return createFlowMethodSelectionRequiredResultV2({
-            correlationId,
-            continuationState,
-            methods,
-        });
     }
 
     /*
-     * Requests a one-time code for the selected authentication method. Returns
-     * the continuation state and code metadata needed for verification.
+     * Requests a challenge for the selected authentication method.
      */
     async requestChallenge(
         parameters: FlowChallengeParamsV2
-    ): Promise<FlowCodeRequiredResultV2 | FlowPasswordRequiredResultV2> {
+    ): Promise<FlowRequestChallengeResultV2> {
         const challengeResult = await this.sendMethodChallenge(
             parameters,
             "requestChallenge"
@@ -478,8 +551,128 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     }
 
     /*
-     * Verifies the submitted one-time code using the server-provided link. The
-     * response determines the next required action.
+     * Registers the selected authentication method.
+     */
+    async registerAuthMethod(
+        parameters: FlowRegisterAuthMethodParamsV2
+    ): Promise<FlowAuthMethodVerificationRequiredResultV2> {
+        const { continuationState, correlationId } = parameters;
+        if (!parameters.verificationContact?.trim()) {
+            throw new InvalidArgumentError(
+                "verificationContact",
+                correlationId
+            );
+        }
+
+        const registrationRequest = this.createRegistrationRequest(
+            parameters.method,
+            parameters.verificationContact,
+            continuationState.continuationToken,
+            correlationId
+        );
+        const context = this.createRequestContext(
+            PublicApiId.JIT_V2_ENROLL_AUTH_METHOD,
+            correlationId
+        );
+
+        this.logger.verbose(
+            "Registering a V2 authentication method.",
+            correlationId
+        );
+        const result = await this.apiClient.enrollAuthMethod(
+            this.requireLink(correlationId, parameters.method.enrollHref),
+            registrationRequest,
+            context
+        );
+
+        return this.createAuthMethodVerificationRequiredResult(
+            continuationState,
+            result,
+            correlationId
+        );
+    }
+
+    /*
+     * Activates the registered authentication method.
+     */
+    async verifyAuthMethodRegistration(
+        parameters: FlowVerifyAuthMethodRegistrationParamsV2
+    ): Promise<FlowCompletedResultV2 | FlowSignInContinuationRequiredResultV2> {
+        const { continuationState, correlationId } = parameters;
+
+        const context = this.createRequestContext(
+            PublicApiId.JIT_V2_SUBMIT_CHALLENGE,
+            correlationId
+        );
+        this.logger.verbose(
+            "Activating a V2 authentication method.",
+            correlationId
+        );
+        const result = await this.apiClient.activateAuthMethod(
+            this.requireLink(correlationId, continuationState.links.activate),
+            {
+                continuationToken: continuationState.continuationToken,
+                otp: parameters.code,
+            },
+            context
+        );
+
+        if (
+            continuationState.scenario === CustomAuthFlowScenarioV2.SignUp ||
+            continuationState.scenario ===
+                CustomAuthFlowScenarioV2.PasswordReset
+        ) {
+            return createFlowSignInContinuationRequiredResultV2({
+                correlationId,
+                continuationState: {
+                    ...continuationState,
+                    continuationToken: result.continuationToken,
+                    links: { continue: result.continueHref },
+                },
+            });
+        }
+
+        return this.completeSignInAfterVerification(
+            continuationState,
+            result.continuationToken,
+            result.continueHref,
+            correlationId
+        );
+    }
+
+    /*
+     * Requests a replacement authentication-method activation challenge.
+     */
+    async resendAuthMethodRegistrationChallenge(
+        parameters: FlowChallengeParamsV2
+    ): Promise<FlowAuthMethodVerificationRequiredResultV2> {
+        const { continuationState, correlationId } = parameters;
+        const context = this.createRequestContext(
+            PublicApiId.JIT_V2_RESEND_CHALLENGE,
+            correlationId
+        );
+        this.logger.verbose(
+            "Resending a V2 authentication-method activation challenge.",
+            correlationId
+        );
+        const result =
+            await this.apiClient.resendAuthMethodRegistrationChallenge(
+                this.requireLink(correlationId, continuationState.links.resend),
+                {
+                    continuationToken: continuationState.continuationToken,
+                },
+                context
+            );
+
+        return this.createAuthMethodVerificationRequiredResult(
+            continuationState,
+            result,
+            correlationId
+        );
+    }
+
+    /*
+     * Verifies the submitted one-time code.
      */
     async submitCode(
         parameters: FlowSubmitCodeParamsV2
@@ -490,7 +683,8 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             this.resolveStepApiId(
                 continuationState.scenario,
                 "submitCode",
-                correlationId
+                correlationId,
+                parameters.authenticationFactor
             ),
             correlationId
         );
@@ -514,7 +708,26 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         if (
             continuationState.scenario ===
                 CustomAuthFlowScenarioV2.PasswordReset &&
-            verifyResult.nextAction === VerifyNextActionV2.UPDATE
+            parameters.authenticationFactor ===
+                AuthenticationFactorV2.MULTI_FACTOR &&
+            verifyResult.nextAction === ResponseStateV2.CONTINUE
+        ) {
+            return createFlowSignInContinuationRequiredResultV2({
+                correlationId,
+                continuationState: {
+                    ...continuationState,
+                    continuationToken: verifyResult.continuationToken,
+                    links: { continue: verifyResult.continueHref },
+                },
+            });
+        }
+
+        if (
+            continuationState.scenario ===
+                CustomAuthFlowScenarioV2.PasswordReset &&
+            parameters.authenticationFactor !==
+                AuthenticationFactorV2.MULTI_FACTOR &&
+            verifyResult.nextAction === UPDATE_RELATION
         ) {
             return createFlowNewPasswordRequiredResultV2({
                 correlationId,
@@ -535,61 +748,12 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             );
         }
 
-        if (
-            continuationState.scenario === CustomAuthFlowScenarioV2.SignUp &&
-            verifyResult.nextAction === VerifyNextActionV2.COLLECT_ATTRIBUTES
-        ) {
-            const requiredPasswordAttribute = verifyResult.attributes.find(
-                (attribute) =>
-                    attribute.attributeId.toLowerCase() === "password" &&
-                    attribute.required === true
+        if (continuationState.scenario === CustomAuthFlowScenarioV2.SignUp) {
+            return this.handleSignUpVerification(
+                continuationState,
+                verifyResult,
+                correlationId
             );
-            const nextContinuationState: FlowContinuationStateV2 = {
-                continuationToken: verifyResult.continuationToken,
-                scenario: continuationState.scenario,
-                scopes: continuationState.scopes,
-                links: {
-                    submitAttributes: verifyResult.submitAttributesHref,
-                },
-                signUp: continuationState.signUp,
-            };
-            const attributes = verifyResult.attributes.filter(
-                (attribute) =>
-                    attribute.attributeId.toLowerCase() !== "password"
-            );
-
-            if (
-                requiredPasswordAttribute &&
-                continuationState.signUp?.passwordWasSupplied !== true
-            ) {
-                return createFlowSignUpPasswordRequiredResultV2({
-                    correlationId,
-                    continuationState: nextContinuationState,
-                    attributes,
-                    requiredPasswordAttribute,
-                });
-            }
-
-            return createFlowAttributesRequiredResultV2({
-                correlationId,
-                continuationState: nextContinuationState,
-                attributes,
-            });
-        }
-
-        if (
-            continuationState.scenario === CustomAuthFlowScenarioV2.SignUp &&
-            verifyResult.nextAction === VerifyNextActionV2.CONTINUE
-        ) {
-            return createFlowSignInContinuationRequiredResultV2({
-                correlationId,
-                continuationState: {
-                    continuationToken: verifyResult.continuationToken,
-                    scenario: continuationState.scenario,
-                    scopes: continuationState.scopes,
-                    links: {},
-                },
-            });
         }
 
         const message = `Verification next action '${verifyResult.nextAction}' is not supported for the '${continuationState.scenario}' flow.`;
@@ -603,8 +767,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     }
 
     /*
-     * Requests a new one-time code using the server-provided resend link.
-     * Returns refreshed continuation state and code metadata.
+     * Requests a replacement one-time code.
      */
     async resendCode(
         parameters: FlowChallengeParamsV2
@@ -613,6 +776,20 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             parameters,
             "resendCode"
         );
+        const challengeType = challengeResult.type?.toLowerCase();
+        if (
+            challengeType !== AuthenticationMethodTypeV2.EMAIL &&
+            challengeType !== AuthenticationMethodTypeV2.SMS
+        ) {
+            const message =
+                "A replacement code requires an email or SMS code challenge.";
+            this.logger.error(message, parameters.correlationId);
+            throw new CustomAuthError(
+                UNSUPPORTED_FLOW_TRANSITION,
+                message,
+                parameters.correlationId
+            );
+        }
 
         return createFlowCodeRequiredResultV2({
             correlationId: parameters.correlationId,
@@ -627,13 +804,18 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     }
 
     async submitSignUpAttributes(
-        parameters: FlowSubmitSignUpAttributesParamsV2
-    ): Promise<FlowSignUpActionResultV2> {
-        const { continuationState, correlationId, attributes } = parameters;
+        parameters: FlowSubmitSignUpAttributesParamsV2,
+        step: "submitAttributes" | "submitPassword" = "submitAttributes"
+    ): Promise<FlowSignUpSubmitAttributesResultV2> {
+        const {
+            continuationState,
+            correlationId,
+            attributes: submittedAttributes,
+        } = parameters;
         const context = this.createRequestContext(
             this.resolveStepApiId(
                 continuationState.scenario,
-                "submitAttributes",
+                step,
                 correlationId
             ),
             correlationId
@@ -644,6 +826,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             correlationId
         );
 
+        const submittedAttributeIds = Object.keys(submittedAttributes);
         const submitResult = await this.apiClient.submitSignUpAttributes(
             this.requireLink(
                 correlationId,
@@ -651,19 +834,24 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             ),
             {
                 continuationToken: continuationState.continuationToken,
-                attributes,
+                attributes: submittedAttributes,
             },
             context
         );
 
-        return this.toSignUpActionResult(
+        return this.toSignUpSubmitAttributesResult(
             submitResult,
             {
                 ...continuationState,
                 signUp: {
-                    passwordWasSupplied:
-                        continuationState.signUp?.passwordWasSupplied ===
-                            true || attributes.password !== undefined,
+                    purpose: "newAccount",
+                    submittedAttributeIds: [
+                        ...new Set([
+                            ...(continuationState.signUp
+                                ?.submittedAttributeIds ?? []),
+                            ...submittedAttributeIds,
+                        ]),
+                    ],
                 },
             },
             correlationId
@@ -671,12 +859,12 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     }
 
     /*
-     * Submits the new password and polls until the reset completes. The result
-     * contains the continuation state required for explicit sign-in.
+     * Submits the new password and polls for the next action: method registration,
+     * MFA, or a continuation for explicit sign-in.
      */
     async submitNewPassword(
         parameters: FlowSubmitNewPasswordParamsV2
-    ): Promise<FlowSignInContinuationRequiredResultV2> {
+    ): Promise<FlowSubmitNewPasswordResultV2> {
         const continuationState = parameters.continuationState;
         const correlationId = parameters.correlationId;
         const context = this.createRequestContext(
@@ -701,29 +889,30 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
 
         let pollToken = updateResult.continuationToken;
         let pollHref = updateResult.pollHref;
-        let completionToken: string | undefined;
+        let pollResult: ResetPasswordPollResultV2 | undefined;
+        let isPolling = false;
 
         for (let attempt = 1; attempt <= POLL_MAX_ATTEMPTS; attempt++) {
-            const pollResult = await this.apiClient.poll(
+            pollResult = await this.apiClient.poll(
                 pollHref,
                 { continuationToken: pollToken },
                 context
             );
 
-            if (pollResult.isCompleted) {
-                completionToken = pollResult.continuationToken;
+            isPolling = pollResult.nextAction === POLL_RELATION;
+            if (pollResult.nextAction !== POLL_RELATION) {
                 break;
             }
 
             pollToken = pollResult.continuationToken;
-            pollHref = pollResult.pollHref ?? pollHref;
+            pollHref = this.requireLink(correlationId, pollResult.pollHref);
 
             if (attempt < POLL_MAX_ATTEMPTS) {
                 await delay(POLL_INTERVAL_MS);
             }
         }
 
-        if (!completionToken) {
+        if (!pollResult || isPolling) {
             const message =
                 "The password reset did not complete within the allotted number of polling attempts.";
             this.logger.error(message, correlationId);
@@ -735,28 +924,86 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             );
         }
 
-        this.logger.verbose(
-            "V2 password reset applied; sign-in required.",
+        if (pollResult.nextAction === ENROLL_RELATION && pollResult.methods) {
+            return this.createAuthMethodRegistrationRequiredResult({
+                correlationId,
+                continuationState: {
+                    ...continuationState,
+                    continuationToken: pollResult.continuationToken,
+                    links: {},
+                },
+                methods: pollResult.methods,
+            });
+        }
+
+        if (pollResult.nextAction === CHALLENGE_RELATION) {
+            if (!pollResult.authenticationFactor) {
+                const message =
+                    "Password-reset MFA challenge is missing its authentication factor.";
+                this.logger.error(message, correlationId);
+                throw new CustomAuthError(
+                    UNSUPPORTED_FLOW_TRANSITION,
+                    message,
+                    correlationId
+                );
+            }
+
+            this.ensureAuthenticationFactor(
+                pollResult.authenticationFactor,
+                AuthenticationFactorV2.MULTI_FACTOR,
+                "after password reset",
+                correlationId
+            );
+
+            return createFlowMFARequiredResultV2({
+                correlationId,
+                continuationState: {
+                    continuationToken: pollResult.continuationToken,
+                    scenario: continuationState.scenario,
+                    scopes: continuationState.scopes,
+                    links: {},
+                },
+                methods: pollResult.methods.map((method) => ({
+                    id: method.id,
+                    type: method.type ?? "",
+                    hint: method.hint,
+                    challengeHref: method.challengeHref,
+                })),
+            });
+        }
+
+        if (pollResult.nextAction === ResponseStateV2.CONTINUE) {
+            this.logger.verbose(
+                "V2 password reset applied; sign-in required.",
+                correlationId
+            );
+
+            return createFlowSignInContinuationRequiredResultV2({
+                correlationId,
+                continuationState: {
+                    continuationToken: pollResult.continuationToken,
+                    scenario: continuationState.scenario,
+                    scopes: continuationState.scopes,
+                    links: { continue: pollResult.continueHref },
+                },
+            });
+        }
+
+        const message = `Password reset poll next action '${pollResult.nextAction}' is not supported.`;
+        this.logger.error(message, correlationId);
+        throw new CustomAuthError(
+            UNSUPPORTED_FLOW_TRANSITION,
+            message,
             correlationId
         );
-
-        return createFlowSignInContinuationRequiredResultV2({
-            correlationId,
-            continuationState: {
-                continuationToken: completionToken,
-                scenario: continuationState.scenario,
-                scopes: continuationState.scopes,
-                links: {},
-            },
-        });
     }
 
     /*
-     * Verifies a sign-in password and returns the next sign-in action.
+     * Verifies the sign-in password.
      */
     async submitSignInPassword(
         parameters: FlowSubmitSignInPasswordParamsV2
-    ): Promise<FlowMFARequiredResultV2 | FlowCompletedResultV2> {
+    ): Promise<FlowSubmitSignInPasswordResultV2> {
         const verifyResult = await this.verifySignInPassword(parameters);
 
         return this.handleSignInVerification(
@@ -767,8 +1014,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     }
 
     /*
-     * Redeems the completed flow continuation for tokens. Returns the
-     * authentication result after validating and caching the response.
+     * Signs the user in from a completed flow.
      */
     async signInWithContinuation(
         parameters: FlowSignInWithContinuationParamsV2
@@ -790,6 +1036,10 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         const tokenResponse = await this.apiClient.completeWithTokens(
             {
                 continuationToken: continuationState.continuationToken,
+                continueHref: this.requireLink(
+                    correlationId,
+                    continuationState.links.continue
+                ),
             },
             context
         );
@@ -816,21 +1066,32 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         continuationState: FlowContinuationStateV2,
         verifyResult: VerifyResultV2,
         correlationId: string
-    ): Promise<FlowMFARequiredResultV2 | FlowCompletedResultV2> {
-        if (verifyResult.nextAction === VerifyNextActionV2.CHALLENGE) {
+    ): Promise<FlowSubmitSignInPasswordResultV2> {
+        if (verifyResult.nextAction === ENROLL_RELATION) {
+            return this.createAuthMethodRegistrationRequiredResult({
+                correlationId,
+                continuationState: {
+                    ...continuationState,
+                    continuationToken: verifyResult.continuationToken,
+                    links: {},
+                },
+                methods: verifyResult.methods,
+            });
+        }
+
+        if (verifyResult.nextAction === CHALLENGE_RELATION) {
             this.ensureAuthenticationFactor(
                 verifyResult.authenticationFactor,
                 AuthenticationFactorV2.MULTI_FACTOR,
-                "after sign-in verification",
+                "after authentication verification",
                 correlationId
             );
 
             return createFlowMFARequiredResultV2({
                 correlationId,
                 continuationState: {
+                    ...continuationState,
                     continuationToken: verifyResult.continuationToken,
-                    scenario: continuationState.scenario,
-                    scopes: continuationState.scopes,
                     links: {},
                 },
                 methods: verifyResult.methods.map((method) => ({
@@ -842,15 +1103,95 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             });
         }
 
-        if (verifyResult.nextAction === VerifyNextActionV2.CONTINUE) {
+        if (verifyResult.nextAction === ResponseStateV2.CONTINUE) {
             return this.completeSignInAfterVerification(
                 continuationState,
                 verifyResult.continuationToken,
+                verifyResult.continueHref,
                 correlationId
             );
         }
 
-        const message = `Verification next action '${verifyResult.nextAction}' is not supported for sign-in.`;
+        const message = `Verification next action '${verifyResult.nextAction}' is not supported for authentication.`;
+        this.logger.error(message, correlationId);
+        throw new CustomAuthError(
+            UNSUPPORTED_FLOW_TRANSITION,
+            message,
+            correlationId
+        );
+    }
+
+    private async handleSignUpVerification(
+        continuationState: FlowContinuationStateV2,
+        verifyResult: VerifyResultV2,
+        correlationId: string
+    ): Promise<FlowSignUpVerificationResultV2> {
+        if (verifyResult.nextAction === COLLECT_ATTRIBUTES_RELATION) {
+            const requestedAttributes = verifyResult.attributes;
+            const requestedPasswordAttribute = requestedAttributes.find(
+                (attribute) =>
+                    attribute.attributeId.toLowerCase() === "password"
+            );
+            const nextContinuationState: FlowContinuationStateV2 = {
+                ...continuationState,
+                continuationToken: verifyResult.continuationToken,
+                links: {
+                    submitAttributes: verifyResult.submitAttributesHref,
+                },
+            };
+            const pendingProfileAttributes =
+                continuationState.signUp?.pendingProfileAttributes;
+
+            if (
+                pendingProfileAttributes &&
+                Object.keys(pendingProfileAttributes).length > 0
+            ) {
+                return this.submitSignUpAttributes({
+                    correlationId,
+                    continuationState: nextContinuationState,
+                    attributes: pendingProfileAttributes,
+                });
+            }
+
+            if (requestedPasswordAttribute) {
+                return createFlowSignUpPasswordRequiredResultV2({
+                    correlationId,
+                    continuationState: nextContinuationState,
+                    requestedPasswordAttribute,
+                });
+            }
+
+            return createFlowAttributesRequiredResultV2({
+                correlationId,
+                continuationState: nextContinuationState,
+                attributes: requestedAttributes,
+            });
+        }
+
+        if (verifyResult.nextAction === ENROLL_RELATION) {
+            return this.createAuthMethodRegistrationRequiredResult({
+                correlationId,
+                continuationState: {
+                    ...continuationState,
+                    continuationToken: verifyResult.continuationToken,
+                    links: {},
+                },
+                methods: verifyResult.methods,
+            });
+        }
+
+        if (verifyResult.nextAction === ResponseStateV2.CONTINUE) {
+            return createFlowSignInContinuationRequiredResultV2({
+                correlationId,
+                continuationState: {
+                    ...continuationState,
+                    continuationToken: verifyResult.continuationToken,
+                    links: { continue: verifyResult.continueHref },
+                },
+            });
+        }
+
+        const message = `Verification next action '${verifyResult.nextAction}' is not supported for the '${continuationState.scenario}' flow.`;
         this.logger.error(message, correlationId);
         throw new CustomAuthError(
             UNSUPPORTED_FLOW_TRANSITION,
@@ -886,29 +1227,148 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         );
     }
 
-    private toSignUpActionResult(
+    private createRegistrationRequest(
+        method: AuthenticationMethodRegistrationV2,
+        verificationContact: string,
+        continuationToken: string,
+        correlationId: string
+    ): AuthMethodRegistrationRequestV2 {
+        if (method.type === AuthenticationMethodTypeV2.EMAIL) {
+            return {
+                continuationToken,
+                email: verificationContact,
+            };
+        }
+
+        const [channel] = method.channels ?? [];
+        if (
+            method.type === AuthenticationMethodTypeV2.PHONE &&
+            channel === PhoneRegistrationChannelV2.SMS
+        ) {
+            return {
+                continuationToken,
+                phoneNumber: verificationContact,
+                channel,
+            };
+        }
+
+        throw new CustomAuthError(
+            UNSUPPORTED_FLOW_TRANSITION,
+            "The selected authentication method is not supported for registration.",
+            correlationId
+        );
+    }
+
+    private createAuthMethodRegistrationRequiredResult(
+        parameters: FlowAuthMethodRegistrationRequiredParamsV2
+    ): FlowAuthMethodRegistrationRequiredResultV2 {
+        const { correlationId, continuationState } = parameters;
+        const supportedMethods = parameters.methods.filter((method) => {
+            const methodType = method.type.trim().toLowerCase();
+            return (
+                methodType === AuthenticationMethodTypeV2.EMAIL ||
+                (methodType === AuthenticationMethodTypeV2.PHONE &&
+                    method.channels?.includes(PhoneRegistrationChannelV2.SMS))
+            );
+        });
+
+        if (supportedMethods.length === 0) {
+            const message =
+                "The enrollment response did not include a supported registration method.";
+            this.logger.error(message, correlationId);
+            throw new CustomAuthError(
+                UNSUPPORTED_FLOW_TRANSITION,
+                message,
+                correlationId
+            );
+        }
+
+        const methods = supportedMethods.map((method) => {
+            const methodType = method.type.trim().toLowerCase();
+            const channel = method.channels?.find(
+                (candidate) => candidate === PhoneRegistrationChannelV2.SMS
+            );
+
+            if (methodType === AuthenticationMethodTypeV2.EMAIL) {
+                return {
+                    type: AuthenticationMethodTypeV2.EMAIL,
+                    enrollHref: this.requireLink(
+                        correlationId,
+                        method.enrollHref
+                    ),
+                };
+            }
+
+            if (
+                methodType === AuthenticationMethodTypeV2.PHONE &&
+                channel === PhoneRegistrationChannelV2.SMS
+            ) {
+                return {
+                    type: AuthenticationMethodTypeV2.PHONE,
+                    channels: [channel],
+                    enrollHref: this.requireLink(
+                        correlationId,
+                        method.enrollHref
+                    ),
+                };
+            }
+
+            const message =
+                "The enrollment response included an unsupported registration method.";
+            this.logger.error(message, correlationId);
+            throw new CustomAuthError(
+                UNSUPPORTED_FLOW_TRANSITION,
+                message,
+                correlationId
+            );
+        });
+
+        return createFlowAuthMethodRegistrationRequiredResultV2({
+            correlationId,
+            continuationState,
+            methods,
+        });
+    }
+
+    private createAuthMethodVerificationRequiredResult(
+        continuationState: FlowContinuationStateV2,
+        result: EnrollmentResultV2,
+        correlationId: string
+    ): FlowAuthMethodVerificationRequiredResultV2 {
+        return createFlowAuthMethodVerificationRequiredResultV2({
+            correlationId,
+            continuationState: {
+                ...continuationState,
+                continuationToken: result.continuationToken,
+                links: {
+                    activate: this.requireLink(
+                        correlationId,
+                        result.activateHref
+                    ),
+                    resend: result.resendHref,
+                },
+            },
+            sentTo: result.hint,
+            codeLength: result.codeLength,
+        });
+    }
+
+    private toSignUpSubmitAttributesResult(
         result: SignUpSubmitAttributesApiResultV2,
         continuationState: FlowContinuationStateV2,
         correlationId: string
-    ): FlowSignUpActionResultV2 {
+    ): FlowSignUpSubmitAttributesResultV2 {
         const nextAction: string = result.nextAction;
 
-        if (result.nextAction === SignUpSubmitAttributesNextActionV2.VERIFY) {
-            return createFlowCodeRequiredResultV2({
+        if (result.nextAction === SignUpSubmitAttributesNextActionV2.ENROLL) {
+            return this.createAuthMethodRegistrationRequiredResult({
                 correlationId,
                 continuationState: {
+                    ...continuationState,
                     continuationToken: result.continuationToken,
-                    scenario: continuationState.scenario,
-                    scopes: continuationState.scopes,
-                    links: {
-                        verify: result.verifyHref,
-                        resend: result.resendHref,
-                    },
-                    signUp: continuationState.signUp,
+                    links: {},
                 },
-                channel: result.type,
-                sentTo: result.hint,
-                codeLength: result.codeLength,
+                methods: result.methods,
             });
         }
 
@@ -916,41 +1376,36 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             result.nextAction ===
             SignUpSubmitAttributesNextActionV2.COLLECT_ATTRIBUTES
         ) {
-            const requiredPasswordAttribute = result.attributes.find(
-                (attribute) =>
-                    attribute.attributeId.toLowerCase() === "password" &&
-                    attribute.required === true
+            const requestedAttributes = result.attributes;
+            this.ensureValidSignUpAttributeCollectionAfterSubmission(
+                requestedAttributes,
+                continuationState,
+                correlationId
             );
             const nextContinuationState: FlowContinuationStateV2 = {
+                ...continuationState,
                 continuationToken: result.continuationToken,
-                scenario: continuationState.scenario,
-                scopes: continuationState.scopes,
                 links: {
                     submitAttributes: result.submitAttributesHref,
                 },
-                signUp: continuationState.signUp,
             };
-            const attributes = result.attributes.filter(
-                (attribute) =>
-                    attribute.attributeId.toLowerCase() !== "password"
-            );
 
-            if (
-                requiredPasswordAttribute &&
-                continuationState.signUp?.passwordWasSupplied !== true
-            ) {
+            const requestedPasswordAttribute = requestedAttributes.find(
+                (attribute) =>
+                    attribute.attributeId.toLowerCase() === "password"
+            );
+            if (requestedPasswordAttribute) {
                 return createFlowSignUpPasswordRequiredResultV2({
                     correlationId,
                     continuationState: nextContinuationState,
-                    attributes,
-                    requiredPasswordAttribute,
+                    requestedPasswordAttribute,
                 });
             }
 
             return createFlowAttributesRequiredResultV2({
                 correlationId,
                 continuationState: nextContinuationState,
-                attributes,
+                attributes: requestedAttributes,
             });
         }
 
@@ -958,10 +1413,9 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             return createFlowSignInContinuationRequiredResultV2({
                 correlationId,
                 continuationState: {
+                    ...continuationState,
                     continuationToken: result.continuationToken,
-                    scenario: continuationState.scenario,
-                    scopes: continuationState.scopes,
-                    links: {},
+                    links: { continue: result.continueHref },
                 },
             });
         }
@@ -973,6 +1427,38 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             message,
             correlationId
         );
+    }
+
+    private ensureValidSignUpAttributeCollectionAfterSubmission(
+        requestedAttributes: SignUpAttributeV2[],
+        continuationState: FlowContinuationStateV2,
+        correlationId: string
+    ): void {
+        const submittedAttributeIds =
+            continuationState.signUp?.submittedAttributeIds ?? [];
+        const hasSubmittedPassword = submittedAttributeIds.some(
+            (attributeId) => attributeId.toLowerCase() === "password"
+        );
+        const invalidAttribute = requestedAttributes.find(
+            (requestedAttribute) =>
+                requestedAttribute.attributeId.toLowerCase() === "password"
+                    ? hasSubmittedPassword
+                    : submittedAttributeIds.includes(
+                          requestedAttribute.attributeId
+                      )
+        );
+        if (invalidAttribute) {
+            const message =
+                invalidAttribute.attributeId.toLowerCase() === "password"
+                    ? "The sign-up API cannot request password collection after attribute submission."
+                    : "The sign-up API requested an attribute that was already successfully submitted.";
+            this.logger.error(message, correlationId);
+            throw new CustomAuthError(
+                UNSUPPORTED_FLOW_TRANSITION,
+                message,
+                correlationId
+            );
+        }
     }
 
     private ensureAuthenticationFactor(
@@ -994,6 +1480,43 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         );
     }
 
+    private toExistingAccountChallengeResult(
+        challengeResult: FlowRequestChallengeResultV2,
+        method: AuthenticationMethodV2,
+        correlationId: string
+    ): FlowExistingAccountChallengeResultV2 {
+        if (
+            challengeResult.type === FLOW_CODE_REQUIRED_V2 &&
+            challengeResult.channel?.toLowerCase() ===
+                AuthenticationMethodTypeV2.EMAIL
+        ) {
+            return createFlowExistingAccountCodeRequiredResultV2({
+                correlationId,
+                continuationState: challengeResult.continuationState,
+                method,
+                channel: challengeResult.channel,
+                sentTo: challengeResult.sentTo,
+                codeLength: challengeResult.codeLength,
+            });
+        }
+
+        if (challengeResult.type === FLOW_PASSWORD_REQUIRED_V2) {
+            return createFlowExistingAccountPasswordRequiredResultV2({
+                correlationId,
+                continuationState: challengeResult.continuationState,
+            });
+        }
+
+        const message =
+            "Existing-account sign-up requires an email code challenge or a password challenge.";
+        this.logger.error(message, correlationId);
+        throw new CustomAuthError(
+            UNSUPPORTED_FLOW_TRANSITION,
+            message,
+            correlationId
+        );
+    }
+
     private async verifySignInPassword(
         parameters: FlowSubmitSignInPasswordParamsV2
     ): Promise<VerifyResultV2> {
@@ -1007,7 +1530,10 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             correlationId
         );
 
-        this.logger.verbose("Submitting V2 sign-in password.", correlationId);
+        this.logger.verbose(
+            "Submitting V2 authentication password.",
+            correlationId
+        );
 
         return this.apiClient.verifyChallenge(
             this.requireLink(correlationId, continuationState.links.verify),
@@ -1022,15 +1548,15 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     private completeSignInAfterVerification(
         continuationState: FlowContinuationStateV2,
         continuationToken: string,
+        continueHref: string,
         correlationId: string
     ): Promise<FlowCompletedResultV2> {
         return this.signInWithContinuation({
             correlationId,
             continuationState: {
+                ...continuationState,
                 continuationToken,
-                scenario: continuationState.scenario,
-                scopes: continuationState.scopes,
-                links: {},
+                links: { continue: continueHref },
             },
         });
     }
@@ -1049,7 +1575,8 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             this.resolveStepApiId(
                 continuationState.scenario,
                 step,
-                correlationId
+                correlationId,
+                parameters.authenticationFactor
             ),
             correlationId
         );
@@ -1068,11 +1595,11 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         );
         const nextAction: string = challengeResult.nextAction;
 
-        if (challengeResult.nextAction === ChallengeNextActionV2.VERIFY) {
+        if (challengeResult.nextAction === VERIFY_RELATION) {
             return challengeResult;
         }
 
-        if (challengeResult.nextAction === ChallengeNextActionV2.RISK_VERIFY) {
+        if (challengeResult.nextAction === RISK_VERIFY_RELATION) {
             return this.apiClient.verifyRisk(
                 challengeResult.riskVerifyHref,
                 { continuationToken: challengeResult.continuationToken },
@@ -1094,9 +1621,8 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         challengeResult: ChallengeVerificationResultV2
     ): FlowContinuationStateV2 {
         return {
+            ...continuationState,
             continuationToken: challengeResult.continuationToken,
-            scenario: continuationState.scenario,
-            scopes: continuationState.scopes,
             links: {
                 challenge: continuationState.links.challenge,
                 verify: challengeResult.verifyHref,
@@ -1104,18 +1630,16 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                     challengeResult.resendHref ??
                     continuationState.links.resend,
             },
-            ...(continuationState.signUp && {
-                signUp: continuationState.signUp,
-            }),
         };
     }
 
     private resolveStepApiId(
         scenario: CustomAuthFlowScenarioV2,
         step: FlowStepV2,
-        correlationId: string
+        correlationId: string,
+        authenticationFactor?: AuthenticationFactorV2
     ): number {
-        const apiId = getPublicApiIdV2(scenario, step);
+        const apiId = getPublicApiIdV2(scenario, step, authenticationFactor);
 
         if (apiId === undefined) {
             const message = `No telemetry API id is registered for step '${step}' of the '${scenario}' flow.`;
@@ -1136,7 +1660,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         href: string | undefined,
         missingLinkError?: { code: string; message: string }
     ): string {
-        if (!href) {
+        if (typeof href !== "string" || !href.trim()) {
             const errorCode =
                 missingLinkError?.code ?? CONTINUATION_LINK_MISSING;
             const message =

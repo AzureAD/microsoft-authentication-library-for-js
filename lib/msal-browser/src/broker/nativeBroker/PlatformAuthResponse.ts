@@ -13,6 +13,34 @@ export type NativeAccountInfo = {
 };
 
 /**
+ * Bounded failure reasons emitted when validating a broker DPoP response.
+ */
+export type BrokerDpopFailureReason =
+    | "conflicting_fields"
+    | "invalid_attestation"
+    | "missing_attestation"
+    | "missing_l1_binding"
+    | "missing_proof"
+    | "unexpected_response"
+    | "unknown_token_type";
+
+/**
+ * Validated binding outcome for a broker DPoP response.
+ */
+export type BrokerDpopOutcome = "none" | "L1" | "L3";
+
+/**
+ * Normalized DPoP fields used to validate a broker response.
+ */
+export type NormalizedDpopBrokerResponse = {
+    tokenType?: string;
+    proof?: unknown;
+    bindingAttested?: boolean;
+    hasBindingAttested: boolean;
+    hasMalformedBindingAttested: boolean;
+};
+
+/**
  * Token response returned by Native Platform
  */
 export type PlatformAuthResponse = {
@@ -36,17 +64,16 @@ export type PlatformAuthResponse = {
  */
 export type NativeResponseProperties = {
     MATS?: string;
+    token_type?: string;
+    DPoP?: string;
+    binding_attested?: string;
 };
 
 /**
- * DPoP response values returned through the platform DOM API properties map.
+ * Broker properties passed through unchanged by the platform DOM API.
  */
 export type PlatformDOMResponseProperties = NativeResponseProperties &
-    Record<string, string> & {
-        token_type?: string;
-        dpop_proof?: string;
-        binding_attested?: string;
-    };
+    Record<string, string>;
 
 /**
  * The native token broker can optionally include additional information about operations it performs. If that data is returned, MSAL.js will include the following properties in the telemetry it collects.

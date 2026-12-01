@@ -10,7 +10,7 @@ import { AuthMethodSelectionRequiredStateV2 } from "../../../../../../src/custom
 import { CodeRequiredStateV2 } from "../../../../../../src/custom_auth/core/auth_flow/v2/state/CodeRequiredStateV2.js";
 import { AuthMethodSelectionRequiredStateParametersV2 } from "../../../../../../src/custom_auth/core/auth_flow/v2/state/CustomAuthStateParametersV2.js";
 import { MFAVerificationRequiredStateV2 } from "../../../../../../src/custom_auth/core/auth_flow/v2/state/MFAVerificationRequiredStateV2.js";
-import { PasswordRequiredStateV2 } from "../../../../../../src/custom_auth/sign_in/auth_flow/v2/state/PasswordRequiredStateV2.js";
+import { PasswordRequiredStateV2 } from "../../../../../../src/custom_auth/core/auth_flow/v2/state/PasswordRequiredStateV2.js";
 import { SignInStateTransitionHandlerV2 } from "../../../../../../src/custom_auth/sign_in/auth_flow/v2/state/SignInStateTransitionHandlerV2.js";
 import { FlowInteractionClientV2 } from "../../../../../../src/custom_auth/core/interaction_client/v2/FlowInteractionClientV2.js";
 import {
@@ -150,6 +150,11 @@ describe("AuthMethodSelectionRequiredStateV2", () => {
 
         expect(result.state).toBeInstanceOf(MFAVerificationRequiredStateV2);
         expect(result.state.stateType).toBe("mfaVerificationRequired");
+        expect(flowClient.requestChallenge).toHaveBeenCalledWith(
+            expect.objectContaining({
+                authenticationFactor: AuthenticationFactorV2.MULTI_FACTOR,
+            })
+        );
     });
 
     it("rejects a method that was not returned by the server", async () => {
@@ -190,6 +195,7 @@ describe("AuthMethodSelectionRequiredStateV2", () => {
 
         expect(flowClient.requestChallenge).toHaveBeenCalledWith({
             correlationId,
+            authenticationFactor: AuthenticationFactorV2.SINGLE_FACTOR,
             continuationState: {
                 continuationToken: "ct-selection",
                 scenario: CustomAuthFlowScenarioV2.SignIn,

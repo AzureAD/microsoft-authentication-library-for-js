@@ -6,6 +6,7 @@
 import {
     DpopProofClaims,
     DpopProofGenerator,
+    normalizeDpopResourceRequestContext,
 } from "../../src/crypto/DpopProofGenerator.js";
 import { ICrypto, JsonWebTokenAlgorithms } from "../../src/crypto/ICrypto.js";
 import { ITokenBindingKeyManager } from "../../src/crypto/ITokenBindingKeyManager.js";
@@ -42,6 +43,23 @@ describe("DpopProofGenerator Unit Tests", () => {
     };
     const dpopSignature = "A".repeat(86);
     const dpopKeyId = "dpop-key-id";
+
+    it("normalizes resource request context without generating proof claims", () => {
+        const createGuidSpy = jest.spyOn(cryptoInterface, "createNewGuid");
+        const nowSpy = jest.spyOn(TimeUtils, "nowSeconds");
+
+        const context = normalizeDpopResourceRequestContext({
+            htm: "post",
+            htu: "https://graph.microsoft.com/v1.0/me?user=alice#profile",
+        });
+
+        expect(context).toEqual({
+            htm: "POST",
+            htu: "https://graph.microsoft.com/v1.0/me",
+        });
+        expect(createGuidSpy).not.toHaveBeenCalled();
+        expect(nowSpy).not.toHaveBeenCalled();
+    });
 
     beforeEach(() => {
         generator = new DpopProofGenerator(
@@ -134,16 +152,33 @@ describe("DpopProofGenerator Unit Tests", () => {
             expect(claims.jti.length).toBeGreaterThan(0);
         });
 
-        it("includes optional nonce in token proof when provided", () => {
+        it("preserves an optional opaque nonce in the token proof", () => {
             const tokenEndpoint =
                 "https://login.microsoftonline.com/tenant/oauth2/v2.0/token";
-            const nonce = "server-nonce-abc123";
+            const nonce = `\u0000${"\u00e9".repeat(1025)} " \\`;
             const claims = generator.buildTokenProofClaims(
                 { tokenEndpoint, nonce },
                 ""
             );
 
             expect(claims.nonce).toBe(nonce);
+        });
+
+        it("rejects an empty token nonce", () => {
+            expect(() =>
+                generator.buildTokenProofClaims(
+                    {
+                        tokenEndpoint:
+                            "https://login.microsoftonline.com/tenant/oauth2/v2.0/token",
+                        nonce: "",
+                    },
+                    TEST_CONFIG.CORRELATION_ID
+                )
+            ).toThrow(
+                expect.objectContaining({
+                    errorCode: ClientConfigurationErrorCodes.invalidDpopNonce,
+                })
+            );
         });
 
         it("omits nonce from token proof when not provided", () => {
@@ -340,6 +375,24 @@ describe("DpopProofGenerator Unit Tests", () => {
             );
 
             expect(claims.nonce).toBe("resource-nonce-xyz");
+        });
+
+        it("rejects an empty resource nonce", () => {
+            expect(() =>
+                generator.buildResourceProofClaims(
+                    {
+                        htu: "https://graph.microsoft.com/v1.0/me",
+                        htm: "GET",
+                        ath: TEST_DPOP_VALUES.ACCESS_TOKEN_ATH,
+                        nonce: "",
+                    },
+                    TEST_CONFIG.CORRELATION_ID
+                )
+            ).toThrow(
+                expect.objectContaining({
+                    errorCode: ClientConfigurationErrorCodes.invalidDpopNonce,
+                })
+            );
         });
 
         it("omits nonce from resource proof when not provided", () => {

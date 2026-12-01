@@ -16,7 +16,6 @@ import type {
 } from "@azure/msal-common/browser";
 import type { IPlatformAuthHandler } from "../broker/nativeBroker/IPlatformAuthHandler.js";
 import { isPlatformAuthAllowed } from "../broker/nativeBroker/PlatformAuthProvider.js";
-import type { PlatformAuthExtraParametersNoCache } from "../broker/nativeBroker/PlatformAuthRequest.js";
 import type { BrowserConfiguration } from "../config/Configuration.js";
 import { CacheLookupPolicy } from "../utils/BrowserConstants.js";
 import type { SilentRequest } from "./SilentRequest.js";
@@ -36,7 +35,7 @@ export type SilentRequestPreparationInput = {
  * Flow-independent inputs consumed by the in-flight request registry.
  */
 export type PreparedSilentRequest = {
-    key: string;
+    key?: string;
     request: SilentRequest;
     account: AccountInfo;
 };
@@ -44,8 +43,6 @@ export type PreparedSilentRequest = {
 type PlatformSilentRequest = SilentRequest &
     Pick<SsoSilentRequest, "nonce" | "loginHint"> & {
         account: AccountInfo;
-        extraParametersNoCache?: PlatformAuthExtraParametersNoCache;
-        dpopNonce?: string;
     };
 
 /**
@@ -96,6 +93,7 @@ export function prepareWebSilentRequest({
     return {
         key: JSON.stringify({
             ...thumbprint,
+            accountTenantId: account.tenantId,
             forceRefresh: !!request.forceRefresh,
             cacheLookupPolicy:
                 request.cacheLookupPolicy ?? CacheLookupPolicy.Default,
@@ -123,7 +121,14 @@ export function preparePlatformSilentRequest({
     });
 
     return {
-        key: `platform:${getPlatformSilentRequestKey(platformRequest, config)}`,
+        key:
+            platformRequest.authenticationScheme ===
+            Constants.AuthenticationScheme.DPOP
+                ? undefined
+                : `platform:${getPlatformSilentRequestKey(
+                      platformRequest,
+                      config
+                  )}`,
         request: platformRequest,
         account: platformRequest.account,
     };
@@ -167,16 +172,12 @@ function getPlatformSilentRequestKey(
         loginHint: request.loginHint,
         popKid: request.popKid,
         shrNonce: request.shrNonce,
-        dpopNonce: request.dpopNonce,
         skipBrokerClaims: request.embeddedClientId
             ? !!request.skipBrokerClaims
             : undefined,
         extraParameters: canonicalizeStringDict(request.extraParameters),
         extraQueryParameters: canonicalizeStringDict(
             request.extraQueryParameters
-        ),
-        extraParametersNoCache: canonicalizeStringDict(
-            request.extraParametersNoCache
         ),
         forceRefresh: !!request.forceRefresh,
         cacheLookupPolicy:
@@ -190,8 +191,15 @@ function getPlatformSilentRequestKey(
 function snapshotPlatformSilentRequest(
     request: PlatformSilentRequest
 ): PlatformSilentRequest {
-    return {
+    const snapshot = {
         ...request,
+    } as PlatformSilentRequest & {
+        extraParametersNoCache?: unknown;
+    };
+    delete snapshot.extraParametersNoCache;
+
+    return {
+        ...snapshot,
         scopes: [...(request.scopes || [])],
         account: { ...request.account },
         azureCloudOptions: request.azureCloudOptions
@@ -202,9 +210,6 @@ function snapshotPlatformSilentRequest(
             : undefined,
         extraQueryParameters: request.extraQueryParameters
             ? { ...request.extraQueryParameters }
-            : undefined,
-        extraParametersNoCache: request.extraParametersNoCache
-            ? { ...request.extraParametersNoCache }
             : undefined,
         attributeTokens: request.attributeTokens
             ? [...request.attributeTokens]

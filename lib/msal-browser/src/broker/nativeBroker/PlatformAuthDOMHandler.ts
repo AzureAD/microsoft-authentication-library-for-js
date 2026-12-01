@@ -176,6 +176,8 @@ export class PlatformAuthDOMHandler implements IPlatformAuthHandler {
                 this.performanceClient,
                 correlationId
             )(request);
+            request.bindingPreferenceSent =
+                platformDOMRequest.preferBinding !== undefined;
             const response: object =
                 // @ts-ignore
                 await window.navigator.platformAuthentication.executeGetToken(
@@ -231,6 +233,7 @@ export class PlatformAuthDOMHandler implements IPlatformAuthHandler {
         );
         delete remainingProperties.resourceRequestMethod;
         delete remainingProperties.resourceRequestUri;
+        delete remainingProperties.bindingPreferenceSent;
 
         const validExtraParameters: DOMExtraParameters = this.getDOMExtraParams(
             remainingProperties,
@@ -253,8 +256,12 @@ export class PlatformAuthDOMHandler implements IPlatformAuthHandler {
             preferBinding: preferBinding,
             enclave: enclave,
             requestConfirmation: reqCnf,
-            extraParametersNoCache,
+            extraParametersNoCache: extraParametersNoCache && {
+                ...extraParametersNoCache,
+            },
         };
+        delete platformDOMRequest.extraParameters?.bindingPreferenceSent;
+        delete platformDOMRequest.extraParametersNoCache?.bindingPreferenceSent;
 
         return platformDOMRequest;
     }
@@ -284,7 +291,10 @@ export class PlatformAuthDOMHandler implements IPlatformAuthHandler {
             response &&
             Object.prototype.hasOwnProperty.call(response, "isSuccess")
         ) {
-            if (isValid) {
+            if (
+                isValid &&
+                (response as PlatformDOMTokenResponse).isSuccess === true
+            ) {
                 this.logger.trace(
                     `'${this.platformAuthType}' - platform broker returned successful and valid response`,
                     correlationId
@@ -375,11 +385,6 @@ export class PlatformAuthDOMHandler implements IPlatformAuthHandler {
             correlationId
         );
         const responseProperties = response.properties || {};
-        const bindingAttested = this.parseDOMBoolean(
-            responseProperties.binding_attested,
-            "binding_attested",
-            correlationId
-        );
         const nativeResponse: PlatformAuthResponse = {
             access_token: response.accessToken,
             id_token: response.idToken,
@@ -391,32 +396,9 @@ export class PlatformAuthDOMHandler implements IPlatformAuthHandler {
             properties: responseProperties,
             extendedLifetimeToken: response.extendedLifetimeToken ?? false,
             shr: response.proofOfPossessionPayload,
-            token_type: responseProperties.token_type,
-            DPoP: responseProperties.dpop_proof,
-            binding_attested: bindingAttested,
         };
 
         return nativeResponse;
-    }
-
-    private parseDOMBoolean(
-        value: string | undefined,
-        propertyName: string,
-        correlationId: string
-    ): boolean | undefined {
-        if (value === undefined) {
-            return undefined;
-        }
-
-        if (value === "true" || value === "false") {
-            return value === "true";
-        }
-
-        throw createAuthError(
-            AuthErrorCodes.unexpectedError,
-            correlationId,
-            `Platform broker returned invalid ${propertyName} value.`
-        );
     }
 
     private getDOMExtraParams(
