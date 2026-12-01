@@ -1,9 +1,6 @@
 # MSAL Bridge
 
 `@azure/msal-bridge` is an unpublished release candidate at version `0.1.0`.
-It implements the exported API of PR8928 pinned to
-`c5e957bc72687398963be618ca449afdf9965f86`, from
-`lib/msal-nested-app-auth-bridge` in AzureAD/microsoft-authentication-library-for-js.
 This is a standalone TypeScript package with no runtime dependencies. It is not
 a claim of production support or registry publication.
 
@@ -78,7 +75,7 @@ throw; auto installation does not silently fall back to a browser protocol.
 
 ## API and Transport Contract
 
-The [root API report](apiReview/msal-bridge.api.md) records every pinned
+The [root API report](apiReview/msal-bridge.api.md) records every current
 signature. The [auto API report](apiReview/msal-bridge-auto.api.md) adds
 only `nestedAppAuthBridge`. [Source exports](src/index.ts) are authoritative.
 
@@ -87,7 +84,7 @@ Runtime root exports are `DefaultNestedAppAuthBridge`, `installNestedAppAuthBrid
 `NESTED_APP_AUTH_HANDLER_NAME` (the string `nestedAppAuth`).
 
 Exported types are `NestedAppAuthBridge`, `NestedAppAuthBridgeOptions`,
-`NestedAppAuthHost`, `NestedAppAuthMessageEvent`, `NestedAppAuthMessageListener`,
+`NestedAppAuthHost`, `NestedAppAuthMessageListener`,
 `NestedAppAuthTransport`, `NestedAppAuthWindow`, `WebView2Host`,
 `WebView2MessageEvent`, and `WKWebViewMessageHandler`.
 
@@ -102,12 +99,20 @@ Exported types are `NestedAppAuthBridge`, `NestedAppAuthBridgeOptions`,
 | `replaceExisting?: boolean`                  | False; reuses an existing active global                       |
 | `transport?: NestedAppAuthTransport`         | Injected transport takes precedence over host detection       |
 
+The `host` option selects a built-in transport only when no transport is injected.
+
 WKWebView posts to `window.webkit.messageHandlers[handlerName].postMessage(string)`;
 native responses call `window.nestedAppAuthBridge.__dispatch(message)`.
 WebView2 posts to `window.chrome.webview.postMessage(string)` and receives the host's
-`message` events. Both surface bridge events as `{ data: string }`.
+`message` events. Both deliver serialized strings directly to bridge listeners.
 
-Custom transports implement the pinned interface, not the old event-listener transport:
+```typescript
+bridge.addEventListener("message", (message) => {
+    const response = JSON.parse(message);
+});
+```
+
+Custom transports implement the transport interface, not the old event-listener transport:
 
 ```typescript
 import { DefaultNestedAppAuthBridge } from "@azure/msal-bridge";
@@ -117,10 +122,9 @@ declare const transport: NestedAppAuthTransport;
 const bridge = new DefaultNestedAppAuthBridge(transport);
 ```
 
-The interface has `readonly host: "wkwebview" | "webview2"`,
-`postMessage(message: string): void`, `start(onMessage: (message: unknown) => void): void`,
-and `dispose(): void`. `start` connects incoming delivery; the bridge owns its
-transport's lifetime. A reused transport must support `start` after `dispose`.
+The interface has `postMessage(message: string): void`,
+`start(onMessage: (message: unknown) => void): void`, and `dispose(): void`.
+`start` connects incoming messages to the supplied callback.
 
 ## Wire and Lifecycle
 
@@ -133,16 +137,19 @@ or concurrency limits. The native host owns NAA processing and security policy.
 
 The bridge supports `postMessage`, `addEventListener("message", callback)`,
 `removeEventListener("message", callback)`, `__dispatch`, and `dispose`.
+Both listener methods accept `name: string`; names other than `"message"` are ignored.
 Listeners are deduplicated and delivered from a snapshot. A throwing listener does
-not block later subscribers. Each listener receives a fresh event object, so
-mutating its `data` does not affect later listeners. Disposal during dispatch
-does not interrupt the current snapshot, but prevents subsequent dispatches.
-Exceptions are contained without logging payloads.
+not block later subscribers. Each listener receives the same immutable string.
+Disposal during dispatch does not interrupt the current snapshot, but prevents
+subsequent dispatches. Exceptions are contained without logging payloads.
+
+The bridge owns its transport's lifetime. A reused transport must support `start`
+after `dispose`.
 
 Disposal is idempotent, clears subscribers, and detaches the WebView2 listener. It
 does not delete or rewrite the global. Posting, subscribing, or dispatching after
 disposal throws. Reinstalling a locally disposed bridge creates a fresh bridge;
-unknown third-party globals retain the pinned reuse semantics.
+unknown third-party globals are reused unless replacement is requested.
 
 Replacement resolves the transport and validates the message limit before disposing
 the old bridge, then starts the replacement. Unsupported hosts and invalid limits

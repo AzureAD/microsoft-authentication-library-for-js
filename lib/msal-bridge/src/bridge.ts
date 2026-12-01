@@ -25,7 +25,6 @@ function serializeMessage(message: unknown): string {
 
 /** Default transport-independent Nested App Authentication bridge. @public */
 export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
-    readonly host;
     private readonly listeners = new Set<NestedAppAuthMessageListener>();
     private readonly maxMessageLength: number;
     private disposed = false;
@@ -39,7 +38,6 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
                 "maxMessageLength must be a positive integer."
             );
         }
-        this.host = transport.host;
         this.maxMessageLength = maxMessageLength;
         this.transport.start((message: unknown) => this.__dispatch(message));
     }
@@ -51,7 +49,7 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
     }
 
     addEventListener(
-        name: "message",
+        name: string,
         callback: NestedAppAuthMessageListener
     ): void {
         this.assertActive();
@@ -61,7 +59,7 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
     }
 
     removeEventListener(
-        name: "message",
+        name: string,
         callback: NestedAppAuthMessageListener
     ): void {
         if (name === "message") {
@@ -75,7 +73,7 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
         this.assertMessageLength(serialized);
         Array.from(this.listeners).forEach((listener) => {
             try {
-                listener({ data: serialized });
+                listener(serialized);
             } catch {}
         });
     }

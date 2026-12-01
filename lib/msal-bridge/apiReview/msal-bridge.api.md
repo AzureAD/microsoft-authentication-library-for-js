@@ -13,15 +13,13 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
     // (undocumented)
     __dispatch(message: unknown): void;
     // (undocumented)
-    addEventListener(name: "message", callback: NestedAppAuthMessageListener): void;
+    addEventListener(name: string, callback: NestedAppAuthMessageListener): void;
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    readonly host: "wkwebview" | "webview2";
-    // (undocumented)
     postMessage(message: string): void;
     // (undocumented)
-    removeEventListener(name: "message", callback: NestedAppAuthMessageListener): void;
+    removeEventListener(name: string, callback: NestedAppAuthMessageListener): void;
 }
 
 // @public
@@ -35,15 +33,13 @@ export interface NestedAppAuthBridge {
     // (undocumented)
     __dispatch(message: unknown): void;
     // (undocumented)
-    addEventListener(name: "message", callback: NestedAppAuthMessageListener): void;
+    addEventListener(name: string, callback: NestedAppAuthMessageListener): void;
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    readonly host: Exclude<NestedAppAuthHost, "auto">;
-    // (undocumented)
     postMessage(message: string): void;
     // (undocumented)
-    removeEventListener(name: "message", callback: NestedAppAuthMessageListener): void;
+    removeEventListener(name: string, callback: NestedAppAuthMessageListener): void;
 }
 
 // @public
@@ -66,20 +62,12 @@ export interface NestedAppAuthBridgeOptions {
 export type NestedAppAuthHost = "auto" | "wkwebview" | "webview2";
 
 // @public
-export interface NestedAppAuthMessageEvent {
-    // (undocumented)
-    data: string;
-}
-
-// @public
-export type NestedAppAuthMessageListener = (event: NestedAppAuthMessageEvent) => void;
+export type NestedAppAuthMessageListener = (message: string) => void;
 
 // @public
 export interface NestedAppAuthTransport {
     // (undocumented)
     dispose(): void;
-    // (undocumented)
-    readonly host: Exclude<NestedAppAuthHost, "auto">;
     // (undocumented)
     postMessage(message: string): void;
     // (undocumented)
@@ -119,8 +107,6 @@ export class WebView2Transport implements NestedAppAuthTransport {
     // (undocumented)
     dispose(): void;
     // (undocumented)
-    readonly host: "webview2";
-    // (undocumented)
     postMessage(message: string): void;
     // (undocumented)
     start(onMessage: (message: unknown) => void): void;
@@ -137,8 +123,6 @@ export class WKWebViewTransport implements NestedAppAuthTransport {
     constructor(hostWindow: NestedAppAuthWindow, handlerName?: string);
     // (undocumented)
     dispose(): void;
-    // (undocumented)
-    readonly host: "wkwebview";
     // (undocumented)
     postMessage(message: string): void;
     // (undocumented)

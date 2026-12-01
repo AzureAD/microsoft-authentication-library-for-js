@@ -10,7 +10,6 @@ export {
     NestedAppAuthBridge,
     NestedAppAuthBridgeOptions,
     NestedAppAuthHost,
-    NestedAppAuthMessageEvent,
     NestedAppAuthMessageListener,
     NestedAppAuthTransport,
     NestedAppAuthWindow,

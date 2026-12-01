@@ -4,26 +4,18 @@ export const NESTED_APP_AUTH_HANDLER_NAME = "nestedAppAuth";
 /** Native webview host selected for bridge messaging. @public */
 export type NestedAppAuthHost = "auto" | "wkwebview" | "webview2";
 
-/** Message event delivered to bridge listeners. @public */
-export interface NestedAppAuthMessageEvent {
-    data: string;
-}
-
 /** Listener invoked when the native host returns a message. @public */
-export type NestedAppAuthMessageListener = (
-    event: NestedAppAuthMessageEvent
-) => void;
+export type NestedAppAuthMessageListener = (message: string) => void;
 
 /** Browser-facing bridge contract consumed by MSAL Browser. @public */
 export interface NestedAppAuthBridge {
-    readonly host: Exclude<NestedAppAuthHost, "auto">;
     postMessage(message: string): void;
     addEventListener(
-        name: "message",
+        name: string,
         callback: NestedAppAuthMessageListener
     ): void;
     removeEventListener(
-        name: "message",
+        name: string,
         callback: NestedAppAuthMessageListener
     ): void;
     __dispatch(message: unknown): void;
@@ -32,7 +24,6 @@ export interface NestedAppAuthBridge {
 
 /** Host-specific transport used by the browser-facing bridge. @public */
 export interface NestedAppAuthTransport {
-    readonly host: Exclude<NestedAppAuthHost, "auto">;
     postMessage(message: string): void;
     start(onMessage: (message: unknown) => void): void;
     dispose(): void;

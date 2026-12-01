@@ -10,7 +10,6 @@ import {
 
 /** WKWebView transport backed by a native script message handler. @public */
 export class WKWebViewTransport implements NestedAppAuthTransport {
-    readonly host = "wkwebview" as const;
     private readonly messageHandler: WKWebViewMessageHandler;
 
     constructor(
@@ -38,7 +37,6 @@ export class WKWebViewTransport implements NestedAppAuthTransport {
 
 /** WebView2 transport backed by window.chrome.webview. @public */
 export class WebView2Transport implements NestedAppAuthTransport {
-    readonly host = "webview2" as const;
     private readonly webview: WebView2Host;
     private listener?: (event: WebView2MessageEvent) => void;
 
