@@ -676,6 +676,11 @@ export async function handleResponseCode(
     logger.info("iss validation successful", request.correlationId);
 
     if (response.accountId) {
+        AuthorizeProtocol.validateAuthorizationResponse(
+            response,
+            request.state,
+            request.correlationId
+        );
         return invokeAsync(
             handleResponsePlatformBroker,
             BrowserPerformanceEvents.HandleResponsePlatformBroker,

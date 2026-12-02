@@ -240,6 +240,7 @@ export type BrowserAuthOptions = {
     redirectUri?: string;
     postLogoutRedirectUri?: string | null;
     popupRelayUri?: string;
+    popupRelayProtocolVersion?: 1 | 2;
     clientCapabilities?: Array<string>;
     OIDCOptions?: OIDCOptions;
     azureCloudOptions?: AzureCloudOptions;
@@ -438,7 +439,7 @@ export type Configuration = {
 function createGuid(): string;
 
 // @public
-export function createNestablePublicClientApplication(configuration: Configuration, correlationId?: string, pcaFactory?: (configuration: Configuration, controller: IController) => IPublicClientApplication): Promise<IPublicClientApplication>;
+export function createNestablePublicClientApplication(configuration: Configuration, correlationId?: string, pcaFactory?: (configuration: Configuration, controller: IController) => IPublicClientApplication, standardPcaFactory?: (configuration: Configuration) => IPublicClientApplication): Promise<IPublicClientApplication>;
 
 // @public
 export function createStandardPublicClientApplication(configuration: Configuration): Promise<IPublicClientApplication>;
@@ -697,6 +698,7 @@ export interface IPublicClientApplication {
     initialize(request?: InitializeApplicationRequest): Promise<void>;
     // (undocumented)
     initializeWrapperLibrary(sku: WrapperSKU, version: string): void;
+    loadDpopNonce(resourceRequestUri: string, dpopNonce: string): Promise<void>;
     // (undocumented)
     loginPopup(request?: PopupRequest): Promise<AuthenticationResult>;
     // (undocumented)
@@ -970,6 +972,7 @@ export class PublicClientApplication implements IPublicClientApplication {
     hydrateCache(result: AuthenticationResult, request: SilentRequest | SsoSilentRequest | RedirectRequest | PopupRequest): Promise<void>;
     initialize(request?: InitializeApplicationRequest): Promise<void>;
     initializeWrapperLibrary(sku: WrapperSKU, version: string): void;
+    loadDpopNonce(resourceRequestUri: string, dpopNonce: string): Promise<void>;
     loginPopup(request?: PopupRequest | undefined): Promise<AuthenticationResult>;
     loginRedirect(request?: RedirectRequest | undefined): Promise<void>;
     logoutPopup(logoutRequest?: EndSessionPopupRequest): Promise<void>;
@@ -1130,7 +1133,7 @@ const unsupportedTokenBindingAlgorithm = "unsupported_token_binding_algorithm";
 const userCancelled = "user_cancelled";
 
 // @public (undocumented)
-export const version = "5.29.1";
+export const version = "5.30.0";
 
 // @public (undocumented)
 const WaitForBridgeLateResponse = "waitForBridgeLateResponse";

@@ -21,6 +21,7 @@ import {
     DpopProofGenerator,
     PerformanceEvent,
     PopTokenGenerator,
+    ResponseHandler,
 } from "@azure/msal-common";
 import { PlatformAuthExtensionHandler } from "../../src/broker/nativeBroker/PlatformAuthExtensionHandler.js";
 import { ApiId, CacheLookupPolicy } from "../../src/utils/BrowserConstants.js";
@@ -45,6 +46,7 @@ import {
     NativeAuthErrorCodes,
 } from "../../src/error/NativeAuthError.js";
 import {
+    PlatformAuthBindingPreference,
     PlatformAuthRequest,
     PlatformAuthTokenType,
 } from "../../src/broker/nativeBroker/PlatformAuthRequest.js";
@@ -228,6 +230,8 @@ describe("PlatformAuthInteractionClient Tests", () => {
     });
 
     describe("acquireTokensFromInternalCache Tests", () => {
+        let getAccessTokenSpy: jest.SpyInstance;
+
         beforeEach(() => {
             // @ts-ignore
             platformAuthInteractionClient.apiId =
@@ -237,10 +241,11 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 "getBaseAccountInfo"
             ).mockReturnValue(TEST_ACCOUNT_INFO);
 
-            jest.spyOn(
+            getAccessTokenSpy = jest.spyOn(
                 CacheManager.prototype,
                 "getAccessToken"
-            ).mockReturnValue(testAccessTokenEntity);
+            );
+            getAccessTokenSpy.mockReturnValue(testAccessTokenEntity);
             jest.spyOn(CacheManager.prototype, "getIdToken").mockReturnValue(
                 TEST_ID_TOKEN
             );
@@ -456,6 +461,223 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 expect(response.fromCache).toBe(true);
             }
         );
+
+        it("uses PCA nonce storage separately from native token storage", () => {
+            const resourceRequestUri = "https://graph.microsoft.com/v1.0/me";
+            browserCacheManager.setDpopNonce(
+                resourceRequestUri,
+                "resource-nonce"
+            );
+            const silentCacheClient = (
+                platformAuthInteractionClient as unknown as {
+                    silentCacheClient: {
+                        browserStorage: BrowserCacheManager;
+                        dpopNonceProvider: BrowserCacheManager;
+                    };
+                }
+            ).silentCacheClient;
+
+            expect(silentCacheClient.browserStorage).toBe(internalStorage);
+            expect(silentCacheClient.dpopNonceProvider).toBe(
+                browserCacheManager
+            );
+            expect(
+                silentCacheClient.dpopNonceProvider.getDpopNonce(
+                    resourceRequestUri
+                )
+            ).toBe("resource-nonce");
+        });
+
+        it("uses the PCA nonce when generating a proof for a cached native DPoP token", async () => {
+            const resourceRequestUri = "https://graph.microsoft.com/v1.0/me";
+            const keyId = "cached-native-dpop-key";
+            getAccessTokenSpy.mockReturnValue({
+                ...testAccessTokenEntity,
+                credentialType:
+                    Constants.CredentialType.ACCESS_TOKEN_WITH_AUTH_SCHEME,
+                tokenType: Constants.AuthenticationScheme.DPOP,
+                keyId,
+            });
+            browserCacheManager.setDpopNonce(
+                resourceRequestUri,
+                "resource-nonce"
+            );
+            const keyManager = (
+                platformAuthInteractionClient as unknown as {
+                    tokenBindingKeyManager: {
+                        getTokenBindingPublicKeyJwk: (
+                            keyId: string,
+                            correlationId: string
+                        ) => Promise<JsonWebKey>;
+                    };
+                }
+            ).tokenBindingKeyManager;
+            jest.spyOn(
+                keyManager,
+                "getTokenBindingPublicKeyJwk"
+            ).mockResolvedValue({
+                kty: "EC",
+                crv: "P-256",
+                x: "test-x",
+                y: "test-y",
+            });
+            jest.spyOn(
+                // @ts-ignore
+                platformAuthInteractionClient.browserCrypto,
+                "hashString"
+            ).mockResolvedValue("access-token-hash");
+            const signSpy = jest
+                .spyOn(
+                    // @ts-ignore
+                    platformAuthInteractionClient.browserCrypto,
+                    "signTokenBindingJwt"
+                )
+                .mockResolvedValue("cached-native-dpop-proof");
+            const sendMessage = jest.spyOn(
+                PlatformAuthExtensionHandler.prototype,
+                "sendMessage"
+            );
+
+            const response = await platformAuthInteractionClient.acquireToken(
+                {
+                    scopes: TEST_CONFIG.DEFAULT_SCOPES,
+                    authenticationScheme: Constants.AuthenticationScheme.DPOP,
+                    resourceRequestMethod: "GET",
+                    resourceRequestUri,
+                },
+                CacheLookupPolicy.AccessToken
+            );
+
+            expect(response.dpopProof).toBe("cached-native-dpop-proof");
+            expect(response.fromCache).toBe(true);
+            expect(sendMessage).not.toHaveBeenCalled();
+            expect(signSpy).toHaveBeenCalledWith(
+                expect.anything(),
+                expect.objectContaining({
+                    nonce: "resource-nonce",
+                    ath: "access-token-hash",
+                }),
+                keyId,
+                RANDOM_TEST_GUID
+            );
+        });
+
+        it("uses the latest PCA nonce when signing an L1 proof after broker IPC", async () => {
+            const resourceRequestUri = "https://graph.microsoft.com/v1.0/me";
+            browserCacheManager.setDpopNonce(
+                resourceRequestUri,
+                "broker-request-nonce"
+            );
+            jest.spyOn(
+                // @ts-ignore
+                platformAuthInteractionClient.tokenBindingKeyManager,
+                "provisionTokenBindingKey"
+            ).mockResolvedValue("local-dpop-key");
+            jest.spyOn(
+                // @ts-ignore
+                platformAuthInteractionClient.tokenBindingKeyManager,
+                "removeTokenBindingKey"
+            ).mockResolvedValue();
+            const generateProofSpy = jest
+                .spyOn(DpopProofGenerator.prototype, "generateResourceProof")
+                .mockResolvedValue("local-dpop-proof");
+            let brokerRequest: PlatformAuthRequest | undefined;
+            let resolveBrokerResponse!: (
+                response: PlatformAuthResponse
+            ) => void;
+            let brokerRequestSent!: () => void;
+            const brokerResponse = new Promise<PlatformAuthResponse>(
+                (resolve) => {
+                    resolveBrokerResponse = resolve;
+                }
+            );
+            const requestSent = new Promise<void>((resolve) => {
+                brokerRequestSent = resolve;
+            });
+            jest.spyOn(
+                PlatformAuthExtensionHandler.prototype,
+                "sendMessage"
+            ).mockImplementation((request) => {
+                brokerRequest = {
+                    ...request,
+                    extraParametersNoCache: {
+                        ...request.extraParametersNoCache,
+                    },
+                };
+                brokerRequestSent();
+                return brokerResponse;
+            });
+
+            const responsePromise = platformAuthInteractionClient.acquireToken(
+                {
+                    scopes: ["User.Read"],
+                    authenticationScheme: Constants.AuthenticationScheme.DPOP,
+                    resourceRequestMethod: "GET",
+                    resourceRequestUri,
+                },
+                CacheLookupPolicy.Skip
+            );
+            await requestSent;
+            browserCacheManager.setDpopNonce(
+                resourceRequestUri,
+                "latest-resource-nonce"
+            );
+            resolveBrokerResponse({
+                ...MOCK_WAM_RESPONSE,
+                properties: {
+                    token_type: "DPoP",
+                    binding_attested: "false",
+                },
+            });
+
+            const response = await responsePromise;
+
+            expect(brokerRequest?.extraParametersNoCache?.pop_nonce).toBe(
+                "broker-request-nonce"
+            );
+            expect(response.dpopProof).toBe("local-dpop-proof");
+            expect(generateProofSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    nonce: "latest-resource-nonce",
+                }),
+                "local-dpop-key",
+                RANDOM_TEST_GUID
+            );
+        });
+
+        it("falls back to the request nonce when PCA nonce state is unavailable", async () => {
+            const generateProofSpy = jest
+                .spyOn(DpopProofGenerator.prototype, "generateResourceProof")
+                .mockResolvedValue("local-dpop-proof");
+            const clientInternals =
+                platformAuthInteractionClient as unknown as {
+                    generateDpopProof(
+                        response: PlatformAuthResponse,
+                        request: PlatformAuthRequest
+                    ): Promise<string>;
+                };
+
+            const proof = await clientInternals.generateDpopProof(
+                MOCK_WAM_RESPONSE,
+                {
+                    resourceRequestMethod: "GET",
+                    resourceRequestUri: "https://graph.microsoft.com/v1.0/me",
+                    keyId: "local-dpop-key",
+                    extraParametersNoCache: {
+                        pop_nonce: "request-resource-nonce",
+                    },
+                } as PlatformAuthRequest
+            );
+
+            expect(proof).toBe("local-dpop-proof");
+            expect(generateProofSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    nonce: "request-resource-nonce",
+                }),
+                "local-dpop-key",
+                RANDOM_TEST_GUID
+            );
+        });
 
         it("preserves a parent cache-only request's cache error without calling WAM", async () => {
             const cacheError = new Error("Cache read failed");
@@ -1031,6 +1253,7 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 expect(response.tokenType).toBe(
                     Constants.AuthenticationScheme.DPOP
                 );
+                expect(ResponseHandler.hasDpopKeyId(response)).toBe(false);
                 expect(signSpy).not.toHaveBeenCalled();
                 expect(saveCacheRecordSpy).not.toHaveBeenCalled();
                 expect(removeAccountContextSpy).not.toHaveBeenCalled();
@@ -1292,6 +1515,11 @@ describe("PlatformAuthInteractionClient Tests", () => {
                     internalStorage,
                     "saveCacheRecord"
                 );
+                browserCacheManager.setDpopNonce(
+                    "https://graph.microsoft.com/v1.0/me",
+                    "server-dpop-nonce",
+                    RANDOM_TEST_GUID
+                );
 
                 const response =
                     await platformAuthInteractionClient.acquireToken({
@@ -1302,8 +1530,6 @@ describe("PlatformAuthInteractionClient Tests", () => {
                         resourceRequestMethod: "POST",
                         resourceRequestUri:
                             "https://graph.microsoft.com/v1.0/me",
-                        // @ts-ignore
-                        dpopNonce: "server-dpop-nonce",
                     });
 
                 expect(response.accessToken).toBe(
@@ -1437,6 +1663,7 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 });
 
                 expect(response.dpopProof).toBe("local-dpop-proof");
+                expect(ResponseHandler.hasDpopKeyId(response)).toBe(true);
                 expect(signSpy).toHaveBeenCalledTimes(1);
                 expect(saveCacheRecordSpy).toHaveBeenCalledWith(
                     expect.objectContaining({
@@ -1517,17 +1744,21 @@ describe("PlatformAuthInteractionClient Tests", () => {
                     },
                 });
 
-                await platformAuthInteractionClient.acquireToken({
-                    scopes: ["User.Read"],
-                    embeddedClientId,
-                    authenticationScheme: Constants.AuthenticationScheme.DPOP,
-                    resourceRequestMethod: "POST",
-                    resourceRequestUri: "https://graph.microsoft.com/v1.0/me",
-                    storeInCache: {
-                        accessToken: false,
-                    },
-                });
+                const response =
+                    await platformAuthInteractionClient.acquireToken({
+                        scopes: ["User.Read"],
+                        embeddedClientId,
+                        authenticationScheme:
+                            Constants.AuthenticationScheme.DPOP,
+                        resourceRequestMethod: "POST",
+                        resourceRequestUri:
+                            "https://graph.microsoft.com/v1.0/me",
+                        storeInCache: {
+                            accessToken: false,
+                        },
+                    });
 
+                expect(ResponseHandler.hasDpopKeyId(response)).toBe(false);
                 expect(removeKeySpy).toHaveBeenCalledWith(
                     "uncached-dpop-key",
                     RANDOM_TEST_GUID
@@ -3694,6 +3925,552 @@ describe("PlatformAuthInteractionClient Tests", () => {
         });
     });
 
+    describe.each(["extension", "DOM"])(
+        "%s DPoP outcome equivalence",
+        (transport) => {
+            let provider: PlatformAuthExtensionHandler | PlatformAuthDOMHandler;
+            let brokerResponse: PlatformAuthResponse;
+            let provisionKeySpy: jest.SpyInstance;
+            let removeKeySpy: jest.SpyInstance;
+            let signSpy: jest.SpyInstance;
+            let publicKeySpy: jest.SpyInstance;
+            let originalDOM: PropertyDescriptor | undefined;
+            let sentBindings: object[];
+            const request: PopupRequest = {
+                scopes: ["User.Read"],
+                authenticationScheme: Constants.AuthenticationScheme.DPOP,
+                resourceRequestMethod: "POST",
+                resourceRequestUri: "https://graph.microsoft.com/v1.0/me",
+            };
+
+            function createClient(apiId: ApiId = ApiId.acquireTokenRedirect) {
+                return new PlatformAuthInteractionClient(
+                    // @ts-ignore
+                    pca.config,
+                    // @ts-ignore
+                    pca.browserStorage,
+                    // @ts-ignore
+                    pca.browserCrypto,
+                    pca.getLogger(),
+                    // @ts-ignore
+                    pca.eventHandler,
+                    // @ts-ignore
+                    pca.navigationClient,
+                    apiId,
+                    perfClient,
+                    provider,
+                    "nativeAccountId",
+                    internalStorage,
+                    RANDOM_TEST_GUID,
+                    // @ts-ignore
+                    pca.tokenBindingKeyManager
+                );
+            }
+
+            beforeEach(async () => {
+                originalDOM = Object.getOwnPropertyDescriptor(
+                    navigator,
+                    "platformAuthentication"
+                );
+                sentBindings = [];
+                brokerResponse = {
+                    ...MOCK_WAM_RESPONSE,
+                    properties: {
+                        token_type: "dpop+proof",
+                        binding_attested: "true",
+                        DPoP: "unchanged-broker-proof",
+                    },
+                };
+                const keyManager =
+                    // @ts-ignore
+                    platformAuthInteractionClient.tokenBindingKeyManager;
+                provisionKeySpy = jest
+                    .spyOn(keyManager, "provisionTokenBindingKey")
+                    .mockResolvedValue("local-dpop-key");
+                removeKeySpy = jest
+                    .spyOn(keyManager, "removeTokenBindingKey")
+                    .mockResolvedValue();
+                publicKeySpy = jest
+                    .spyOn(keyManager, "getTokenBindingPublicKeyJwk")
+                    .mockResolvedValue({
+                        kty: "EC",
+                        crv: "P-256",
+                        x: "test-x",
+                        y: "test-y",
+                    });
+                jest.spyOn(keyManager, "hasTokenBindingKey").mockResolvedValue(
+                    true
+                );
+                jest.spyOn(
+                    keyManager,
+                    "isTokenBindingKeyPersisted"
+                ).mockResolvedValue(true);
+                jest.spyOn(
+                    // @ts-ignore
+                    platformAuthInteractionClient.browserCrypto,
+                    "hashString"
+                ).mockResolvedValue("test-ath");
+                signSpy = jest
+                    .spyOn(
+                        // @ts-ignore
+                        platformAuthInteractionClient.browserCrypto,
+                        "signTokenBindingJwt"
+                    )
+                    .mockResolvedValue("local-resource-proof");
+
+                if (transport === "DOM") {
+                    Object.defineProperty(navigator, "platformAuthentication", {
+                        configurable: true,
+                        value: {
+                            getSupportedContracts: jest
+                                .fn()
+                                .mockResolvedValue(["get-token-and-sign-out"]),
+                            executeGetToken: jest
+                                .fn()
+                                .mockImplementation(async (wire) => {
+                                    sentBindings.push(
+                                        decodeReqCnf(wire.requestConfirmation)
+                                    );
+                                    expect(wire.preferBinding).toBe(
+                                        PlatformAuthBindingPreference.ATTESTED
+                                    );
+                                    expect(wire).not.toHaveProperty(
+                                        "bindingPreferenceSent"
+                                    );
+                                    expect(
+                                        wire.extraParameters
+                                    ).not.toHaveProperty(
+                                        "bindingPreferenceSent"
+                                    );
+                                    expect(
+                                        wire.extraParametersNoCache.pop_url
+                                    ).toBe(request.resourceRequestUri);
+                                    expect(
+                                        wire.extraParametersNoCache
+                                    ).not.toHaveProperty("pop_uri");
+                                    return {
+                                        isSuccess: true,
+                                        accessToken:
+                                            brokerResponse.access_token,
+                                        idToken: brokerResponse.id_token,
+                                        clientInfo: brokerResponse.client_info,
+                                        account: brokerResponse.account,
+                                        scopes: brokerResponse.scope,
+                                        expiresIn: brokerResponse.expires_in,
+                                        properties: brokerResponse.properties,
+                                    };
+                                }),
+                        },
+                    });
+                    provider = (await PlatformAuthDOMHandler.createProvider(
+                        pca.getLogger(),
+                        perfClient,
+                        RANDOM_TEST_GUID
+                    ))!;
+                } else {
+                    provider = wamProvider;
+                    jest.spyOn(provider, "sendMessage").mockImplementation(
+                        async (wire) => {
+                            sentBindings.push(decodeReqCnf(wire.reqCnf));
+                            return brokerResponse;
+                        }
+                    );
+                }
+                platformAuthInteractionClient = createClient();
+            });
+
+            afterEach(() => {
+                if (originalDOM) {
+                    Object.defineProperty(
+                        navigator,
+                        "platformAuthentication",
+                        originalDOM
+                    );
+                } else {
+                    delete (navigator as any).platformAuthentication;
+                }
+            });
+
+            it.each([
+                ["popup", ApiId.acquireTokenPopup, "L1"],
+                ["popup", ApiId.acquireTokenPopup, "L3"],
+                ["silent", ApiId.acquireTokenSilent_silentFlow, "L1"],
+                ["silent", ApiId.acquireTokenSilent_silentFlow, "L3"],
+                ["ssoSilent", ApiId.ssoSilent, "L1"],
+                ["ssoSilent", ApiId.ssoSilent, "L3"],
+            ])(
+                "preserves %s %s proof and cache behavior (%s)",
+                async (_, apiId, level) => {
+                    if (level === "L1") {
+                        brokerResponse.properties = {
+                            token_type: "DPoP",
+                            binding_attested: "false",
+                            ...{ keyId: "unowned-broker-key" },
+                        };
+                    }
+                    const saveSpy = jest.spyOn(
+                        internalStorage,
+                        "saveCacheRecord"
+                    );
+                    const addFieldsSpy = jest.spyOn(perfClient, "addFields");
+                    const client = createClient(apiId);
+                    const result = await client.acquireToken(request);
+                    expect(
+                        addFieldsSpy.mock.calls.filter(
+                            ([fields]) =>
+                                fields["ext.brokerDpopOutcome"] ===
+                                level.toLowerCase()
+                        )
+                    ).toHaveLength(1);
+                    expect(result.dpopProof).toBe(
+                        level === "L3"
+                            ? "unchanged-broker-proof"
+                            : "local-resource-proof"
+                    );
+                    expect(result.tokenType).toBe(
+                        Constants.AuthenticationScheme.DPOP
+                    );
+                    expect(sentBindings).toEqual([
+                        { kid: "local-dpop-key", xms_ksl: "sw" },
+                    ]);
+                    if (level === "L3") {
+                        expect(signSpy).not.toHaveBeenCalled();
+                        expect(publicKeySpy).not.toHaveBeenCalled();
+                        expect(saveSpy).not.toHaveBeenCalled();
+                        expect(removeKeySpy).toHaveBeenCalledWith(
+                            "local-dpop-key",
+                            RANDOM_TEST_GUID
+                        );
+                    } else {
+                        expect(publicKeySpy).toHaveBeenCalledWith(
+                            "local-dpop-key",
+                            RANDOM_TEST_GUID
+                        );
+                        expect(signSpy.mock.calls[0][2]).toBe("local-dpop-key");
+                        expect(saveSpy).toHaveBeenCalledWith(
+                            expect.objectContaining({
+                                accessToken: expect.objectContaining({
+                                    keyId: "local-dpop-key",
+                                }),
+                            }),
+                            RANDOM_TEST_GUID,
+                            false,
+                            apiId,
+                            undefined
+                        );
+                        expect(removeKeySpy).not.toHaveBeenCalled();
+                    }
+                }
+            );
+
+            it.each(["L1", "L3"])(
+                "forwards the PCA resource nonce without changing the %s outcome",
+                async (level) => {
+                    browserCacheManager.setDpopNonce(
+                        request.resourceRequestUri!,
+                        "resource-nonce"
+                    );
+                    if (level === "L1") {
+                        brokerResponse.properties = {
+                            token_type: "DPoP",
+                            binding_attested: "false",
+                        };
+                    }
+                    const generateProofSpy = jest
+                        .spyOn(
+                            DpopProofGenerator.prototype,
+                            "generateResourceProof"
+                        )
+                        .mockResolvedValue("nonce-local-resource-proof");
+
+                    const result = await createClient().acquireToken(request);
+
+                    const wire =
+                        transport === "DOM"
+                            ? (navigator as any).platformAuthentication
+                                  .executeGetToken.mock.calls[0][0]
+                            : (provider.sendMessage as jest.Mock).mock
+                                  .calls[0][0];
+                    expect(wire.extraParametersNoCache).toEqual({
+                        pop_method: request.resourceRequestMethod,
+                        pop_url: request.resourceRequestUri,
+                        pop_nonce: "resource-nonce",
+                    });
+                    expect(wire).not.toHaveProperty("pop_nonce");
+                    expect(wire.extraParameters).not.toHaveProperty(
+                        "pop_nonce"
+                    );
+                    if (level === "L3") {
+                        expect(result.dpopProof).toBe("unchanged-broker-proof");
+                        expect(generateProofSpy).not.toHaveBeenCalled();
+                    } else {
+                        expect(result.dpopProof).toBe(
+                            "nonce-local-resource-proof"
+                        );
+                        expect(generateProofSpy).toHaveBeenCalledWith(
+                            expect.objectContaining({
+                                nonce: "resource-nonce",
+                            }),
+                            "local-dpop-key",
+                            RANDOM_TEST_GUID
+                        );
+                    }
+                }
+            );
+
+            it("does not cache L1 tokens or retain the key when access-token caching is disabled", async () => {
+                brokerResponse.properties = {
+                    token_type: "DPoP",
+                    binding_attested: "false",
+                };
+                const result = await platformAuthInteractionClient.acquireToken(
+                    {
+                        ...request,
+                        storeInCache: { accessToken: false },
+                    }
+                );
+                expect(result.dpopProof).toBe("local-resource-proof");
+                expect(internalStorage.getTokenKeys().accessToken).toHaveLength(
+                    0
+                );
+                expect(removeKeySpy).toHaveBeenCalledWith(
+                    "local-dpop-key",
+                    RANDOM_TEST_GUID
+                );
+            });
+
+            it("replaces a cached L1 credential without retaining its old key", async () => {
+                const cleanupSpy = jest.spyOn(
+                    internalStorage,
+                    "removeAccessTokenAndTokenBindingKey"
+                );
+                brokerResponse.properties = {
+                    token_type: "DPoP",
+                    binding_attested: "false",
+                };
+                provisionKeySpy
+                    .mockResolvedValueOnce("initial-key")
+                    .mockResolvedValueOnce("replacement-key");
+                await platformAuthInteractionClient.acquireToken(request);
+                // Replacement environment matching requires authority metadata in this cache.
+                const metadata =
+                    browserCacheManager.getAuthorityMetadataByAlias(
+                        "login.microsoftonline.com",
+                        RANDOM_TEST_GUID
+                    );
+                expect(metadata).not.toBeNull();
+                internalStorage.setAuthorityMetadata(
+                    internalStorage.generateAuthorityMetadataCacheKey(
+                        "login.microsoftonline.com"
+                    ),
+                    metadata!,
+                    RANDOM_TEST_GUID
+                );
+                jest.spyOn(
+                    platformAuthInteractionClient as unknown as {
+                        acquireTokensFromCache(): Promise<AuthenticationResult>;
+                    },
+                    "acquireTokensFromCache"
+                ).mockRejectedValueOnce(new Error("refresh required"));
+                await platformAuthInteractionClient.acquireToken(request);
+                const keys = internalStorage.getTokenKeys().accessToken;
+                expect(keys).toHaveLength(1);
+                expect(
+                    internalStorage.getAccessTokenCredential(
+                        keys[0],
+                        RANDOM_TEST_GUID
+                    )?.keyId
+                ).toBe("replacement-key");
+                expect(cleanupSpy).toHaveBeenCalled();
+                expect(removeKeySpy).toHaveBeenCalledWith(
+                    "initial-key",
+                    RANDOM_TEST_GUID
+                );
+            });
+
+            it.each(["L1", "L3"])(
+                "preserves %s redirect key ownership across both phases",
+                async (level) => {
+                    if (level === "L1") {
+                        brokerResponse.properties = {
+                            token_type: "DPoP",
+                            binding_attested: "false",
+                        };
+                    }
+                    provisionKeySpy
+                        .mockResolvedValueOnce("phase-one-key")
+                        .mockResolvedValueOnce("phase-two-key");
+                    jest.spyOn(
+                        NavigationClient.prototype,
+                        "navigateExternal"
+                    ).mockResolvedValue(true);
+                    await platformAuthInteractionClient.acquireTokenRedirect(
+                        request,
+                        perfMeasurement
+                    );
+                    const cached = browserCacheManager.getCachedNativeRequest();
+                    expect(cached?.keyId).toBe(
+                        level === "L1" ? "phase-one-key" : undefined
+                    );
+                    browserCacheManager.setInteractionInProgress(true);
+                    const result =
+                        await platformAuthInteractionClient.handleRedirectPromise();
+                    expect(result?.dpopProof).toBe(
+                        level === "L1"
+                            ? "local-resource-proof"
+                            : "unchanged-broker-proof"
+                    );
+                    expect(sentBindings).toEqual([
+                        { kid: "phase-one-key", xms_ksl: "sw" },
+                        {
+                            kid:
+                                level === "L1"
+                                    ? "phase-one-key"
+                                    : "phase-two-key",
+                            xms_ksl: "sw",
+                        },
+                    ]);
+                    expect(provisionKeySpy).toHaveBeenCalledTimes(
+                        level === "L1" ? 1 : 2
+                    );
+                    if (level === "L3") {
+                        expect(signSpy).not.toHaveBeenCalled();
+                        expect(removeKeySpy).toHaveBeenCalledTimes(2);
+                        expect(
+                            internalStorage.getTokenKeys().accessToken
+                        ).toHaveLength(0);
+                    } else {
+                        expect(removeKeySpy).not.toHaveBeenCalled();
+                    }
+                }
+            );
+
+            it("rejects a redirect binding whose request key is no longer MSAL-owned before another broker call", async () => {
+                brokerResponse.properties = {
+                    token_type: "DPoP",
+                    binding_attested: "false",
+                };
+                jest.spyOn(
+                    NavigationClient.prototype,
+                    "navigateExternal"
+                ).mockResolvedValue(true);
+                await platformAuthInteractionClient.acquireTokenRedirect(
+                    request,
+                    perfMeasurement
+                );
+                jest.spyOn(
+                    // @ts-ignore
+                    platformAuthInteractionClient.tokenBindingKeyManager,
+                    "hasTokenBindingKey"
+                ).mockResolvedValue(false);
+                browserCacheManager.setInteractionInProgress(true);
+                await expect(
+                    platformAuthInteractionClient.handleRedirectPromise()
+                ).rejects.toMatchObject({
+                    errorCode: AuthErrorCodes.unexpectedError,
+                });
+                expect(sentBindings).toHaveLength(1);
+                expect(signSpy).not.toHaveBeenCalled();
+                expect(internalStorage.getTokenKeys().accessToken).toHaveLength(
+                    0
+                );
+            });
+
+            it("rejects malformed redirect outcomes before persisting a request or navigating", async () => {
+                brokerResponse.properties = {
+                    token_type: "dpop",
+                    binding_attested: "true",
+                };
+                const navigateSpy = jest.spyOn(
+                    NavigationClient.prototype,
+                    "navigateExternal"
+                );
+                const accountSpy = jest.spyOn(
+                    browserCacheManager,
+                    "setAccount"
+                );
+                await expect(
+                    platformAuthInteractionClient.acquireTokenRedirect(
+                        request,
+                        perfMeasurement
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: AuthErrorCodes.unexpectedError,
+                });
+                expect(navigateSpy).not.toHaveBeenCalled();
+                expect(browserCacheManager.getCachedNativeRequest()).toBeNull();
+                expect(accountSpy).not.toHaveBeenCalled();
+                expect(signSpy).not.toHaveBeenCalled();
+                expect(removeKeySpy).toHaveBeenCalledTimes(1);
+            });
+
+            it.each([
+                undefined,
+                null,
+                [],
+                {},
+                { token_type: "unknown" },
+                { token_type: "dpop+proof", binding_attested: "true" },
+                {
+                    token_type: "dpop+proof",
+                    binding_attested: "true",
+                    DPoP: " ",
+                },
+                {
+                    token_type: "dpop+proof",
+                    binding_attested: "invalid",
+                    DPoP: "broker-proof",
+                },
+                {
+                    token_type: "dpop+proof",
+                    binding_attested: false,
+                    DPoP: "broker-proof",
+                },
+                {
+                    token_type: "dpop+proof",
+                    binding_attested: "false",
+                    DPoP: "broker-proof",
+                },
+                { token_type: "dpop+proof", DPoP: "broker-proof" },
+                { token_type: "dpop" },
+                { token_type: "dpop", binding_attested: "true" },
+                {
+                    token_type: "dpop",
+                    binding_attested: "false",
+                    DPoP: "contradictory-proof",
+                },
+            ])(
+                "rejects invalid outcomes before account, cache, or proof mutation %p",
+                async (properties) => {
+                    brokerResponse.properties =
+                        properties as unknown as PlatformAuthResponse["properties"];
+                    const accountSpy = jest.spyOn(
+                        browserCacheManager,
+                        "setAccount"
+                    );
+                    const idTokenSpy = jest.spyOn(
+                        browserCacheManager,
+                        "setIdTokenCredential"
+                    );
+                    const saveSpy = jest.spyOn(
+                        internalStorage,
+                        "saveCacheRecord"
+                    );
+                    await expect(
+                        platformAuthInteractionClient.acquireToken(request)
+                    ).rejects.toMatchObject({
+                        errorCode: AuthErrorCodes.unexpectedError,
+                    });
+                    expect(accountSpy).not.toHaveBeenCalled();
+                    expect(idTokenSpy).not.toHaveBeenCalled();
+                    expect(saveSpy).not.toHaveBeenCalled();
+                    expect(signSpy).not.toHaveBeenCalled();
+                    expect(removeKeySpy).toHaveBeenCalledTimes(1);
+                }
+            );
+        }
+    );
+
     describe("acquireTokenRedirect tests", () => {
         it("acquires token successfully then redirects to start page", (done) => {
             jest.spyOn(
@@ -3857,7 +4634,6 @@ describe("PlatformAuthInteractionClient Tests", () => {
                     },
                 });
             });
-
             await platformAuthInteractionClient.acquireTokenRedirect(
                 {
                     scopes: ["User.Read"],
@@ -5348,13 +6124,17 @@ describe("PlatformAuthInteractionClient Tests", () => {
         });
 
         it("normalizes proof context as canonical params for DPoP broker requests", async () => {
+            browserCacheManager.setDpopNonce(
+                "https://graph.microsoft.com/v1.0/me",
+                "cached-server-nonce",
+                RANDOM_TEST_GUID
+            );
             const request = {
                 scopes: ["User.Read"],
                 authenticationScheme: Constants.AuthenticationScheme.DPOP,
                 resourceRequestMethod: "post",
                 resourceRequestUri:
                     "https://graph.microsoft.com/v1.0/me?user=alice#profile",
-                dpopNonce: "server-nonce",
                 extraParametersNoCache: {
                     custom_no_cache: "ignored",
                     pop_method: "DELETE",
@@ -5362,7 +6142,6 @@ describe("PlatformAuthInteractionClient Tests", () => {
                     pop_nonce: "incorrect-nonce",
                 },
             } as PopupRequest & {
-                dpopNonce: string;
                 extraParametersNoCache: NonNullable<
                     PlatformAuthRequest["extraParametersNoCache"]
                 >;
@@ -5375,7 +6154,7 @@ describe("PlatformAuthInteractionClient Tests", () => {
             expect(nativeRequest.extraParametersNoCache).toEqual({
                 pop_method: "POST",
                 pop_url: "https://graph.microsoft.com/v1.0/me",
-                pop_nonce: "server-nonce",
+                pop_nonce: "cached-server-nonce",
             });
             expect(nativeRequest.tokenType).toBe(
                 PlatformAuthTokenType.DPOP_WITH_PROOF

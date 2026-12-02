@@ -28,6 +28,7 @@ import {
     createFlowCodeRequiredResultV2,
     createFlowExistingAccountCodeRequiredResultV2,
     createFlowExistingAccountPasswordRequiredResultV2,
+    createFlowExistingAccountStartResultV2,
     createFlowPasswordRequiredResultV2,
     createFlowSignUpPasswordRequiredResultV2,
     createFlowMFARequiredResultV2,
@@ -43,6 +44,8 @@ import {
 import type {
     FlowCodeRequiredResultV2,
     FlowExistingAccountChallengeResultV2,
+    FlowExistingAccountStartResultV2,
+    FlowMethodSelectionRequiredResultV2,
     FlowCompletedResultV2,
     FlowSignInContinuationRequiredResultV2,
     FlowSignInStartResultV2,
@@ -306,22 +309,36 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             });
         }
 
-        const continuationState: FlowContinuationStateV2 = {
-            continuationToken: startResult.continuationToken,
-            scenario: CustomAuthFlowScenarioV2.SignUp,
-            scopes,
-            links: {},
-            signUp: {
-                purpose: "existingAccount",
+        return createFlowExistingAccountStartResultV2({
+            correlationId,
+            continuationState: {
+                continuationToken: startResult.continuationToken,
+                scenario: CustomAuthFlowScenarioV2.SignIn,
+                scopes,
+                links: {},
+                signUp: {
+                    purpose: "existingAccount",
+                },
             },
-        };
+            authenticationFactor: startResult.authenticationFactor,
+            methods: startResult.methods,
+        });
+    }
+
+    async challengeExistingAccount(
+        parameters: FlowExistingAccountStartResultV2
+    ): Promise<
+        | FlowExistingAccountChallengeResultV2
+        | FlowMethodSelectionRequiredResultV2
+    > {
+        const { continuationState, correlationId } = parameters;
         this.ensureAuthenticationFactor(
-            startResult.authenticationFactor,
+            parameters.authenticationFactor,
             AuthenticationFactorV2.SINGLE_FACTOR,
             "existing-account sign-up",
             correlationId
         );
-        const supportedMethods = startResult.methods
+        const supportedMethods = parameters.methods
             .map((method) => ({
                 id: method.id,
                 type: method.type ?? "",
@@ -610,7 +627,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                 continuationState: {
                     ...continuationState,
                     continuationToken: result.continuationToken,
-                    links: {},
+                    links: { continue: result.continueHref },
                 },
             });
         }
@@ -618,6 +635,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         return this.completeSignInAfterVerification(
             continuationState,
             result.continuationToken,
+            result.continueHref,
             correlationId
         );
     }
@@ -699,7 +717,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                 continuationState: {
                     ...continuationState,
                     continuationToken: verifyResult.continuationToken,
-                    links: {},
+                    links: { continue: verifyResult.continueHref },
                 },
             });
         }
@@ -723,17 +741,6 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         }
 
         if (continuationState.scenario === CustomAuthFlowScenarioV2.SignIn) {
-            return this.handleSignInVerification(
-                continuationState,
-                verifyResult,
-                correlationId
-            );
-        }
-
-        if (
-            continuationState.scenario === CustomAuthFlowScenarioV2.SignUp &&
-            continuationState.signUp?.purpose === "existingAccount"
-        ) {
             return this.handleSignInVerification(
                 continuationState,
                 verifyResult,
@@ -797,7 +804,8 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     }
 
     async submitSignUpAttributes(
-        parameters: FlowSubmitSignUpAttributesParamsV2
+        parameters: FlowSubmitSignUpAttributesParamsV2,
+        step: "submitAttributes" | "submitPassword" = "submitAttributes"
     ): Promise<FlowSignUpSubmitAttributesResultV2> {
         const {
             continuationState,
@@ -807,7 +815,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         const context = this.createRequestContext(
             this.resolveStepApiId(
                 continuationState.scenario,
-                "submitAttributes",
+                step,
                 correlationId
             ),
             correlationId
@@ -976,7 +984,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                     continuationToken: pollResult.continuationToken,
                     scenario: continuationState.scenario,
                     scopes: continuationState.scopes,
-                    links: {},
+                    links: { continue: pollResult.continueHref },
                 },
             });
         }
@@ -1028,6 +1036,10 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
         const tokenResponse = await this.apiClient.completeWithTokens(
             {
                 continuationToken: continuationState.continuationToken,
+                continueHref: this.requireLink(
+                    correlationId,
+                    continuationState.links.continue
+                ),
             },
             context
         );
@@ -1095,6 +1107,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             return this.completeSignInAfterVerification(
                 continuationState,
                 verifyResult.continuationToken,
+                verifyResult.continueHref,
                 correlationId
             );
         }
@@ -1173,7 +1186,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                 continuationState: {
                     ...continuationState,
                     continuationToken: verifyResult.continuationToken,
-                    links: {},
+                    links: { continue: verifyResult.continueHref },
                 },
             });
         }
@@ -1402,7 +1415,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                 continuationState: {
                     ...continuationState,
                     continuationToken: result.continuationToken,
-                    links: {},
+                    links: { continue: result.continueHref },
                 },
             });
         }
@@ -1535,6 +1548,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
     private completeSignInAfterVerification(
         continuationState: FlowContinuationStateV2,
         continuationToken: string,
+        continueHref: string,
         correlationId: string
     ): Promise<FlowCompletedResultV2> {
         return this.signInWithContinuation({
@@ -1542,7 +1556,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             continuationState: {
                 ...continuationState,
                 continuationToken,
-                links: {},
+                links: { continue: continueHref },
             },
         });
     }
