@@ -13,14 +13,6 @@ import {
     normalizeResponseHeaders,
 } from "../network/ResponseHeaders.js";
 
-type WWWAuthenticateChallenges = {
-    nonce?: string;
-};
-
-type AuthenticationInfoChallenges = {
-    nextnonce?: string;
-};
-
 /**
  * This is a helper class that parses supported HTTP response authentication headers to extract and return
  * header challenge values that can be used outside the basic authorization flows.
@@ -38,18 +30,21 @@ export class AuthenticationHeaderParser {
      * @returns
      */
     getShrNonce(): string {
-        // Attempt to parse nonce from Authentiacation-Info
+        // Attempt to parse nonce from Authentication-Info
         const authenticationInfo = getResponseHeader(
             this.headers,
             HeaderNames.AuthenticationInfo
         );
         if (authenticationInfo) {
-            const authenticationInfoChallenges =
-                this.parseChallenges<AuthenticationInfoChallenges>(
-                    authenticationInfo
-                );
-            if (authenticationInfoChallenges.nextnonce) {
-                return authenticationInfoChallenges.nextnonce;
+            // Also support the legacy PoP-prefixed Authentication-Info form.
+            const parameters = this.parseChallenges(
+                authenticationInfo.trim().replace(/^PoP[ \t]+/i, "")
+            );
+            for (const parameter of parameters) {
+                const nextNonce = getHeaderParameter(parameter, "nextnonce");
+                if (nextNonce) {
+                    return nextNonce;
+                }
             }
             throw createClientConfigurationError(
                 ClientConfigurationErrorCodes.invalidAuthenticationHeader,
@@ -63,12 +58,22 @@ export class AuthenticationHeaderParser {
             HeaderNames.WWWAuthenticate
         );
         if (wwwAuthenticate) {
-            const wwwAuthenticateChallenges =
-                this.parseChallenges<WWWAuthenticateChallenges>(
-                    wwwAuthenticate
-                );
-            if (wwwAuthenticateChallenges.nonce) {
-                return wwwAuthenticateChallenges.nonce;
+            let isPopChallenge = false;
+            for (const parameter of this.parseChallenges(wwwAuthenticate)) {
+                const scheme = /^[^ \t=]+/.exec(parameter)?.[0] || "";
+                const remainder = parameter.slice(scheme.length).trim();
+                let authParameter = parameter;
+                // A scheme starts a new challenge; whitespace before '=' does not.
+                if (scheme && !remainder.startsWith("=")) {
+                    isPopChallenge = scheme.toLowerCase() === "pop";
+                    authParameter = remainder;
+                }
+                if (isPopChallenge) {
+                    const nonce = getHeaderParameter(authParameter, "nonce");
+                    if (nonce) {
+                        return nonce;
+                    }
+                }
             }
             throw createClientConfigurationError(
                 ClientConfigurationErrorCodes.invalidAuthenticationHeader,
@@ -84,21 +89,54 @@ export class AuthenticationHeaderParser {
     }
 
     /**
-     * Parses an HTTP header's challenge set into a key/value map.
+     * Splits authentication parameters without splitting commas inside quoted strings.
      * @param header
      * @returns
      */
-    private parseChallenges<T>(header: string): T {
-        const schemeSeparator = header.indexOf(" ");
-        const challenges = header.substr(schemeSeparator + 1).split(",");
-        const challengeMap = {} as T;
+    private parseChallenges(header: string): string[] {
+        const parameters: string[] = [];
+        let inQuotes = false;
+        let start = 0;
+        for (let i = 0; i < header.length; i++) {
+            const character = header[i];
+            if (inQuotes && character === "\\") {
+                i++;
+            } else if (character === '"') {
+                inQuotes = !inQuotes;
+            } else if (character === "," && !inQuotes) {
+                parameters.push(header.slice(start, i).trim());
+                start = i + 1;
+            }
+        }
+        if (!inQuotes) {
+            parameters.push(header.slice(start).trim());
+        }
 
-        challenges.forEach((challenge: string) => {
-            const [key, value] = challenge.split("=");
-            // Remove escaped quotation marks (', ") from challenge string to keep only the challenge value
-            challengeMap[key] = unescape(value.replace(/['"]+/g, ""));
-        });
-
-        return challengeMap;
+        return parameters;
     }
+}
+
+/**
+ * Reads a named authentication parameter, removing only HTTP quoted-string syntax.
+ * @param parameter - A single authentication parameter.
+ * @param name - The parameter name to read.
+ * @returns The opaque parameter value, or undefined if the name does not match.
+ */
+function getHeaderParameter(
+    parameter: string,
+    name: string
+): string | undefined {
+    const separator = parameter.indexOf("=");
+    if (
+        separator === -1 ||
+        parameter.slice(0, separator).trim().toLowerCase() !== name
+    ) {
+        return undefined;
+    }
+
+    const value = parameter.slice(separator + 1).trim();
+    if (value.startsWith('"') && value.endsWith('"')) {
+        return value.slice(1, -1).replace(/\\(.)/g, "$1");
+    }
+    return value;
 }
