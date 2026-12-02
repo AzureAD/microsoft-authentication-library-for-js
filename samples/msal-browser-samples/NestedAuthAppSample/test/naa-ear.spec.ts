@@ -49,6 +49,7 @@ if (!NESTED_APP_CLIENT_ID) {
     throw new Error("VITE_NESTED_CLIENT_ID is missing from .env.e2e");
 }
 
+// Removes the host refresh token so the next nested request exercises EAR.
 async function removeHostRefreshTokens(page: Page): Promise<void> {
     await page.evaluate(() => {
         Object.keys(window.localStorage)
@@ -57,6 +58,7 @@ async function removeHostRefreshTokens(page: Page): Promise<void> {
     });
 }
 
+// Returns the combined EAR decryption count from the host and nested app.
 async function getTotalEarDecryptCount(
     hostPage: Page,
     nestedFrame: Frame
@@ -75,11 +77,13 @@ describe("Nested App Authentication + KMSI + EAR", () => {
     let hostPage: Page;
     let initialHostResult: HostAuthResult;
 
+    // Launches the persistent browser context with EAR instrumentation installed.
     async function launchContext(): Promise<void> {
         context = await launchKmsiBrowserContext(userDataDir);
         await installEarDecryptSpy(context);
     }
 
+    // Opens the host sample and waits until its nested app is ready.
     async function openHost(): Promise<void> {
         hostPage = await openKmsiHost(context, HOST_URL, NESTED_URL);
     }

@@ -46,6 +46,7 @@ export function launchBrowser(): Promise<Browser> {
     });
 }
 
+// Launches a persistent Chrome for Testing context for KMSI restart scenarios.
 export async function launchKmsiBrowserContext(
     userDataDir: string
 ): Promise<BrowserContext> {

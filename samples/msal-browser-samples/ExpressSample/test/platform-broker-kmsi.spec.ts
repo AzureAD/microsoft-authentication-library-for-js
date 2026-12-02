@@ -40,6 +40,7 @@ type ObservedAuthenticationResult = Pick<
     >;
 };
 
+// Validates account identity and the expected broker or cache provenance.
 function verifyBrokerResult(
     result: ObservedAuthenticationResult | null,
     requirePlatformBroker: boolean
@@ -58,6 +59,7 @@ function verifyBrokerResult(
     return result;
 }
 
+// Reads and validates the sanitized result published by the sample for an API call.
 async function readAuthenticationResult(
     page: puppeteer.Page,
     api: string,

@@ -15,6 +15,7 @@ export let msalInstance;
 // Retry state tracking
 let retryRequested = false;
 
+// Applies an MSAL result and exposes its non-token fields for UI and E2E validation.
 function processAuthenticationResult(api, response) {
     msalInstance.setActiveAccount(response.account);
     const resultElement = document.getElementById("authenticationResult");
