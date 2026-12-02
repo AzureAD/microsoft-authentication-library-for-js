@@ -63,10 +63,11 @@ async function getTotalEarDecryptCount(
     hostPage: Page,
     nestedFrame: Frame
 ): Promise<number> {
-    return (
-        (await getEarDecryptCount(hostPage)) +
-        (await getEarDecryptCount(nestedFrame))
-    );
+    const [hostDecryptCount, nestedDecryptCount] = await Promise.all([
+        getEarDecryptCount(hostPage),
+        getEarDecryptCount(nestedFrame),
+    ]);
+    return hostDecryptCount + nestedDecryptCount;
 }
 
 describe("Nested App Authentication + KMSI + EAR", () => {
