@@ -6,12 +6,7 @@
 import * as path from "path";
 import { spawn, ChildProcess } from "child_process";
 import * as puppeteer from "puppeteer";
-import {
-    AuthenticationResult,
-    EventType,
-    InteractionType,
-    IPublicClientApplication,
-} from "@azure/msal-browser";
+import type { AuthenticationResult } from "@azure/msal-browser";
 import {
     BrowserCacheUtils,
     Screenshot,
@@ -45,13 +40,9 @@ type ObservedAuthenticationResult = Pick<
     >;
 };
 
-type AuthModule = {
-    msalInstance: IPublicClientApplication;
-};
-
 function verifyBrokerResult(
     result: ObservedAuthenticationResult | null,
-    interactionType: InteractionType
+    requirePlatformBroker: boolean
 ): ObservedAuthenticationResult {
     expect(result).not.toBeNull();
     if (!result) {
@@ -59,117 +50,30 @@ function verifyBrokerResult(
     }
     expect(result.account.nativeAccountId).toBeTruthy();
     expect(result.account.homeAccountId).toBeTruthy();
-    if (interactionType === InteractionType.Silent) {
-        expect(result.fromPlatformBroker || result.fromCache).toBe(true);
-    } else {
+    if (requirePlatformBroker) {
         expect(result.fromPlatformBroker).toBe(true);
+    } else {
+        expect(result.fromPlatformBroker || result.fromCache).toBe(true);
     }
     return result;
 }
 
-async function verifyPlatformBrokerRedirect(
-    page: puppeteer.Page
-): Promise<ObservedAuthenticationResult> {
-    // Keep native import() in the browser rather than transpiling it to require().
-    const auth = await page.evaluateHandle<[], () => Promise<AuthModule>>(
-        "import('/js/auth.js')"
-    );
-    try {
-        const result = await auth.evaluate((module: AuthModule) =>
-            module.msalInstance.handleRedirectPromise().then((response) =>
-                response
-                    ? {
-                          fromPlatformBroker: response.fromPlatformBroker,
-                          fromCache: response.fromCache,
-                          account: {
-                              homeAccountId: response.account.homeAccountId,
-                              nativeAccountId: response.account.nativeAccountId,
-                          },
-                      }
-                    : null
-            )
-        );
-        return verifyBrokerResult(result, InteractionType.Redirect);
-    } finally {
-        await auth.dispose();
-    }
-}
-
-async function verifyPlatformBrokerOperation(
+async function readAuthenticationResult(
     page: puppeteer.Page,
-    interactionType: InteractionType,
-    action: () => Promise<void>
+    api: string,
+    requirePlatformBroker: boolean
 ): Promise<ObservedAuthenticationResult> {
-    const auth = await page.evaluateHandle<[], () => Promise<AuthModule>>(
-        "import('/js/auth.js')"
+    await page.waitForSelector(`#authenticationResult[data-api="${api}"]`, {
+        timeout: PLATFORM_LOGIN_TIMEOUT,
+    });
+    const result = await page.$eval(
+        "#authenticationResult",
+        (element) =>
+            JSON.parse(
+                element.textContent || "null"
+            ) as ObservedAuthenticationResult | null
     );
-    let observation:
-        | puppeteer.JSHandle<{
-              result: ObservedAuthenticationResult | null;
-              callbackId: string | null;
-          }>
-        | undefined;
-    try {
-        observation = await auth.evaluateHandle(
-            (module: AuthModule, eventType, interaction) => {
-                const state: {
-                    result: ObservedAuthenticationResult | null;
-                    callbackId: string | null;
-                } = { result: null, callbackId: null };
-                state.callbackId = module.msalInstance.addEventCallback(
-                    (message) => {
-                        if (
-                            message.eventType === eventType &&
-                            message.interactionType === interaction &&
-                            message.payload &&
-                            "accessToken" in message.payload &&
-                            !state.result
-                        ) {
-                            const response = message.payload;
-                            state.result = {
-                                fromPlatformBroker: response.fromPlatformBroker,
-                                fromCache: response.fromCache,
-                                account: {
-                                    homeAccountId:
-                                        response.account.homeAccountId,
-                                    nativeAccountId:
-                                        response.account.nativeAccountId,
-                                },
-                            };
-                        }
-                    }
-                );
-                if (!state.callbackId) {
-                    throw new Error(
-                        "MSAL result observation could not be installed"
-                    );
-                }
-                return state;
-            },
-            EventType.ACQUIRE_TOKEN_SUCCESS,
-            interactionType
-        );
-        await action();
-        return verifyBrokerResult(
-            await observation.evaluate((state) => state.result),
-            interactionType
-        );
-    } finally {
-        try {
-            if (observation) {
-                await auth.evaluate((module: AuthModule, state) => {
-                    if (state.callbackId) {
-                        module.msalInstance.removeEventCallback(
-                            state.callbackId
-                        );
-                    }
-                }, observation);
-            }
-        } finally {
-            await observation?.dispose();
-            await auth.dispose();
-        }
-    }
+    return verifyBrokerResult(result, requirePlatformBroker);
 }
 
 describe("Platform Broker + Keep Me Signed In Tests", () => {
@@ -230,7 +134,11 @@ describe("Platform Broker + Keep Me Signed In Tests", () => {
         });
         await screenshot.takeScreenshot(page, "Initial broker sign-in");
 
-        const signInResult = await verifyPlatformBrokerRedirect(page);
+        const signInResult = await readAuthenticationResult(
+            page,
+            "handleRedirectPromise",
+            true
+        );
         const initialAccount = await verifyPlatformBrokerAccount(page);
         expect(initialAccount).toEqual(signInResult.account);
         await verifyPlatformBrokerTokenStore(browserCache);
@@ -250,16 +158,15 @@ describe("Platform Broker + Keep Me Signed In Tests", () => {
         page.once("popup", () => {
             popupOpened = true;
         });
-        const silentResult = await verifyPlatformBrokerOperation(
+        await page.locator("button#ssoSilentButton").click();
+        await page.waitForSelector(
+            'div#silentStatus[data-status="ssoSilent:success"]',
+            { timeout: PLATFORM_LOGIN_TIMEOUT }
+        );
+        const silentResult = await readAuthenticationResult(
             page,
-            InteractionType.Silent,
-            async () => {
-                await page.locator("button#ssoSilentButton").click();
-                await page.waitForSelector(
-                    'div#silentStatus[data-status="ssoSilent:success"]',
-                    { timeout: PLATFORM_LOGIN_TIMEOUT }
-                );
-            }
+            "ssoSilent",
+            false
         );
         await page.waitForSelector("a#viewProfileButton", {
             visible: true,
