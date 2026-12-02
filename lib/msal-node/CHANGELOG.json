@@ -2,6 +2,29 @@
   "name": "@azure/msal-node",
   "entries": [
     {
+      "date": "Wed, 02 Dec 2026 17:33:02 GMT",
+      "version": "7.2.4",
+      "tag": "@azure/msal-node_v7.2.4",
+      "comments": {
+        "none": [
+          {
+            "author": "joarroyo@microsoft.com",
+            "package": "@azure/msal-node",
+            "commit": "b018e8f9af63646350b488f78bed8c5dd4f78a76",
+            "comment": "Restore the MSAL Node major-change guard after the v7 release [#8909](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8909)"
+          }
+        ],
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@azure/msal-node",
+            "comment": "Bump @azure/msal-common to v16.18.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 18 Nov 2026 21:34:22 GMT",
       "version": "7.2.3",
       "tag": "@azure/msal-node_v7.2.3",
