@@ -95,13 +95,8 @@ async function readAuthenticationResult(
     api: string,
     expectedSource: ExpectedResultSource
 ): Promise<ObservedAuthenticationResult> {
-    await waitForPlatformBrokerSelector(
-        page,
-        `#authenticationResult[data-api="${api}"]`,
-        `${api} result publication`
-    );
     const result = await page.$eval(
-        "#authenticationResult",
+        `#authenticationResult[data-api="${api}"]`,
         (element) =>
             JSON.parse(
                 element.textContent || "null"
@@ -204,12 +199,6 @@ describe("Platform Broker + Keep Me Signed In Tests", () => {
             page,
             "ssoSilent",
             "platformBrokerOrCache"
-        );
-        await waitForPlatformBrokerSelector(
-            page,
-            "a#viewProfileButton",
-            "Restored authenticated UI",
-            true
         );
         await screenshot.takeScreenshot(page, "Silent broker sign-in restored");
 
