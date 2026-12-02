@@ -275,6 +275,28 @@ describe("createNestablePublicClientApplication tests", () => {
                     correlationId: RANDOM_TEST_GUID,
                 });
             });
+
+            it("should not call standardPcaFactory when NAA is available", async () => {
+                const mockPCA = {
+                    initialize: jest.fn().mockResolvedValue(undefined),
+                } as any;
+                const mockPcaFactory = jest.fn().mockReturnValue(mockPCA);
+                const mockStandardPcaFactory = jest.fn();
+
+                const result = await createNestablePublicClientApplication(
+                    testConfig,
+                    undefined,
+                    mockPcaFactory,
+                    mockStandardPcaFactory
+                );
+
+                expect(mockPcaFactory).toHaveBeenCalledWith(
+                    testConfig,
+                    mockNestedAppAuthController
+                );
+                expect(mockStandardPcaFactory).not.toHaveBeenCalled();
+                expect(result).toBe(mockPCA);
+            });
         });
     });
 
@@ -313,6 +335,62 @@ describe("createNestablePublicClientApplication tests", () => {
             // The factory should not be called since we're falling back
             expect(mockPcaFactory).not.toHaveBeenCalled();
             expect(result).toBeDefined();
+        });
+
+        it("should use standardPcaFactory when provided and falling back", async () => {
+            const freshGuidSpy = jest.spyOn(BrowserCrypto, "createNewGuid");
+            const mockPcaFactory = jest.fn();
+            const mockStandardPCA = {
+                initialize: jest.fn().mockResolvedValue(undefined),
+            } as any;
+            const mockStandardPcaFactory = jest
+                .fn()
+                .mockReturnValue(mockStandardPCA);
+
+            const result = await createNestablePublicClientApplication(
+                testConfig,
+                undefined,
+                mockPcaFactory,
+                mockStandardPcaFactory
+            );
+
+            expect(mockPcaFactory).not.toHaveBeenCalled();
+            expect(mockStandardPcaFactory).toHaveBeenCalledWith(testConfig);
+            expect(mockStandardPCA.initialize).toHaveBeenCalledWith(undefined);
+            expect(freshGuidSpy).not.toHaveBeenCalled();
+            expect(result).toBe(mockStandardPCA);
+
+            freshGuidSpy.mockRestore();
+        });
+
+        it("should pass custom correlation ID to standardPcaFactory PCA initialization", async () => {
+            const freshGuidSpy = jest.spyOn(BrowserCrypto, "createNewGuid");
+            const customCorrelationId = "fallback-correlation-id";
+            const mockStandardPCA = {
+                initialize: jest.fn().mockResolvedValue(undefined),
+            } as any;
+            const mockStandardPcaFactory = jest
+                .fn()
+                .mockReturnValue(mockStandardPCA);
+
+            const result = await createNestablePublicClientApplication(
+                testConfig,
+                customCorrelationId,
+                undefined,
+                mockStandardPcaFactory
+            );
+
+            expect(
+                mockNestedAppOperatingContext.initialize
+            ).toHaveBeenCalledWith(customCorrelationId);
+            expect(mockStandardPcaFactory).toHaveBeenCalledWith(testConfig);
+            expect(mockStandardPCA.initialize).toHaveBeenCalledWith({
+                correlationId: customCorrelationId,
+            });
+            expect(freshGuidSpy).not.toHaveBeenCalled();
+            expect(result).toBe(mockStandardPCA);
+
+            freshGuidSpy.mockRestore();
         });
     });
 });
