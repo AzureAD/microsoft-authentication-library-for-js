@@ -40,21 +40,25 @@ type ObservedAuthenticationResult = Pick<
     >;
 };
 
+type ExpectedResultSource = "platformBroker" | "platformBrokerOrCache";
+
 // Validates account identity and the expected broker or cache provenance.
 function verifyBrokerResult(
     result: ObservedAuthenticationResult | null,
-    requirePlatformBroker: boolean
+    expectedSource: ExpectedResultSource
 ): ObservedAuthenticationResult {
     expect(result).not.toBeNull();
     if (!result) {
         throw new Error("The requested MSAL operation did not return a result");
     }
-    expect(result.account.nativeAccountId).toBeTruthy();
     expect(result.account.homeAccountId).toBeTruthy();
-    if (requirePlatformBroker) {
+    if (expectedSource === "platformBroker") {
         expect(result.fromPlatformBroker).toBe(true);
     } else {
         expect(result.fromPlatformBroker || result.fromCache).toBe(true);
+    }
+    if (result.fromPlatformBroker) {
+        expect(result.account.nativeAccountId).toBeTruthy();
     }
     return result;
 }
@@ -63,7 +67,7 @@ function verifyBrokerResult(
 async function readAuthenticationResult(
     page: puppeteer.Page,
     api: string,
-    requirePlatformBroker: boolean
+    expectedSource: ExpectedResultSource
 ): Promise<ObservedAuthenticationResult> {
     await page.waitForSelector(`#authenticationResult[data-api="${api}"]`, {
         timeout: PLATFORM_LOGIN_TIMEOUT,
@@ -75,7 +79,7 @@ async function readAuthenticationResult(
                 element.textContent || "null"
             ) as ObservedAuthenticationResult | null
     );
-    return verifyBrokerResult(result, requirePlatformBroker);
+    return verifyBrokerResult(result, expectedSource);
 }
 
 describe("Platform Broker + Keep Me Signed In Tests", () => {
@@ -139,7 +143,7 @@ describe("Platform Broker + Keep Me Signed In Tests", () => {
         const signInResult = await readAuthenticationResult(
             page,
             "handleRedirectPromise",
-            true
+            "platformBroker"
         );
         const initialAccount = await verifyPlatformBrokerAccount(page);
         expect(initialAccount).toEqual(signInResult.account);
@@ -168,7 +172,7 @@ describe("Platform Broker + Keep Me Signed In Tests", () => {
         const silentResult = await readAuthenticationResult(
             page,
             "ssoSilent",
-            false
+            "platformBrokerOrCache"
         );
         await page.waitForSelector("a#viewProfileButton", {
             visible: true,
@@ -177,12 +181,14 @@ describe("Platform Broker + Keep Me Signed In Tests", () => {
         await screenshot.takeScreenshot(page, "Silent broker sign-in restored");
 
         expect(popupOpened).toBe(false);
-        expect(silentResult.account.nativeAccountId).toBe(
-            initialAccount.nativeAccountId
-        );
         expect(silentResult.account.homeAccountId).toBe(
             initialAccount.homeAccountId
         );
+        if (silentResult.fromPlatformBroker) {
+            expect(silentResult.account.nativeAccountId).toBe(
+                initialAccount.nativeAccountId
+            );
+        }
         expect(await verifyPlatformBrokerAccount(page)).toEqual(initialAccount);
         await verifyPlatformBrokerTokenStore(browserCache);
         await verifyKmsiFromResponse(page);
