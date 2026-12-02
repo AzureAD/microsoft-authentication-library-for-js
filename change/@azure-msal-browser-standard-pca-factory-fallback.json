@@ -1,7 +1,0 @@
-{
-    "type": "minor",
-    "comment": "Add optional standardPcaFactory fallback to createNestablePublicClientApplication and wrap NestedAppAuthController.initialize in an InitializeClientApplication root measurement [#9017](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9017)",
-    "packageName": "@azure/msal-browser",
-    "email": "kshabelko@microsoft.com",
-    "dependentChangeType": "patch"
-}

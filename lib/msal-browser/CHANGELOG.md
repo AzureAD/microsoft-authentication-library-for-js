@@ -1,8 +1,28 @@
 # Change Log - @azure/msal-browser
 
-<!-- This log was last generated on Wed, 18 Nov 2026 21:34:22 GMT and should not be manually modified. -->
+<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.31.0
+
+Wed, 02 Dec 2026 00:30:54 GMT
+
+### Minor changes
+
+- Add optional standardPcaFactory fallback to createNestablePublicClientApplication and wrap NestedAppAuthController.initialize in an InitializeClientApplication root measurement [#9017](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9017) (kshabelko@microsoft.com)
+- Add IPublicClientApplication.loadDpopNonce with origin-scoped PCA-memory state and WAM forwarding (AB#3677519) [#8981](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8981) (hemoral@microsoft.com)
+- Support platform-broker DPoP outcomes through the existing DOM API transport [#8968](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8968) (hectormmg@microsoft.com)
+- Bump @azure/msal-common to v16.18.0
+
+### Patches
+
+- Clarify trusted destinations for redirectStartPage and mainWindowRedirectUri. [#9006](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9006) (lalima.sharda@gmail.com)
+- Validate broker authorization response state and enforce full-length authentication tags for symmetric encrypted authorization responses. [#9002](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9002) (thomas.norling@microsoft.com)
+- Normalize the Native Auth authority trailing slash before CIAM tenant transformation. [#8996](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8996) (undefined)
+- Align Native Auth V2 existing-account sign-up with sign-in scenarios and automatic completion after JIT or MFA. (223556219+Copilot@users.noreply.github.com)
+- Preserve server-provided paths and queries for Native Auth V2 HAL and authorize-challenge continuation links, including absolute links, while retaining the configured origin. Record distinct telemetry API IDs for sign-up password and attribute submission. [#8996](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8996) (undefined)
+- Remove experimental API warnings from Native Auth APIs [#9005](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9005) (yongdiwang@microsoft.com)
 
 ## 5.30.0
 
