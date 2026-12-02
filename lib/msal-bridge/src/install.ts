@@ -6,11 +6,15 @@ import {
     NestedAppAuthWindow,
 } from "./types.js";
 
+type InstalledBridgeWindow = NestedAppAuthWindow & {
+    nestedAppAuthBridge?: NestedAppAuthBridge;
+};
+
 /** Installs window.nestedAppAuthBridge for a supported native webview host. @public */
 export function installNestedAppAuthBridge(
     options: NestedAppAuthBridgeOptions = {}
 ): NestedAppAuthBridge {
-    const hostWindow = (options.window ?? window) as NestedAppAuthWindow;
+    const hostWindow = (options.window ?? window) as InstalledBridgeWindow;
     const existing = hostWindow.nestedAppAuthBridge;
     if (
         existing &&

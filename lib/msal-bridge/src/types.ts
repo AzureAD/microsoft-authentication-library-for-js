@@ -64,7 +64,6 @@ export interface WebView2Host {
 
 /** Window shape exposed by supported native webview hosts. @public */
 export type NestedAppAuthWindow = Window & {
-    nestedAppAuthBridge?: NestedAppAuthBridge;
     webkit?: {
         messageHandlers?: Record<string, WKWebViewMessageHandler | undefined>;
     };

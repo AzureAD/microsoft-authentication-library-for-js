@@ -88,6 +88,8 @@ Exported types are `NestedAppAuthBridge`, `NestedAppAuthBridgeOptions`,
 `NestedAppAuthTransport`, `NestedAppAuthWindow`, `WebView2Host`,
 `WebView2MessageEvent`, and `WKWebViewMessageHandler`.
 
+`NestedAppAuthWindow` describes native messaging APIs without requiring an installed bridge.
+
 `installNestedAppAuthBridge(options = {})` accepts exactly:
 
 | Option                                       | Default / behavior                                            |

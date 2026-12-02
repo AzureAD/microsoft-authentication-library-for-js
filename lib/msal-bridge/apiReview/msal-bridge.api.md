@@ -76,7 +76,6 @@ export interface NestedAppAuthTransport {
 
 // @public
 export type NestedAppAuthWindow = Window & {
-    nestedAppAuthBridge?: NestedAppAuthBridge;
     webkit?: {
         messageHandlers?: Record<string, WKWebViewMessageHandler | undefined>;
     };
