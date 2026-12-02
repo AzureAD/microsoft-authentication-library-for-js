@@ -42,7 +42,7 @@ type ObservedAuthenticationResult = Pick<
 
 type ExpectedResultSource = "platformBroker" | "platformBrokerOrCache";
 
-// Validates account identity and the expected broker or cache provenance.
+// Validates WAM account identity and the expected broker or cache provenance.
 function verifyBrokerResult(
     result: ObservedAuthenticationResult | null,
     expectedSource: ExpectedResultSource
@@ -52,13 +52,11 @@ function verifyBrokerResult(
         throw new Error("The requested MSAL operation did not return a result");
     }
     expect(result.account.homeAccountId).toBeTruthy();
+    expect(result.account.nativeAccountId).toBeTruthy();
     if (expectedSource === "platformBroker") {
         expect(result.fromPlatformBroker).toBe(true);
     } else {
         expect(result.fromPlatformBroker || result.fromCache).toBe(true);
-    }
-    if (result.fromPlatformBroker) {
-        expect(result.account.nativeAccountId).toBeTruthy();
     }
     return result;
 }
@@ -184,11 +182,9 @@ describe("Platform Broker + Keep Me Signed In Tests", () => {
         expect(silentResult.account.homeAccountId).toBe(
             initialAccount.homeAccountId
         );
-        if (silentResult.fromPlatformBroker) {
-            expect(silentResult.account.nativeAccountId).toBe(
-                initialAccount.nativeAccountId
-            );
-        }
+        expect(silentResult.account.nativeAccountId).toBe(
+            initialAccount.nativeAccountId
+        );
         expect(await verifyPlatformBrokerAccount(page)).toEqual(initialAccount);
         await verifyPlatformBrokerTokenStore(browserCache);
         await verifyKmsiFromResponse(page);
