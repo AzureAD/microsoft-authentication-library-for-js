@@ -49,8 +49,10 @@ const vendorAssets = {
     "popper.min.js": "popper.js/dist/umd/popper.min.js",
 };
 Object.entries(vendorAssets).forEach(([name, modulePath]) => {
-    const assetPath = require.resolve(modulePath);
-    app.get(`/vendor/${name}`, (req, res) => res.sendFile(assetPath));
+    const serveAsset = express.static(path.dirname(require.resolve(modulePath)));
+    app.use("/vendor", (req, res, next) =>
+        req.path === `/${name}` ? serveAsset(req, res, next) : next()
+    );
 });
 app.use("/vendor", (req, res) => res.sendStatus(404));
 
