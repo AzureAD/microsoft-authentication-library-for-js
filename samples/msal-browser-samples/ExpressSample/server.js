@@ -77,6 +77,7 @@ let availableVersions = {
         description: 'Latest version of previous major (v3.x)'
     }
 };
+let currentVersionInfo = availableVersions[currentMsalVersion];
 
 // Cache for version info to avoid excessive NPM calls
 let versionCache = {
@@ -134,6 +135,15 @@ async function fetchLatestVersion(versionRange = 'latest') {
     }
 }
 
+function getPublishedVersionInfo(versionKey, version) {
+    const label = versionKey === 'latest' ? 'Latest' : `Latest v${version.split('.')[0]}.x`;
+    return {
+        ...availableVersions[versionKey],
+        name: `${label} (v${version})`,
+        path: `/lib/msal-browser-versions/${version}/msal-browser.min.js`
+    };
+}
+
 // Function to update version descriptions with actual version numbers
 async function updateVersionDescriptions() {
     try {
@@ -145,24 +155,21 @@ async function updateVersionDescriptions() {
 
         if (latestVersion) {
             availableVersions.latest = {
-                ...availableVersions.latest,
-                name: `Latest (v${latestVersion})`,
+                ...getPublishedVersionInfo('latest', latestVersion),
                 description: `Latest stable release from NPM`
             };
         }
 
         if (latest4xVersion) {
             availableVersions['latest-v4'] = {
-                ...availableVersions['latest-v4'],
-                name: `Latest v4.x (v${latest4xVersion})`,
+                ...getPublishedVersionInfo('latest-v4', latest4xVersion),
                 description: `Latest version of v4`
             };
         }
 
         if (latest3xVersion) {
             availableVersions['latest-v3'] = {
-                ...availableVersions['latest-v3'],
-                name: `Latest v3.x (v${latest3xVersion})`,
+                ...getPublishedVersionInfo('latest-v3', latest3xVersion),
                 description: `Latest version of v3`
             };
         }
@@ -195,7 +202,7 @@ app.get('/lib/msal-browser-versions/:version/msal-browser.min.js', async (req, r
         const bundle = await getPublishedVersion(version);
         res.type('application/javascript').send(bundle);
     } catch (error) {
-        console.error(`Failed to load MSAL Browser ${requestedVersion}:`, error.message);
+        console.error('Failed to load MSAL Browser %s:', requestedVersion, error.message);
         res.status(502).send('Failed to download MSAL Browser from the configured npm registry.');
     }
 });
@@ -203,8 +210,11 @@ app.get('/lib/msal-browser-versions/:version/msal-browser.min.js', async (req, r
 function getCurrentVersionInfo() {
     return {
         current: currentMsalVersion,
-        info: availableVersions[currentMsalVersion] || availableVersions['local'],
-        available: availableVersions
+        info: currentVersionInfo,
+        available: {
+            ...availableVersions,
+            [currentMsalVersion]: currentVersionInfo
+        }
     };
 }
 
@@ -285,6 +295,7 @@ app.post('/api/version/switch', express.json(), async (req, res) => {
     let targetVersion = version;
     let selectedVersion = Object.hasOwn(availableVersions, version) ? availableVersions[version] : undefined;
     const previousVersion = currentMsalVersion; // Store previous version for rollback
+    const previousVersionInfo = currentVersionInfo;
 
     // Handle custom version input
     if (version === 'custom' && customVersion) {
@@ -327,12 +338,11 @@ app.post('/api/version/switch', express.json(), async (req, res) => {
                 ? targetVersion.slice('custom-'.length)
                 : await fetchLatestVersion(targetVersion);
             await getPublishedVersion(publishedVersion);
-            selectedVersion = {
-                ...selectedVersion,
-                path: `/lib/msal-browser-versions/${publishedVersion}/msal-browser.min.js`
-            };
+            if (!targetVersion.startsWith('custom-')) {
+                selectedVersion = getPublishedVersionInfo(targetVersion, publishedVersion);
+            }
         } catch (error) {
-            console.error(`Failed to prepare MSAL Browser ${targetVersion}:`, error.message);
+            console.error('Failed to prepare MSAL Browser %s:', targetVersion, error.message);
             const notFound = /\bE404\b/.test(error.stderr || '');
             return res.status(notFound ? 404 : 502).json({
                 error: notFound ? 'Version not found' : 'Failed to download MSAL Browser',
@@ -345,11 +355,12 @@ app.post('/api/version/switch', express.json(), async (req, res) => {
 
     availableVersions[targetVersion] = selectedVersion;
     currentMsalVersion = targetVersion;
+    currentVersionInfo = selectedVersion;
 
     res.json({
         success: true,
         message: `Switched from ${previousVersion} to ${targetVersion}`,
-        previous: availableVersions[previousVersion],
+        previous: previousVersionInfo,
         current: availableVersions[targetVersion],
         version: getCurrentVersionInfo()
     });

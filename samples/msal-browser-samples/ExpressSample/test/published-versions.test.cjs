@@ -12,6 +12,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { after, before, test } = require("node:test");
 const { promisify } = require("node:util");
+const vm = require("node:vm");
 const { getPublishedVersion } = require("../published-versions");
 
 const execFileAsync = promisify(execFile);
@@ -40,6 +41,118 @@ async function switchVersion(body) {
         body: JSON.stringify(body),
     });
     return { status: response.status, body: await response.json() };
+}
+
+function deferred() {
+    let resolve;
+    const promise = new Promise((complete) => {
+        resolve = complete;
+    });
+    return { promise, resolve };
+}
+
+async function versionServer({
+    metadataReady = Promise.resolve(),
+    bundleReady = Promise.resolve(),
+    bundleStarted = () => {},
+} = {}) {
+    const metadata = {
+        latest: "5.31.0",
+        "latest-v4": "4.30.0",
+        "latest-v3": "3.30.0",
+    };
+    const routes = new Map();
+    const app = {
+        engine() {},
+        set() {},
+        use() {},
+        listen() {},
+        get(route, handler) {
+            routes.set(`GET ${route}`, handler);
+        },
+        post(route, ...handlers) {
+            routes.set(`POST ${route}`, handlers.at(-1));
+        },
+    };
+    const exec = () => {
+        throw new Error("Expected promisified npm command");
+    };
+    exec[promisify.custom] = async (command) => {
+        await metadataReady;
+        const key = command.includes("@4")
+            ? "latest-v4"
+            : command.includes("@3")
+            ? "latest-v3"
+            : "latest";
+        const version = metadata[key];
+        return {
+            stdout: key === "latest" ? version : JSON.stringify([version]),
+        };
+    };
+    let now = Date.now();
+    const source = await fs.readFile(
+        path.join(sampleDirectory, "server.js"),
+        "utf8"
+    );
+    vm.runInNewContext(source, {
+        __dirname: sampleDirectory,
+        require(id) {
+            if (id === "express") {
+                return Object.assign(() => app, {
+                    static() {},
+                    json() {},
+                });
+            }
+            if (id === "child_process") return { exec };
+            if (id === "dotenv") return { config() {} };
+            if (id === "./published-versions") {
+                return {
+                    ...require("../published-versions"),
+                    async getPublishedVersion(version) {
+                        bundleStarted();
+                        await bundleReady;
+                        return Buffer.from(version);
+                    },
+                };
+            }
+            return require(id);
+        },
+        process: {
+            env: {
+                CLIENT_ID: "fixture-client",
+                AUTHORITY: "https://login.microsoftonline.com/fixture",
+                REDIRECT_URI: "http://localhost:3000",
+                POST_LOGOUT_REDIRECT_URI: "http://localhost:3000",
+            },
+        },
+        console: { log() {}, warn() {}, error() {} },
+        Date: class extends Date {
+            static now() {
+                return now;
+            }
+        },
+    });
+    return {
+        metadata,
+        expireMetadata() {
+            now += 10 * 60 * 1000;
+        },
+        async request(method, route, body = {}) {
+            let result;
+            await routes.get(`${method} ${route}`)(
+                { body, query: {} },
+                {
+                    json(value) {
+                        result = value;
+                    },
+                    render(view, value) {
+                        result = value;
+                    },
+                }
+            );
+            return result;
+        },
+    };
 }
 
 before(async () => {
@@ -340,4 +453,70 @@ test("does not switch versions when the package lacks a browser bundle", async (
     const selected = await (await fetch(`${sampleUrl}/api/version`)).json();
     assert.equal(selected.current, previous.current);
     assert.equal(Object.hasOwn(selected.available, "custom-5.7.4"), false);
+});
+
+test("an early latest switch keeps the resolved name and v5 redirect URI", async () => {
+    const metadata = deferred();
+    const bundle = deferred();
+    const started = deferred();
+    const server = await versionServer({
+        metadataReady: metadata.promise,
+        bundleReady: bundle.promise,
+        bundleStarted: started.resolve,
+    });
+    const switching = server.request("POST", "/api/version/switch", {
+        version: "latest",
+    });
+    metadata.resolve();
+    await started.promise;
+    await server.request("POST", "/api/version/refresh");
+    bundle.resolve();
+    const result = await switching;
+    assert.equal(result.current.name, "Latest (v5.31.0)");
+    assert.equal(
+        result.current.path,
+        "/lib/msal-browser-versions/5.31.0/msal-browser.min.js"
+    );
+    const page = await server.request("GET", "/");
+    assert.equal(page.envConfig.REDIRECT_URI, "http://localhost:3000/redirect");
+});
+
+test("metadata refresh preserves the selected exact bundle until the next switch", async () => {
+    const server = await versionServer();
+    await server.request("POST", "/api/version/switch", { version: "latest" });
+    server.metadata.latest = "5.32.0";
+    server.metadata["latest-v4"] = "4.31.0";
+    server.expireMetadata();
+    const refreshed = await server.request("POST", "/api/version/refresh");
+    assert.equal(refreshed.version.info.name, "Latest (v5.31.0)");
+    assert.equal(
+        refreshed.version.info.path,
+        "/lib/msal-browser-versions/5.31.0/msal-browser.min.js"
+    );
+    assert.equal(
+        refreshed.version.available.latest.name,
+        refreshed.version.info.name
+    );
+    assert.equal(
+        refreshed.version.available["latest-v4"].name,
+        "Latest v4.x (v4.31.0)"
+    );
+    assert.equal(
+        refreshed.version.available["latest-v4"].path,
+        "/lib/msal-browser-versions/4.31.0/msal-browser.min.js"
+    );
+    const page = await server.request("GET", "/");
+    assert.equal(page.envConfig.version.info.name, "Latest (v5.31.0)");
+    const local = await server.request("POST", "/api/version/switch", {
+        version: "local",
+    });
+    assert.equal(local.previous.name, "Latest (v5.31.0)");
+    const latest = await server.request("POST", "/api/version/switch", {
+        version: "latest",
+    });
+    assert.equal(latest.current.name, "Latest (v5.32.0)");
+    assert.equal(
+        latest.current.path,
+        "/lib/msal-browser-versions/5.32.0/msal-browser.min.js"
+    );
 });

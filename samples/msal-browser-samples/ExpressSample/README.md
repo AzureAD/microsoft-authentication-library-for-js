@@ -78,6 +78,8 @@ The server uses the configured npm registry and credentials. In CI, it honors `M
 
 A version switch completes only after its bundle is available. If downloading fails, the current version is retained and an error is displayed; retrying attempts the download again. The locally built versions continue to use the repository build without downloading a package.
 
+Refreshing the available versions leaves the selected bundle and its displayed version unchanged.
+
 ## Running the e2e tests
 
 Run `npm run test:unit` to verify published-version downloads and local serving using an authenticated local registry fixture, without sign-in credentials. These checks also run before `npm run test:e2e`.
