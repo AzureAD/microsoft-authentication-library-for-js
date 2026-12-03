@@ -70,7 +70,17 @@ npm run build:package
 - The Profile page will automatically fetch and display your user information from MS Graph.
 - Navigating to the `http://localhost:3000/playground` route will take you to the MSAL.js playground where you can experiment with different configurations and requests
 
+### Switching MSAL versions
+
+The version switcher supports the latest release, the latest v4 and v3 releases, and exact custom versions. Published versions are downloaded on demand using `npm pack` and served from this sample's local server, rather than a public CDN. Each exact version is cached in memory for the lifetime of the server; concurrent requests share a download.
+
+The server uses the configured npm registry and credentials. In CI, it honors `MSAL_NPM_INSTALL_REGISTRY` and inherits `NPM_CONFIG_USERCONFIG`. Configure access to the required versions before starting the sample. The system `tar` utility must also be on `PATH` to extract the bundle. Package lifecycle scripts are disabled.
+
+A version switch completes only after its bundle is available. If downloading fails, the current version is retained and an error is displayed; retrying attempts the download again. The locally built versions continue to use the repository build without downloading a package.
+
 ## Running the e2e tests
+
+Run `npm run test:unit` to verify published-version downloads and local serving using an authenticated local registry fixture, without sign-in credentials. These checks also run before `npm run test:e2e`.
 
 The Puppeteer e2e tests live in [`./test`](./test). The EAR (Encrypted Authorize Response) web-flow suite is in [`./test/ear-basic.spec.ts`](./test/ear-basic.spec.ts).
 
