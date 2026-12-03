@@ -351,7 +351,8 @@ export function validateAuthorizationResponse(
     } catch (e) {
         throw createClientAuthError(
             ClientAuthErrorCodes.invalidState,
-            correlationId
+            correlationId,
+            serverResponse.state
         );
     }
 
@@ -360,7 +361,8 @@ export function validateAuthorizationResponse(
     } catch (e) {
         throw createClientAuthError(
             ClientAuthErrorCodes.invalidState,
-            correlationId
+            correlationId,
+            serverResponse.state
         );
     }
 

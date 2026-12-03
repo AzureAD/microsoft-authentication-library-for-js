@@ -130,17 +130,6 @@ describe("NestedAppAuthController.ts Class Unit Tests", () => {
             expect(pca.getActiveAccount()).toBeNull();
             done();
         });
-
-        it("rejects loadDpopNonce as unsupported", async () => {
-            await expect(
-                pca.loadDpopNonce(
-                    "https://api.contoso.com/resource",
-                    "resource-nonce"
-                )
-            ).rejects.toMatchObject({
-                errorCode: "unsupported_method",
-            });
-        });
     });
 
     describe("acquireTokenInteractive tests", () => {
@@ -1258,106 +1247,6 @@ describe("NestedAppAuthController.ts Class Unit Tests", () => {
 
             // Result should be null since account A doesn't match the login hint for account B
             expect(result).toBeNull();
-        });
-    });
-
-    describe("initialize() performance telemetry", () => {
-        it("emits InitializeClientApplication only after browserStorage finishes initializing", async () => {
-            const events: Array<{
-                name: string;
-                correlationId: string;
-                nestedAppAuthRequest?: boolean;
-                bridgeType?: string;
-                success?: boolean | null;
-                accountsReadable?: boolean;
-            }> = [];
-            const { BrowserPerformanceClient } = await import(
-                "../../src/telemetry/BrowserPerformanceClient.js"
-            );
-            const localStorageConfig: Configuration = {
-                ...config,
-                cache: {
-                    cacheLocation: BrowserCacheLocation.LocalStorage,
-                },
-            };
-            const perfClient = new BrowserPerformanceClient(localStorageConfig);
-            let createdPca: IPublicClientApplication | undefined;
-            perfClient.addPerformanceCallback((emittedEvents) => {
-                emittedEvents.forEach((event) => {
-                    // Calling getAllAccounts() during an emitted event must not throw uninitialized_public_client_application
-                    createdPca?.getAllAccounts();
-                    events.push({
-                        name: event.name,
-                        correlationId: event.correlationId,
-                        nestedAppAuthRequest: event.nestedAppAuthRequest,
-                        bridgeType: event.bridgeType,
-                        success: event.success,
-                        accountsReadable: true,
-                    });
-                });
-            });
-
-            createdPca = await createNestablePublicClientApplication(
-                {
-                    ...localStorageConfig,
-                    telemetry: {
-                        client: perfClient,
-                    },
-                },
-                RANDOM_TEST_GUID,
-                (cfg, controller) => {
-                    const instance = new PublicClientApplication(
-                        cfg,
-                        controller
-                    );
-                    createdPca = instance;
-                    return instance;
-                }
-            );
-
-            expect(events).toEqual([
-                expect.objectContaining({
-                    name: "initializeClientApplication",
-                    correlationId: RANDOM_TEST_GUID,
-                    nestedAppAuthRequest: true,
-                    bridgeType: "NAA",
-                    success: true,
-                    accountsReadable: true,
-                }),
-            ]);
-        });
-
-        it("discards InitializeClientApplication without emitting when browserStorage.initialize rejects", async () => {
-            const { BrowserPerformanceClient } = await import(
-                "../../src/telemetry/BrowserPerformanceClient.js"
-            );
-            const { BrowserCacheManager } = await import(
-                "../../src/cache/BrowserCacheManager.js"
-            );
-            const perfClient = new BrowserPerformanceClient(config);
-            const emitted: string[] = [];
-            perfClient.addPerformanceCallback((events) => {
-                events.forEach((e) => emitted.push(e.name));
-            });
-
-            jest.spyOn(
-                BrowserCacheManager.prototype,
-                "initialize"
-            ).mockRejectedValueOnce(new Error("cache init failed"));
-
-            await expect(
-                createNestablePublicClientApplication(
-                    {
-                        ...config,
-                        telemetry: {
-                            client: perfClient,
-                        },
-                    },
-                    RANDOM_TEST_GUID
-                )
-            ).rejects.toThrow("cache init failed");
-
-            expect(emitted).toEqual([]);
         });
     });
 });

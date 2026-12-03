@@ -245,7 +245,7 @@ function addDomainHint(parameters: Map<string, string>, domainHint: string): voi
 function addDpopTokenProofHeader(headers: Record<string, string>, request: BaseAuthRequest, tokenEndpoint: string, cryptoUtils: ICrypto, tokenBindingKeyManager: ITokenBindingKeyManager): Promise<void>;
 
 // @public
-function addEARParameters(parameters: Map<string, string>, jwk: string, jweCrypto?: string): void;
+function addEARParameters(parameters: Map<string, string>, jwk: string): void;
 
 // @public
 function addExtraParameters(parameters: Map<string, string>, extraParams: StringDict): void;
@@ -856,7 +856,6 @@ export abstract class CacheManager implements ICacheManager {
     readAppMetadataFromCache(environment: string, correlationId: string): AppMetadataEntity | null;
     refreshTokenKeyMatchesFilter(inputKey: string, filter: CredentialFilter): boolean;
     removeAccessToken(key: string, correlationId: string): void;
-    removeAccessTokenAndTokenBindingKey(key: string, correlationId: string, preservedKeyId?: string): Promise<void>;
     removeAccount(account: AccountInfo, correlationId: string): void;
     removeAccountContext(account: AccountInfo, correlationId: string): void;
     removeAllAccounts(correlationId: string): void;
@@ -932,9 +931,6 @@ const cannotRemoveEmptyScope = "cannot_remove_empty_scope";
 
 // @public (undocumented)
 const cannotSetOIDCOptions = "cannot_set_OIDCOptions";
-
-// @internal
-export function canonicalizeDpopResourceServer(resourceRequestUri: unknown, correlationId?: string): string;
 
 // @public (undocumented)
 const CCS_HEADER = "X-AnchorMailbox";
@@ -1087,7 +1083,6 @@ export type ClientConfiguration = {
     networkInterface?: INetworkModule;
     cryptoInterface?: ICrypto;
     tokenBindingKeyManager?: ITokenBindingKeyManager;
-    dpopNonceProvider?: IDpopNonceProvider;
     clientCredentials?: ClientCredentials;
     libraryInfo?: LibraryInfo;
     telemetry?: TelemetryOptions;
@@ -1187,12 +1182,6 @@ export type CommonAuthorizationUrlRequest = BaseAuthRequest & {
     responseMode: ResponseMode;
     account?: AccountInfo;
     earJwk?: string;
-    asymmetricEar?: {
-        privateJwk: PublicJsonWebKey & {
-            d?: string;
-        };
-        apv: string;
-    };
     codeChallenge?: string;
     codeChallengeMethod?: string;
     domainHint?: string;
@@ -1216,7 +1205,6 @@ export type CommonClientConfiguration = {
     networkInterface: INetworkModule;
     cryptoInterface: Required<ICrypto>;
     tokenBindingKeyManager: ITokenBindingKeyManager;
-    dpopNonceProvider?: IDpopNonceProvider;
     libraryInfo: LibraryInfo;
     telemetry: Required<TelemetryOptions>;
     serverTelemetryManager: ServerTelemetryManager | null;
@@ -1559,22 +1547,6 @@ const DPOP_JKT = "dpop_jkt";
 // @public (undocumented)
 const dpopMissingResourceContext = "dpop_missing_resource_context";
 
-// @internal
-export class DpopProofGenerator {
-    constructor(cryptoUtils: ICrypto, tokenBindingKeyManager: ITokenBindingKeyManager);
-    buildResourceProofClaims(params: DpopResourceProofParams, correlationId?: string): DpopProofClaims;
-    buildTokenProofClaims(params: DpopTokenProofParams, correlationId?: string): DpopProofClaims;
-    generateJkt(correlationId?: string): Promise<string>;
-    generateResourceProof(params: GenerateDpopResourceProofParams, keyId: string, correlationId?: string): Promise<string>;
-    generateTokenProof(params: DpopTokenProofParams, keyId: string, correlationId?: string): Promise<string>;
-}
-
-// @internal
-export type DpopResourceRequestContext = {
-    htu: string;
-    htm: string;
-};
-
 // @public (undocumented)
 const dpopTokenTypeMismatch = "dpop_token_type_mismatch";
 
@@ -1658,7 +1630,6 @@ export type GenerateAuthenticationResultOptions = {
     serverTokenResponse?: ServerAuthorizationTokenResponse;
     requestId?: string;
     tokenBindingKeyManager?: ITokenBindingKeyManager;
-    dpopNonceProvider?: IDpopNonceProvider;
 };
 
 // @public
@@ -1842,11 +1813,6 @@ const ID_TOKEN = "id_token";
 
 // @public (undocumented)
 const ID_TOKEN_HINT = "id_token_hint";
-
-// @internal
-export interface IDpopNonceProvider {
-    getDpopNonce(resourceRequestUri: string, correlationId?: string): string | undefined;
-}
 
 // @internal (undocumented)
 export type IdTokenCache = Record<string, IdTokenEntity>;
@@ -2105,8 +2071,6 @@ function isTokenExpired(expiresOn: string, offset: number): boolean;
 // @internal
 export interface ITokenBindingKeyManager {
     getTokenBindingPublicKeyJwk(kid: string, correlationId: string): Promise<PublicJsonWebKey>;
-    hasTokenBindingKey?(kid: string, correlationId: string): Promise<boolean>;
-    isTokenBindingKeyPersisted?(kid: string, correlationId: string): Promise<boolean>;
     provisionTokenBindingKey(request: TokenBindingKeyProvisioningParameters): Promise<string>;
     removeTokenBindingKey(kid: string, correlationId: string): Promise<void>;
 }
@@ -2338,9 +2302,6 @@ const nonceMismatch = "nonce_mismatch";
 // @public (undocumented)
 const noNetworkConnectivity = "no_network_connectivity";
 
-// @internal
-export function normalizeDpopResourceRequestContext(context: DpopResourceRequestContext, correlationId?: string): DpopResourceRequestContext;
-
 // @public
 function normalizeUrlForComparison(url: string, logger?: Logger, correlationId?: string): string;
 
@@ -2500,7 +2461,6 @@ export type PerformanceEvent = {
     isRedirectUriCrossOrigin?: boolean;
     redirectBridgeMessageVersion?: number;
     lateResponseExperimentEnabled?: boolean;
-    popupRelayProtocolVersion?: number;
     fetchRetryCount?: number;
     idTokenSize?: number;
     accessTokenSize?: number;
@@ -2585,8 +2545,6 @@ export type PerformanceEvent = {
     deduped?: boolean;
     hasAttributeTokens?: boolean;
     dpopTokenTypeMismatch?: string;
-    authenticationScheme?: string;
-    dpopNonceAppliedToProof?: boolean;
     kmsi?: boolean;
     regionSubScope?: string;
     ssoCapable?: boolean;
@@ -2969,12 +2927,9 @@ const RESPONSE_TYPE = "response_type";
 
 // @internal
 export class ResponseHandler {
-    constructor(clientId: string, cacheStorage: CacheManager, cryptoObj: ICrypto, logger: Logger, performanceClient: IPerformanceClient, serializableCache: ISerializableTokenCache | null, persistencePlugin: ICachePlugin | null, tokenBindingKeyManager?: ITokenBindingKeyManager, dpopNonceProvider?: IDpopNonceProvider);
+    constructor(clientId: string, cacheStorage: CacheManager, cryptoObj: ICrypto, logger: Logger, performanceClient: IPerformanceClient, serializableCache: ISerializableTokenCache | null, persistencePlugin: ICachePlugin | null, tokenBindingKeyManager?: ITokenBindingKeyManager);
     static generateAuthenticationResult(cryptoObj: ICrypto, authority: Authority, cacheRecord: CacheRecord, fromTokenCache: boolean, request: BaseAuthRequest, performanceClient: IPerformanceClient, options?: GenerateAuthenticationResultOptions): Promise<AuthenticationResult>;
-    static generateDpopResourceProof(cryptoObj: ICrypto, authenticationResult: AuthenticationResult, request: BaseAuthRequest, performanceClient: IPerformanceClient, options?: Pick<GenerateAuthenticationResultOptions, "tokenBindingKeyManager" | "dpopNonceProvider">): Promise<string>;
     handleServerTokenResponse(serverTokenResponse: ServerAuthorizationTokenResponse, authority: Authority, reqTimestamp: number, request: BaseAuthRequest, apiId: number, authCodePayload?: AuthorizationCodePayload, userAssertionHash?: string, handlingRefreshTokenResponse?: boolean, forceCacheRefreshTokenResponse?: boolean, serverRequestId?: string, additionalCacheKeyComponents?: Record<string, string>): Promise<AuthenticationResult>;
-    static hasDpopKeyId(authenticationResult: AuthenticationResult): boolean;
-    static setDpopKeyId(authenticationResult: AuthenticationResult, keyId: string): void;
     validateTokenResponse(serverResponse: ServerAuthorizationTokenResponse, correlationId: string, refreshAccessToken?: boolean): void;
 }
 
@@ -3540,9 +3495,6 @@ const USERNAME = "username";
 // @public
 function validateAuthorizationResponse(serverResponse: AuthorizeResponse, requestState: string, correlationId: string): void;
 
-// @internal
-export function validateDpopNonce(nonce: unknown, correlationId?: string): string;
-
 // @public
 function validateUrl(url: string, logger?: Logger, correlationId?: string): void;
 
@@ -3553,7 +3505,7 @@ export type ValidCacheType = AccountEntity | IdTokenEntity | AccessTokenEntity |
 export type ValidCredentialType = IdTokenEntity | AccessTokenEntity | RefreshTokenEntity;
 
 // @public (undocumented)
-export const version = "16.18.0";
+export const version = "16.15.1-alpha.0";
 
 // @public
 function wasClockTurnedBack(cachedAt: string): boolean;

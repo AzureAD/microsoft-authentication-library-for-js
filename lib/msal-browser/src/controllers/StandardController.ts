@@ -32,7 +32,6 @@ import {
     TimeUtils,
     DEFAULT_TOKEN_BINDING_KEY_MANAGER,
     ITokenBindingKeyManager,
-    ResponseHandler,
 } from "@azure/msal-common/browser";
 import * as BrowserPerformanceEvents from "../telemetry/BrowserPerformanceEvents.js";
 import * as BrowserRootPerformanceEvents from "../telemetry/BrowserRootPerformanceEvents.js";
@@ -247,6 +246,7 @@ export class StandardController implements IController {
             this.browserCrypto = DEFAULT_CRYPTO_IMPLEMENTATION;
             this.tokenBindingKeyManager = DEFAULT_TOKEN_BINDING_KEY_MANAGER;
         }
+
         this.eventHandler = new EventHandler(this.logger);
 
         // Initialize the browser storage class.
@@ -769,10 +769,6 @@ export class StandardController implements IController {
             const platformAuthProvider = this.platformAuthProvider;
 
             if (this.canUsePlatformBroker(request) && platformAuthProvider) {
-                const nativeRequest = this.sanitizeNativeBrokerRequest(
-                    request,
-                    correlationId
-                );
                 const nativeClient = new PlatformAuthInteractionClient(
                     this.config,
                     this.browserStorage,
@@ -794,7 +790,7 @@ export class StandardController implements IController {
                     this.logger,
                     this.performanceClient,
                     correlationId
-                )(nativeRequest, atrMeasurement).catch((e: AuthError) => {
+                )(request, atrMeasurement).catch((e: AuthError) => {
                     if (
                         e instanceof NativeAuthError &&
                         isFatalNativeAuthError(e)
@@ -1650,12 +1646,6 @@ export class StandardController implements IController {
             INTERACTION_TYPE.SIGNOUT
         );
 
-        try {
-            await this.clearNativeCache(logoutRequest?.account, correlationId);
-        } catch (error) {
-            this.browserStorage.setInteractionInProgress(false);
-            throw error;
-        }
         const redirectClient = this.createRedirectClient(correlationId);
         return redirectClient.logout(logoutRequest);
     }
@@ -1674,16 +1664,9 @@ export class StandardController implements IController {
             );
 
             const popupClient = this.createPopupClient(correlationId);
-            const nativeCacheClear = this.clearNativeCache(
-                logoutRequest?.account,
-                correlationId
-            );
-            const popupLogout = popupClient.logout(logoutRequest);
-            return Promise.all([nativeCacheClear, popupLogout])
-                .then(() => undefined)
-                .finally(() => {
-                    this.browserStorage.setInteractionInProgress(false);
-                });
+            return popupClient.logout(logoutRequest).finally(() => {
+                this.browserStorage.setInteractionInProgress(false);
+            });
         } catch (e) {
             // Since this function is syncronous we need to reject
             return Promise.reject(e);
@@ -1700,53 +1683,7 @@ export class StandardController implements IController {
         }
         const correlationId = this.getRequestCorrelationId(logoutRequest);
         const cacheClient = this.createSilentCacheClient(correlationId);
-        const nativeCacheClear = this.clearNativeCache(
-            logoutRequest?.account,
-            correlationId
-        );
-        const browserCacheClear = cacheClient.logout(logoutRequest);
-        await Promise.all([nativeCacheClear, browserCacheClear]);
-    }
-
-    private async clearNativeCache(
-        account: AccountInfo | null | undefined,
-        correlationId: string
-    ): Promise<void> {
-        const homeAccountId = account?.homeAccountId.toLowerCase();
-        const environment = account?.environment.toLowerCase();
-        const accessTokenKeys = this.nativeInternalStorage
-            .getTokenKeys()
-            .accessToken.filter((key) => {
-                if (!account) {
-                    return true;
-                }
-
-                const accessToken =
-                    this.nativeInternalStorage.getAccessTokenCredential(
-                        key,
-                        correlationId
-                    );
-                if (!accessToken) {
-                    return false;
-                }
-                return (
-                    accessToken.homeAccountId.toLowerCase() === homeAccountId &&
-                    accessToken.environment.toLowerCase() === environment
-                );
-            });
-
-        await Promise.all(
-            accessTokenKeys.map((key) =>
-                this.nativeInternalStorage.removeAccessTokenAndTokenBindingKey(
-                    key,
-                    correlationId
-                )
-            )
-        );
-
-        if (!account) {
-            this.nativeInternalStorage.clear(correlationId);
-        }
+        return cacheClient.logout(logoutRequest);
     }
 
     // #endregion
@@ -1918,27 +1855,6 @@ export class StandardController implements IController {
     // #region Helpers
 
     /**
-     * Removes internal DPoP key state from application-originated broker requests.
-     */
-    private sanitizeNativeBrokerRequest<T extends { dpopJkt?: string }>(
-        request: T,
-        correlationId: string
-    ): T {
-        if (!request.dpopJkt) {
-            return request;
-        }
-
-        this.logger.warning(
-            "Ignoring caller-provided dpopJkt for a direct platform broker request.",
-            correlationId
-        );
-        return {
-            ...request,
-            dpopJkt: undefined,
-        };
-    }
-
-    /**
      * Acquire a token from native device (e.g. WAM)
      * @param request
      * @param apiId
@@ -1980,10 +1896,6 @@ export class StandardController implements IController {
             correlationId,
             this.tokenBindingKeyManager
         );
-        const nativeRequest = this.sanitizeNativeBrokerRequest(
-            request,
-            correlationId
-        );
 
         return invokeAsync(
             nativeClient.acquireToken.bind(nativeClient),
@@ -1991,7 +1903,7 @@ export class StandardController implements IController {
             this.logger,
             this.performanceClient,
             correlationId
-        )(nativeRequest, cacheLookupPolicy);
+        )(request, cacheLookupPolicy);
     }
 
     /**
@@ -2243,30 +2155,6 @@ export class StandardController implements IController {
     }
 
     /**
-     * Stores a resource-server DPoP nonce for the matching HTTPS origin.
-     */
-    public async loadDpopNonce(
-        resourceRequestUri: string,
-        dpopNonce: string
-    ): Promise<void> {
-        BrowserUtils.blockNonBrowserEnvironment();
-        const correlationId = createNewGuid();
-        return invokeAsync(
-            async (): Promise<void> => {
-                this.browserStorage.setDpopNonce(
-                    resourceRequestUri,
-                    dpopNonce,
-                    correlationId
-                );
-            },
-            BrowserPerformanceEvents.StandardControllerLoadDpopNonce,
-            this.logger,
-            this.performanceClient,
-            correlationId
-        )();
-    }
-
-    /**
      * Replaces the default logger set in configurations with new Logger with new configurations
      * @param logger Logger instance
      */
@@ -2465,17 +2353,13 @@ export class StandardController implements IController {
             this.performanceClient
         );
 
-        const requestKey = preparedRequest.key;
-        const shouldDeduplicate = requestKey !== undefined;
-        const inProgressRequest = shouldDeduplicate
-            ? this.activeSilentTokenRequests.get(requestKey)
-            : undefined;
+        const inProgressRequest = this.activeSilentTokenRequests.get(
+            preparedRequest.key
+        );
 
         if (typeof inProgressRequest === "undefined") {
             this.logger.verbose(
-                shouldDeduplicate
-                    ? "acquireTokenSilent called for the first time, storing active request"
-                    : "acquireTokenSilent called for platform DPoP request, starting an independent operation",
+                "acquireTokenSilent called for the first time, storing active request",
                 correlationId
             );
             this.performanceClient.addFields({ deduped: false }, correlationId);
@@ -2493,14 +2377,13 @@ export class StandardController implements IController {
                 },
                 preparedRequest.account
             );
-            if (requestKey === undefined) {
-                return activeRequest;
-            }
-
-            this.activeSilentTokenRequests.set(requestKey, activeRequest);
+            this.activeSilentTokenRequests.set(
+                preparedRequest.key,
+                activeRequest
+            );
 
             return activeRequest.finally(() => {
-                this.activeSilentTokenRequests.delete(requestKey);
+                this.activeSilentTokenRequests.delete(preparedRequest.key);
             });
         } else {
             this.logger.verbose(
@@ -2508,50 +2391,7 @@ export class StandardController implements IController {
                 correlationId
             );
             this.performanceClient.addFields({ deduped: true }, correlationId);
-            const joiningRequest = {
-                ...preparedRequest.request,
-                correlationId,
-            };
-            const result = await inProgressRequest;
-            if (
-                joiningRequest.authenticationScheme !==
-                Constants.AuthenticationScheme.DPOP
-            ) {
-                return result;
-            }
-
-            if (
-                result.fromPlatformBroker &&
-                !ResponseHandler.hasDpopKeyId(result)
-            ) {
-                return invokeAsync(
-                    this.acquireTokenSilentAsync.bind(this),
-                    BrowserPerformanceEvents.AcquireTokenSilentAsync,
-                    this.logger,
-                    this.performanceClient,
-                    correlationId
-                )(joiningRequest, result.account || preparedRequest.account);
-            }
-
-            const dpopProof = await ResponseHandler.generateDpopResourceProof(
-                this.browserCrypto,
-                result,
-                {
-                    ...joiningRequest,
-                    authority:
-                        joiningRequest.authority || this.config.auth.authority,
-                },
-                this.performanceClient,
-                {
-                    tokenBindingKeyManager: this.tokenBindingKeyManager,
-                    dpopNonceProvider: this.browserStorage,
-                }
-            );
-
-            return {
-                ...result,
-                dpopProof,
-            };
+            return inProgressRequest;
         }
     }
 

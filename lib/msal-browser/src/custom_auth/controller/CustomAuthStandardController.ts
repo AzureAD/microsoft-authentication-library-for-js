@@ -35,22 +35,25 @@ import { CustomAuthFlowScenarioV2 } from "../core/auth_flow/v2/CustomAuthFlowSce
 import { SignInStartResultV2 } from "../sign_in/auth_flow/v2/result/SignInStartResultV2.js";
 import { SignUpStartResultV2 } from "../sign_up/auth_flow/v2/result/SignUpStartResultV2.js";
 import {
+    FLOW_COMPLETED_V2,
+    FLOW_AUTH_METHOD_REGISTRATION_REQUIRED_V2,
+    FLOW_ATTRIBUTES_REQUIRED_V2,
     FLOW_CODE_REQUIRED_V2,
-    FLOW_EXISTING_ACCOUNT_CODE_REQUIRED_V2,
-    FLOW_EXISTING_ACCOUNT_PASSWORD_REQUIRED_V2,
-    FLOW_EXISTING_ACCOUNT_START_V2,
     FLOW_METHOD_SELECTION_REQUIRED_V2,
+    FLOW_MFA_REQUIRED_V2,
     FLOW_PASSWORD_REQUIRED_V2,
+    FLOW_SIGN_UP_PASSWORD_REQUIRED_V2,
 } from "../core/interaction_client/v2/result/FlowActionResultV2.js";
 import { AuthenticationFactorV2 } from "../core/network_client/custom_auth_api/v2/result/BaseResultsV2.js";
 import { CodeRequiredStateV2 } from "../core/auth_flow/v2/state/CodeRequiredStateV2.js";
 import { AuthMethodSelectionRequiredStateV2 } from "../core/auth_flow/v2/state/AuthMethodSelectionRequiredStateV2.js";
+import { CompletedStateV2 } from "../core/auth_flow/v2/state/CompletedStateV2.js";
 import { SignInStateTransitionHandlerV2 } from "../sign_in/auth_flow/v2/state/SignInStateTransitionHandlerV2.js";
-import { ResetPasswordStateTransitionHandlerV2 } from "../reset_password/auth_flow/v2/state/ResetPasswordStateTransitionHandlerV2.js";
-import { PasswordRequiredStateV2 } from "../core/auth_flow/v2/state/PasswordRequiredStateV2.js";
+import { PasswordRequiredStateV2 } from "../sign_in/auth_flow/v2/state/PasswordRequiredStateV2.js";
 import { SignUpStateTransitionHandlerV2 } from "../sign_up/auth_flow/v2/state/SignUpStateTransitionHandlerV2.js";
-import { ExistingAccountCodeRequiredStateV2 } from "../sign_up/auth_flow/v2/state/ExistingAccountCodeRequiredStateV2.js";
-import { ExistingAccountPasswordRequiredStateV2 } from "../sign_up/auth_flow/v2/state/ExistingAccountPasswordRequiredStateV2.js";
+import { SignUpPasswordRequiredStateV2 } from "../sign_up/auth_flow/v2/state/SignUpPasswordRequiredStateV2.js";
+import { AttributesRequiredStateV2 } from "../sign_up/auth_flow/v2/state/AttributesRequiredStateV2.js";
+import { AuthMethodRegistrationRequiredStateV2 } from "../core/auth_flow/v2/state/AuthMethodRegistrationRequiredStateV2.js";
 import { CustomAuthAuthority } from "../core/CustomAuthAuthority.js";
 import { DefaultPackageInfo } from "../CustomAuthConstants.js";
 import {
@@ -108,8 +111,6 @@ export class CustomAuthStandardController
         new SignUpStateTransitionHandlerV2();
     private readonly signInStateTransitionHandlerV2 =
         new SignInStateTransitionHandlerV2();
-    private readonly resetPasswordStateTransitionHandlerV2 =
-        new ResetPasswordStateTransitionHandlerV2();
 
     /*
      * Constructor for CustomAuthStandardController.
@@ -649,7 +650,11 @@ export class CustomAuthStandardController
                 correlationId
             );
 
-            this.ensureUsernameIsValidV2(inputs.username, correlationId);
+            ArgumentValidator.ensureArgumentIsNotEmptyString(
+                "inputs.username",
+                inputs.username,
+                correlationId
+            );
             if (inputs.scopes !== undefined && inputs.scopes !== null) {
                 ArgumentValidator.ensureArgumentIsStringArray(
                     "inputs.scopes",
@@ -692,8 +697,6 @@ export class CustomAuthStandardController
                         flowClient: this.flowClientV2,
                         continuationState: result.continuationState,
                         cacheClient: this.cacheClient,
-                        resetPasswordStateTransitionHandler:
-                            this.resetPasswordStateTransitionHandlerV2,
                         method: result.method,
                         sentTo: result.sentTo,
                         channel: result.channel,
@@ -714,8 +717,6 @@ export class CustomAuthStandardController
                     cacheClient: this.cacheClient,
                     methods: result.methods,
                     authenticationFactor: AuthenticationFactorV2.SINGLE_FACTOR,
-                    resetPasswordStateTransitionHandler:
-                        this.resetPasswordStateTransitionHandlerV2,
                 }),
                 undefined,
                 result.continuationState.scenario
@@ -742,7 +743,11 @@ export class CustomAuthStandardController
                 inputs,
                 correlationId
             );
-            this.ensureUsernameIsValidV2(inputs.username, correlationId);
+            ArgumentValidator.ensureArgumentIsNotEmptyString(
+                "inputs.username",
+                inputs.username,
+                correlationId
+            );
             if (inputs.scopes !== undefined && inputs.scopes !== null) {
                 ArgumentValidator.ensureArgumentIsStringArray(
                     "inputs.scopes",
@@ -767,9 +772,24 @@ export class CustomAuthStandardController
             const result = await this.flowClientV2.signIn({
                 correlationId,
                 username: inputs.username,
+                password: inputs.password,
                 scopes: inputs.scopes,
                 claims: inputs.claims,
             });
+
+            if (result.type === FLOW_COMPLETED_V2) {
+                return new CustomAuthResultV2(
+                    new CompletedStateV2(),
+                    new CustomAuthAccountData(
+                        result.authenticationResult.account,
+                        this.customAuthConfig,
+                        this.cacheClient,
+                        this.logger,
+                        correlationId
+                    ),
+                    CustomAuthFlowScenarioV2.SignIn
+                );
+            }
 
             if (result.type === FLOW_PASSWORD_REQUIRED_V2) {
                 return new CustomAuthResultV2(
@@ -780,6 +800,22 @@ export class CustomAuthStandardController
                         flowClient: this.flowClientV2,
                         continuationState: result.continuationState,
                         cacheClient: this.cacheClient,
+                    }),
+                    undefined,
+                    result.continuationState.scenario
+                );
+            }
+
+            if (result.type === FLOW_AUTH_METHOD_REGISTRATION_REQUIRED_V2) {
+                return new CustomAuthResultV2(
+                    new AuthMethodRegistrationRequiredStateV2({
+                        correlationId: result.correlationId,
+                        logger: this.logger,
+                        config: this.customAuthConfig,
+                        flowClient: this.flowClientV2,
+                        continuationState: result.continuationState,
+                        cacheClient: this.cacheClient,
+                        methods: result.methods,
                     }),
                     undefined,
                     result.continuationState.scenario
@@ -821,6 +857,24 @@ export class CustomAuthStandardController
                             AuthenticationFactorV2.SINGLE_FACTOR,
                         signInStateTransitionHandler:
                             this.signInStateTransitionHandlerV2,
+                    }),
+                    undefined,
+                    result.continuationState.scenario
+                );
+            }
+
+            if (result.type === FLOW_MFA_REQUIRED_V2) {
+                return new CustomAuthResultV2(
+                    new AuthMethodSelectionRequiredStateV2({
+                        correlationId: result.correlationId,
+                        logger: this.logger,
+                        config: this.customAuthConfig,
+                        flowClient: this.flowClientV2,
+                        continuationState: result.continuationState,
+                        cacheClient: this.cacheClient,
+                        methods: result.methods,
+                        authenticationFactor:
+                            AuthenticationFactorV2.MULTI_FACTOR,
                     }),
                     undefined,
                     result.continuationState.scenario
@@ -846,8 +900,6 @@ export class CustomAuthStandardController
 
     async signUpV2(inputs: SignUpInputsV2): Promise<SignUpStartResultV2> {
         const correlationId = this.getCorrelationId(inputs);
-        let scenario: CustomAuthFlowScenarioV2 =
-            CustomAuthFlowScenarioV2.SignUp;
 
         try {
             ArgumentValidator.ensureArgumentIsNotNullOrUndefined(
@@ -855,7 +907,23 @@ export class CustomAuthStandardController
                 inputs,
                 correlationId
             );
-            this.ensureUsernameIsValidV2(inputs.username, correlationId);
+            ArgumentValidator.ensureArgumentIsNotEmptyString(
+                "inputs.username",
+                inputs.username,
+                correlationId
+            );
+            if (Object.prototype.hasOwnProperty.call(inputs, "password")) {
+                ArgumentValidator.ensureArgumentIsNotNullOrUndefined(
+                    "inputs.password",
+                    inputs.password,
+                    correlationId
+                );
+                ArgumentValidator.ensureArgumentIsNotEmptyString(
+                    "inputs.password",
+                    inputs.password,
+                    correlationId
+                );
+            }
             if (inputs.scopes !== undefined && inputs.scopes !== null) {
                 ArgumentValidator.ensureArgumentIsStringArray(
                     "inputs.scopes",
@@ -877,35 +945,30 @@ export class CustomAuthStandardController
                 correlationId
             );
 
-            const startResult = await this.flowClientV2.signUp({
+            const result = await this.flowClientV2.signUp({
                 correlationId,
                 username: inputs.username,
+                password: inputs.password,
+                attributes: inputs.attributes,
                 scopes: inputs.scopes,
                 claims: inputs.claims,
-                attributes: inputs.attributes,
             });
 
-            if (startResult.type === FLOW_EXISTING_ACCOUNT_START_V2) {
-                scenario = startResult.continuationState.scenario;
-            }
-            const result =
-                startResult.type === FLOW_EXISTING_ACCOUNT_START_V2
-                    ? await this.flowClientV2.challengeExistingAccount(
-                          startResult
-                      )
-                    : startResult;
+            const commonStateParameters = {
+                correlationId: result.correlationId,
+                logger: this.logger,
+                config: this.customAuthConfig,
+                flowClient: this.flowClientV2,
+                continuationState: result.continuationState,
+                cacheClient: this.cacheClient,
+                signUpStateTransitionHandler:
+                    this.signUpStateTransitionHandlerV2,
+            };
 
             if (result.type === FLOW_CODE_REQUIRED_V2) {
                 return new CustomAuthResultV2(
                     new CodeRequiredStateV2({
-                        correlationId: result.correlationId,
-                        logger: this.logger,
-                        config: this.customAuthConfig,
-                        flowClient: this.flowClientV2,
-                        continuationState: result.continuationState,
-                        cacheClient: this.cacheClient,
-                        signUpStateTransitionHandler:
-                            this.signUpStateTransitionHandlerV2,
+                        ...commonStateParameters,
                         sentTo: result.sentTo,
                         channel: result.channel,
                         codeLength: result.codeLength,
@@ -915,58 +978,24 @@ export class CustomAuthStandardController
                 );
             }
 
-            if (result.type === FLOW_EXISTING_ACCOUNT_CODE_REQUIRED_V2) {
+            if (result.type === FLOW_SIGN_UP_PASSWORD_REQUIRED_V2) {
                 return new CustomAuthResultV2(
-                    new ExistingAccountCodeRequiredStateV2({
-                        correlationId: result.correlationId,
-                        logger: this.logger,
-                        config: this.customAuthConfig,
-                        flowClient: this.flowClientV2,
-                        continuationState: result.continuationState,
-                        cacheClient: this.cacheClient,
-                        signInStateTransitionHandler:
-                            this.signInStateTransitionHandlerV2,
-                        method: result.method,
-                        sentTo: result.sentTo,
-                        channel: result.channel,
-                        codeLength: result.codeLength,
+                    new SignUpPasswordRequiredStateV2({
+                        ...commonStateParameters,
+                        attributes: result.attributes,
+                        requiredPasswordAttribute:
+                            result.requiredPasswordAttribute,
                     }),
                     undefined,
                     result.continuationState.scenario
                 );
             }
 
-            if (result.type === FLOW_EXISTING_ACCOUNT_PASSWORD_REQUIRED_V2) {
+            if (result.type === FLOW_ATTRIBUTES_REQUIRED_V2) {
                 return new CustomAuthResultV2(
-                    new ExistingAccountPasswordRequiredStateV2({
-                        correlationId: result.correlationId,
-                        logger: this.logger,
-                        config: this.customAuthConfig,
-                        flowClient: this.flowClientV2,
-                        continuationState: result.continuationState,
-                        cacheClient: this.cacheClient,
-                        signInStateTransitionHandler:
-                            this.signInStateTransitionHandlerV2,
-                    }),
-                    undefined,
-                    result.continuationState.scenario
-                );
-            }
-
-            if (result.type === FLOW_METHOD_SELECTION_REQUIRED_V2) {
-                return new CustomAuthResultV2(
-                    new AuthMethodSelectionRequiredStateV2({
-                        correlationId: result.correlationId,
-                        logger: this.logger,
-                        config: this.customAuthConfig,
-                        flowClient: this.flowClientV2,
-                        continuationState: result.continuationState,
-                        cacheClient: this.cacheClient,
-                        methods: result.methods,
-                        authenticationFactor:
-                            AuthenticationFactorV2.SINGLE_FACTOR,
-                        signInStateTransitionHandler:
-                            this.signInStateTransitionHandlerV2,
+                    new AttributesRequiredStateV2({
+                        ...commonStateParameters,
+                        attributes: result.attributes,
                     }),
                     undefined,
                     result.continuationState.scenario
@@ -984,21 +1013,10 @@ export class CustomAuthStandardController
             );
 
             return CustomAuthResultV2.createWithError(error, {
-                scenario,
+                scenario: CustomAuthFlowScenarioV2.SignUp,
                 correlationId,
             });
         }
-    }
-
-    private ensureUsernameIsValidV2(
-        username: string | undefined,
-        correlationId?: string
-    ): void {
-        ArgumentValidator.ensureArgumentIsNotEmptyString(
-            "inputs.username",
-            username,
-            correlationId
-        );
     }
 
     private getCorrelationId(

@@ -26,11 +26,7 @@ import {
     initializeAuthorizationRequest,
     StandardInteractionClient,
 } from "./StandardInteractionClient.js";
-import {
-    getTokenBindingRequestParams,
-    isTokenBindingKeyPersistedForRedirect,
-    removeTokenBindingKeyOnFailure,
-} from "../request/RequestHelpers.js";
+import { getTokenBindingRequestParams } from "../request/RequestHelpers.js";
 import * as BrowserPerformanceEvents from "../telemetry/BrowserPerformanceEvents.js";
 import {
     ApiId,
@@ -58,6 +54,7 @@ import * as ResponseHandler from "../response/ResponseHandler.js";
 import * as Authorize from "../protocol/Authorize.js";
 import { generatePkceCodes } from "../crypto/PkceGenerator.js";
 import { isPlatformAuthAllowed } from "../broker/nativeBroker/PlatformAuthProvider.js";
+import { generateEarKey } from "../crypto/BrowserCrypto.js";
 import { IPlatformAuthHandler } from "../broker/nativeBroker/IPlatformAuthHandler.js";
 import {
     clearCacheOnLogout,
@@ -244,23 +241,13 @@ export class RedirectClient extends StandardInteractionClient {
             ...tokenBindingParams,
         };
 
+        this.browserStorage.cacheAuthorizeRequest(
+            redirectRequest,
+            this.correlationId,
+            pkceCodes.verifier
+        );
+
         try {
-            if (
-                !(await isTokenBindingKeyPersistedForRedirect(
-                    redirectRequest,
-                    this.tokenBindingKeyManager
-                ))
-            ) {
-                throw createBrowserAuthError(
-                    BrowserAuthErrorCodes.cryptoKeyNotFound,
-                    this.correlationId
-                );
-            }
-            this.browserStorage.cacheAuthorizeRequest(
-                redirectRequest,
-                this.correlationId,
-                pkceCodes.verifier
-            );
             if (redirectRequest.httpMethod === Constants.HttpMethod.POST) {
                 return await this.executeCodeFlowWithPost(redirectRequest);
             } else {
@@ -298,12 +285,6 @@ export class RedirectClient extends StandardInteractionClient {
                 return await this.initiateAuthRequest(navigateUrl);
             }
         } catch (e) {
-            await removeTokenBindingKeyOnFailure(
-                redirectRequest,
-                this.tokenBindingKeyManager,
-                this.logger,
-                this.performanceClient
-            );
             if (e instanceof AuthError) {
                 e.correlationId = this.correlationId;
                 serverTelemetryManager.cacheFailedRequest(e);
@@ -345,6 +326,13 @@ export class RedirectClient extends StandardInteractionClient {
             account
         );
 
+        const earJwk = await invokeAsync(
+            generateEarKey,
+            BrowserPerformanceEvents.GenerateEarKey,
+            this.logger,
+            this.performanceClient,
+            correlationId
+        )();
         const pkceCodes = await invokeAsync(
             generatePkceCodes,
             BrowserPerformanceEvents.GeneratePkceCodes,
@@ -359,65 +347,39 @@ export class RedirectClient extends StandardInteractionClient {
             this.logger,
             this.performanceClient
         );
-        let redirectRequest: CommonAuthorizationUrlRequest = {
+        const redirectRequest = {
             ...request,
+            earJwk: earJwk,
             codeChallenge: pkceCodes.challenge,
             ...tokenBindingParams,
         };
 
-        try {
-            redirectRequest = await Authorize.initializeEarRequest(
-                this.config,
-                redirectRequest,
-                this.logger,
-                this.performanceClient
-            );
-            if (
-                !(await isTokenBindingKeyPersistedForRedirect(
-                    redirectRequest,
-                    this.tokenBindingKeyManager
-                ))
-            ) {
-                throw createBrowserAuthError(
-                    BrowserAuthErrorCodes.cryptoKeyNotFound,
-                    this.correlationId
+        this.browserStorage.cacheAuthorizeRequest(
+            redirectRequest,
+            this.correlationId,
+            pkceCodes.verifier
+        );
+
+        const form = await Authorize.getEARForm(
+            document,
+            this.config,
+            discoveredAuthority,
+            redirectRequest,
+            this.logger,
+            this.performanceClient
+        );
+        form.submit();
+        return new Promise<void>((resolve, reject) => {
+            setTimeout(() => {
+                reject(
+                    createBrowserAuthError(
+                        BrowserAuthErrorCodes.timedOut,
+                        "",
+                        "failed_to_redirect"
+                    )
                 );
-            }
-            this.browserStorage.cacheAuthorizeRequest(
-                redirectRequest,
-                this.correlationId,
-                pkceCodes.verifier
-            );
-            const form = await Authorize.getEARForm(
-                document,
-                this.config,
-                discoveredAuthority,
-                redirectRequest,
-                this.logger,
-                this.performanceClient
-            );
-            form.submit();
-            return await new Promise<void>((resolve, reject) => {
-                setTimeout(() => {
-                    reject(
-                        createBrowserAuthError(
-                            BrowserAuthErrorCodes.timedOut,
-                            "",
-                            "failed_to_redirect"
-                        )
-                    );
-                }, this.config.system.redirectNavigationTimeout);
-            });
-        } catch (error) {
-            this.browserStorage.resetRequestCache(correlationId);
-            await removeTokenBindingKeyOnFailure(
-                redirectRequest,
-                this.tokenBindingKeyManager,
-                this.logger,
-                this.performanceClient
-            );
-            throw error;
-        }
+            }, this.config.system.redirectNavigationTimeout);
+        });
     }
 
     /**
@@ -509,12 +471,6 @@ export class RedirectClient extends StandardInteractionClient {
                 this.logger.info(
                     "handleRedirectPromise did not detect a response as a result of a redirect. Cleaning temporary cache.",
                     this.correlationId
-                );
-                await removeTokenBindingKeyOnFailure(
-                    request,
-                    this.tokenBindingKeyManager,
-                    this.logger,
-                    this.performanceClient
                 );
                 this.browserStorage.resetRequestCache(this.correlationId);
 
@@ -653,12 +609,6 @@ export class RedirectClient extends StandardInteractionClient {
 
             return null;
         } catch (e) {
-            await removeTokenBindingKeyOnFailure(
-                request,
-                this.tokenBindingKeyManager,
-                this.logger,
-                this.performanceClient
-            );
             if (e instanceof AuthError) {
                 (e as AuthError).correlationId = this.correlationId;
                 serverTelemetryManager.cacheFailedRequest(e);
@@ -800,8 +750,7 @@ export class RedirectClient extends StandardInteractionClient {
                 this.eventHandler,
                 this.logger,
                 this.performanceClient,
-                this.platformAuthProvider,
-                this.tokenBindingKeyManager
+                this.platformAuthProvider
             );
         }
 
@@ -811,11 +760,7 @@ export class RedirectClient extends StandardInteractionClient {
             this.logger,
             this.performanceClient,
             this.correlationId
-        )({
-            serverTelemetryManager,
-            requestAuthority: request.authority,
-            requestExtraQueryParameters: request.extraQueryParameters,
-        });
+        )({ serverTelemetryManager, requestAuthority: request.authority });
         return invokeAsync(
             Authorize.handleResponseCode,
             BrowserPerformanceEvents.HandleResponseCode,
@@ -834,14 +779,14 @@ export class RedirectClient extends StandardInteractionClient {
             this.eventHandler,
             this.logger,
             this.performanceClient,
-            this.platformAuthProvider,
-            this.tokenBindingKeyManager
+            this.platformAuthProvider
         );
     }
 
     /**
      * Redirects window to given URL.
      * @param urlNavigate
+     * @param onRedirectNavigateRequest - onRedirectNavigate callback provided on the request
      */
     async initiateAuthRequest(requestUrl: string): Promise<void> {
         this.logger.verbose(

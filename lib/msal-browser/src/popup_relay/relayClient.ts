@@ -15,13 +15,7 @@ import {
 } from "../error/BrowserAuthError.js";
 import { redirectBridgeEmptyResponse } from "../error/BrowserAuthErrorCodes.js";
 import type { WaitForBridgeRequest } from "../utils/BrowserUtils.js";
-import {
-    POPUP_RELAY_READY_TYPE,
-    POPUP_RELAY_REQUEST_TYPE,
-    POPUP_RELAY_RESPONSE_TYPE,
-    POPUP_RELAY_V2_RESPONSE_TYPE,
-    getPopupRelayProtocolVersion,
-} from "./constants.js";
+import { POPUP_RELAY_RESPONSE_TYPE } from "./constants.js";
 
 /**
  * The navigation the popup-relay page should perform in its IdP child popup:
@@ -35,9 +29,12 @@ export type PopupRelayAction =
     | { method: "POST"; action: string; fields: Record<string, string> };
 
 /**
- * Builds the same-origin relay URL. V1 preserves the fragment descriptor;
- * explicitly selected v2 carries only the id and retains the navigation for
- * the authenticated handoff.
+ * Builds the URL of the popup-relay page to open. The action the relay page
+ * must perform (GET navigation or POST form) is carried in the page's hash
+ * (client-side only, never sent to a server), keyed by the per-request
+ * library-state `id` so the relay page can listen on the right BroadcastChannel
+ * and echo the id back. The relay URI is resolved against the app origin, so it
+ * must be same-origin as the embedded frame. See `runPopupRelay`.
  *
  * @internal
  */
@@ -45,13 +42,9 @@ export function buildPopupRelayUrl(
     popupRelayUri: string,
     id: string,
     action: PopupRelayAction,
-    correlationId: string,
-    protocolVersion?: 1 | 2
+    correlationId: string
 ): string {
-    const version = getPopupRelayProtocolVersion(
-        protocolVersion,
-        correlationId
-    );
+    const req = { id, ...action };
     const target = new URL(popupRelayUri, window.location.origin);
     /*
      * The relay page must be same-origin as the embedded frame: the response is
@@ -68,11 +61,7 @@ export function buildPopupRelayUrl(
         );
     }
     const hashParams = new URLSearchParams();
-    if (version === 1) {
-        hashParams.set("req", JSON.stringify({ id, ...action }));
-    } else {
-        hashParams.set("id", id);
-    }
+    hashParams.set("req", JSON.stringify(req));
     target.hash = hashParams.toString();
     return target.toString();
 }
@@ -84,10 +73,9 @@ export function buildPopupRelayUrl(
  * partitioning blocks the BroadcastChannel the redirect bridge uses from
  * reaching the embedded frame.
  *
- * In v2, the retained navigation is sent once, after a ready signal from the popup
- * window we opened on our own origin with the matching library-state id.
- * Successful responses must also carry that handoff's relay-document nonce.
- * Setup failures can reject the request before the handoff completes.
+ * The response is accepted only from the popup window we opened, on our own
+ * origin (the relay page is same-origin as the embedded frame), and only when
+ * it carries the matching per-request library-state id.
  *
  * @internal
  */
@@ -96,21 +84,8 @@ export async function waitForPopupRelayResponse(
     logger: Logger,
     request: WaitForBridgeRequest,
     popupWindow: Window,
-    performanceClient: IPerformanceClient,
-    action?: PopupRelayAction,
-    protocolVersion?: 1 | 2
+    performanceClient: IPerformanceClient
 ): Promise<string> {
-    const version = getPopupRelayProtocolVersion(
-        protocolVersion,
-        request.correlationId
-    );
-    if (version === 2 && !action) {
-        throw createBrowserAuthError(
-            BrowserAuthErrorCodes.popupRelayUnsupportedFlow,
-            request.correlationId,
-            "popup_relay_bad_request"
-        );
-    }
     return new Promise<string>((resolve, reject) => {
         const correlationId = request.correlationId;
         logger.verbose(
@@ -118,12 +93,10 @@ export async function waitForPopupRelayResponse(
             correlationId
         );
         performanceClient.addFields(
-            {
-                redirectBridgeTimeoutMs: timeoutMs,
-                popupRelayProtocolVersion: version,
-            },
+            { redirectBridgeTimeoutMs: timeoutMs },
             correlationId
         );
+
         const { libraryState } = ProtocolUtils.parseRequestState(
             base64Decode,
             request.state || "",
@@ -132,7 +105,6 @@ export async function waitForPopupRelayResponse(
         const expectedId = libraryState.id;
         const expectedOrigin = window.location.origin;
         let settled = false;
-        let handoffNonce = "";
 
         const cleanup = (): void => {
             window.removeEventListener("message", onMessage);
@@ -148,77 +120,21 @@ export async function waitForPopupRelayResponse(
                 return;
             }
             const data = event.data;
-            if (!data || data.id !== expectedId) {
+            if (
+                !data ||
+                data.type !== POPUP_RELAY_RESPONSE_TYPE ||
+                data.id !== expectedId
+            ) {
                 return;
             }
             if (settled) {
                 return;
             }
-            if (version === 2 && data.type === POPUP_RELAY_READY_TYPE) {
-                if (
-                    handoffNonce ||
-                    typeof data.nonce !== "string" ||
-                    !data.nonce
-                ) {
-                    return;
-                }
-                handoffNonce = data.nonce;
-                try {
-                    popupWindow.postMessage(
-                        {
-                            type: POPUP_RELAY_REQUEST_TYPE,
-                            id: expectedId,
-                            nonce: handoffNonce,
-                            request: { id: expectedId, ...action },
-                        },
-                        expectedOrigin
-                    );
-                    performanceClient.addFields(
-                        { "ext.popupRelayRequestSent": true },
-                        correlationId
-                    );
-                } catch {
-                    settled = true;
-                    cleanup();
-                    logger.error(
-                        "PopupRelay.waitForPopupRelayResponse - request handoff failed",
-                        correlationId
-                    );
-                    reject(
-                        createBrowserAuthError(
-                            BrowserAuthErrorCodes.popupWindowError,
-                            correlationId,
-                            "popup_relay_handoff_failed"
-                        )
-                    );
-                }
-                return;
-            }
-            const hasError =
-                typeof data.error === "string" && data.error.length > 0;
-            const responseType =
-                version === 1
-                    ? POPUP_RELAY_RESPONSE_TYPE
-                    : POPUP_RELAY_V2_RESPONSE_TYPE;
-            if (
-                data.type !== responseType ||
-                (version === 2 &&
-                    ((!handoffNonce && !hasError) ||
-                        (handoffNonce && data.nonce !== handoffNonce)))
-            ) {
-                return;
-            }
             settled = true;
             cleanup();
-            if (hasError) {
-                reject(
-                    createBrowserAuthError(
-                        data.error,
-                        correlationId,
-                        data.subError
-                    )
-                );
-            } else if (typeof data.payload === "string" && data.payload) {
+            if (data.error) {
+                reject(createBrowserAuthError(data.error, correlationId));
+            } else if (data.payload) {
                 resolve(data.payload);
             } else {
                 reject(

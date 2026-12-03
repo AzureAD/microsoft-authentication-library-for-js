@@ -408,16 +408,6 @@ export class PublicClientApplication implements IPublicClientApplication {
     }
 
     /**
-     * Stores an opaque resource-server DPoP nonce for the matching HTTPS origin.
-     */
-    loadDpopNonce(
-        resourceRequestUri: string,
-        dpopNonce: string
-    ): Promise<void> {
-        return this.controller.loadDpopNonce(resourceRequestUri, dpopNonce);
-    }
-
-    /**
      * Called by wrapper libraries (Angular & React) to set SKU and Version passed down to telemetry, logger, etc.
      * @param sku
      * @param version
@@ -475,7 +465,6 @@ export class PublicClientApplication implements IPublicClientApplication {
  * @param configuration
  * @param correlationId
  * @param pcaFactory
- * @param standardPcaFactory
  * @returns IPublicClientApplication
  *
  */
@@ -485,9 +474,6 @@ export async function createNestablePublicClientApplication(
     pcaFactory?: (
         configuration: Configuration,
         controller: IController
-    ) => IPublicClientApplication,
-    standardPcaFactory?: (
-        configuration: Configuration
     ) => IPublicClientApplication
 ): Promise<IPublicClientApplication> {
     const nestedAppAuth = new NestedAppOperatingContext(configuration);
@@ -501,14 +487,6 @@ export async function createNestablePublicClientApplication(
             : new PublicClientApplication(configuration, controller);
         await nestablePCA.initialize({ correlationId: cid });
         return nestablePCA;
-    }
-
-    if (standardPcaFactory) {
-        const standardPCA = standardPcaFactory(configuration);
-        await standardPCA.initialize(
-            correlationId ? { correlationId } : undefined
-        );
-        return standardPCA;
     }
 
     return createStandardPublicClientApplication(configuration);

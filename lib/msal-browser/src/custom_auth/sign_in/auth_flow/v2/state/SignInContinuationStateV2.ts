@@ -11,13 +11,17 @@ import type { SignInContinuationStateParametersV2 } from "./SignInStateParameter
 import type { SignInContinuationResultV2 } from "../result/SignInContinuationResultV2.js";
 
 /**
- * State returned when a completed V2 flow can sign the user in.
+ * Shared state returned when a completed V2 flow can sign the user in by
+ * redeeming its continuation. Password reset and sign-up can both surface this
+ * state without duplicating the token-acquisition behavior.
  */
 export class SignInContinuationStateV2 extends AuthFlowActionRequiredStateBase<SignInContinuationStateParametersV2> {
     readonly stateType = "signInContinuation";
 
     /**
-     * Signs the user in after completing the V2 flow.
+     * Signs the user in using the continuation established by the completed V2
+     * flow. The result either reaches the completed state with the signed-in
+     * account data or reports why the follow-up sign-in could not complete.
      * @returns The result of completing the continuation sign-in.
      */
     async signIn(): Promise<SignInContinuationResultV2> {

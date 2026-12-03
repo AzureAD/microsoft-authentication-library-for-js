@@ -1,49 +1,21 @@
 # Change Log - @azure/msal-angular
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 19:14:18 GMT and should not be manually modified. -->
 
 <!-- Start content -->
 
-## 6.4.0
+## 6.2.6-alpha.0
 
-Wed, 02 Dec 2026 00:30:54 GMT
-
-### Minor changes
-
-- Bump @azure/msal-browser to v5.31.0
-
-## 6.3.3
-
-Wed, 18 Nov 2026 21:34:22 GMT
+Thu, 03 Dec 2026 19:14:18 GMT
 
 ### Patches
 
-- Bump @azure/msal-browser to v5.30.0
+- Align Angular build tooling with the public 3P tooling update [#2](https://msft.ghe.com/security/msal-javascript/pull/2) (223556219+Copilot@users.noreply.github.com)
+- Bump @azure/msal-browser to v5.27.1-alpha.0
 
-## 6.3.2
+### Changes
 
-Thu, 12 Nov 2026 18:58:53 GMT
-
-### Patches
-
-- Update Angular build tooling dependencies [#8976](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8976) (spingale@microsoft.com)
-- Bump @azure/msal-browser to v5.29.1
-
-## 6.3.1
-
-Fri, 06 Nov 2026 23:13:16 GMT
-
-### Patches
-
-- Bump @azure/msal-browser to v5.29.0
-
-## 6.3.0
-
-Thu, 05 Nov 2026 01:03:50 GMT
-
-### Minor changes
-
-- Bump @azure/msal-browser to v5.28.0
+- Mark package for prerelease (alpha) (msaljsbuilds@microsoft.com)
 
 ## 6.2.5
 
@@ -1236,7 +1208,7 @@ Stable release of MSAL Angular v1. See beta versions below for complete list of 
 Fixes issues related to support for Angular 9 and Ivy.
 
 - Library is now built using the Angular 9 CLI and `ng-packagr`. (#1323)
-- Angular 9 sample now available in the [samples folder](../../samples/angular9-sample-app/). (#1312)
+- Angular 9 sample now available in the samples folder. (#1312)
 - `MSAL_CONFIG` and `MSAL_CONFIG_ANGULAR` available from the package's main export. (#1323)
 - Removes the `WindowWrapper` class. (#1323)
 

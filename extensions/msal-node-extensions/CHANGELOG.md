@@ -1,49 +1,17 @@
 # Change Log - @azure/msal-node-extensions
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 19:14:19 GMT and should not be manually modified. -->
 
 <!-- Start content -->
 
-## 5.6.4
+## 5.5.5-alpha.0
 
-Wed, 02 Dec 2026 00:30:54 GMT
+Thu, 03 Dec 2026 19:14:19 GMT
 
-### Patches
+### Changes
 
-- Bump @azure/msal-common to v16.18.0
-
-## 5.6.3
-
-Wed, 18 Nov 2026 21:34:22 GMT
-
-### Patches
-
-- Use node-gyp 13 to support Visual Studio 2026 and document contributor build requirements without changing supported application runtimes. [#8992](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8992) (hemoral@microsoft.com)
-- Bump @azure/msal-common to v16.17.0
-
-## 5.6.2
-
-Thu, 12 Nov 2026 18:58:53 GMT
-
-### Patches
-
-- Bump @azure/msal-common to v16.16.2
-
-## 5.6.1
-
-Fri, 06 Nov 2026 23:13:16 GMT
-
-### Patches
-
-- Bump @azure/msal-common to v16.16.1
-
-## 5.6.0
-
-Thu, 05 Nov 2026 01:03:50 GMT
-
-### Minor changes
-
-- Bump @azure/msal-common to v16.16.0
+- Mark package for prerelease (alpha) (msaljsbuilds@microsoft.com)
+- Bump @azure/msal-common to v16.15.1-alpha.0
 
 ## 5.5.4
 

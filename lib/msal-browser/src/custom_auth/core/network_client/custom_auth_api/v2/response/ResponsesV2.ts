@@ -5,11 +5,11 @@
 
 import { OAuthErrorResponseV2, ServerErrorV2 } from "./ErrorResponsesV2.js";
 import { HalLink, HalResource } from "./HalResource.js";
-import {
-    CHALLENGE_RELATION,
-    VERIFY_RELATION,
-} from "../ApiClientConstantsV2.js";
 
+/*
+ * Envelope shared by every JSON HAL response. `correlationId` is not on the HAL body -
+ * it is injected by the api-client from the response header; the rest are server body fields.
+ */
 export interface HalResponseBaseV2 extends HalResource {
     continuationToken?: string;
     state?: string;
@@ -21,6 +21,9 @@ export interface HalResponseBaseV2 extends HalResource {
     correlationId?: string;
 }
 
+/*
+ * A method embedded under `_embedded.methods[]`.
+ */
 export interface EmbeddedMethodV2 extends Omit<HalResource, "_links"> {
     id?: string;
     type?: string;
@@ -30,6 +33,12 @@ export interface EmbeddedMethodV2 extends Omit<HalResource, "_links"> {
     };
 }
 
+/*
+ * An enrollment option embedded under `_embedded.methods[]`. Enrollment
+ * methods intentionally remain distinct from challenge methods because they
+ * have no server-issued id and advertise an `enroll` link rather than a
+ * `challenge` link.
+ */
 export interface EmbeddedEnrollmentMethodV2
     extends Omit<HalResource, "_links"> {
     type?: string;
@@ -46,16 +55,18 @@ export interface EnrollmentRequiredResponseV2
     };
 }
 
+/*
+ * Authorize-challenge continuation response containing the authorization code
+ * that is redeemed at the token endpoint.
+ */
 export interface AuthorizeChallengeContinueResponseV2 {
     code?: string;
 }
 
-export interface ContinueResponseV2 extends Omit<HalResponseBaseV2, "_links"> {
-    _links?: {
-        continue?: HalLink;
-    };
-}
-
+/*
+ * Authorize-challenge entry response. Success is indicated by a continuation
+ * token and flat flow hrefs rather than the HTTP status or HAL links.
+ */
 export interface AuthorizeChallengeEntryResponseV2
     extends OAuthErrorResponseV2 {
     continuation_token?: string;
@@ -64,10 +75,13 @@ export interface AuthorizeChallengeEntryResponseV2
     sign_up?: string;
 }
 
+/*
+ * Start response containing the available authentication
+ * methods. Each method provides the challenge link used after selection.
+ */
 interface StartResponseV2 extends Omit<HalResponseBaseV2, "_embedded"> {
-    action: typeof CHALLENGE_RELATION;
-    _embedded: {
-        methods: EmbeddedMethodV2[];
+    _embedded?: {
+        methods?: EmbeddedMethodV2[];
     };
 }
 
@@ -84,13 +98,13 @@ export interface SignUpAttributeResponseV2 {
     confirmationInput?: string;
 }
 
-export interface SignUpStartVerifyResponseV2 extends CodeChallengeResponseV2 {
-    action: typeof VERIFY_RELATION;
+export interface SignUpStartResponseV2
+    extends Omit<HalResponseBaseV2, "_links"> {
+    attributes?: SignUpAttributeResponseV2[];
+    _links?: {
+        submitAttributes?: HalLink;
+    };
 }
-
-export type SignUpStartResponseV2 =
-    | SignUpStartVerifyResponseV2
-    | SignInStartResponseV2;
 
 interface ChallengeResponseBaseV2 extends Omit<HalResponseBaseV2, "_links"> {
     id?: string;
@@ -134,7 +148,6 @@ export interface SignUpSubmitAttributesResponseV2
     extends Omit<CodeChallengeResponseV2, "_links" | "_embedded"> {
     attributes?: SignUpAttributeResponseV2[];
     _links?: {
-        continue?: HalLink;
         verify?: HalLink;
         resend?: HalLink;
         submitAttributes?: HalLink;
@@ -144,13 +157,16 @@ export interface SignUpSubmitAttributesResponseV2
     };
 }
 
+/*
+ * Credential-verification response. For password reset, the `update` relation
+ * identifies where the new password is submitted.
+ */
 export interface VerifyResponseV2 extends Omit<HalResponseBaseV2, "_links"> {
     id?: string;
     type?: string;
     payload?: Record<string, unknown>;
     attributes?: SignUpAttributeResponseV2[];
     _links?: {
-        continue?: HalLink;
         update?: HalLink;
         submitAttributes?: HalLink;
     };
@@ -170,6 +186,10 @@ export interface EnrollmentResponseV2
     };
 }
 
+/*
+ * Password-update response for the reset-password flow. The `poll` relation
+ * identifies where the client checks for completion.
+ */
 export interface UpdatePasswordResponseV2
     extends Omit<HalResponseBaseV2, "_links"> {
     id?: string;
@@ -180,16 +200,22 @@ export interface UpdatePasswordResponseV2
     };
 }
 
+/*
+ * Password-reset polling response.
+ */
 export interface PollResponseV2 extends Omit<HalResponseBaseV2, "_links"> {
     _links?: {
-        continue?: HalLink;
         poll?: HalLink;
     };
     _embedded?: {
-        methods?: (EmbeddedMethodV2 | EmbeddedEnrollmentMethodV2)[];
+        methods?: EmbeddedEnrollmentMethodV2[];
     };
 }
 
+/*
+ * Flat OAuth token response containing the standard token fields observed on
+ * the wire. Token errors use `OAuthErrorResponseV2`.
+ */
 export interface TokenResponseV2 {
     token_type: string;
     expires_in: number;
@@ -201,6 +227,10 @@ export interface TokenResponseV2 {
     ext_expires_in?: number;
 }
 
+/*
+ * Parsed envelope produced by the response handler. It carries the typed body
+ * together with normalized HTTP metadata and error information.
+ */
 export interface ParsedResponseV2<T> {
     statusCode: number;
     correlationId: string;

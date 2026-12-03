@@ -41,19 +41,21 @@ export type SignInWithContinuationTokenInputs = {
 
 export type SignInInputsV2 = CustomAuthActionInputs & {
     username: string;
-    scopes?: Array<string>;
+    password?: string;
+    scopes?: Array<string> | null;
     claims?: string;
 };
 
 export type ResetPasswordInputsV2 = CustomAuthActionInputs & {
     username: string;
-    scopes?: Array<string>;
+    scopes?: Array<string> | null;
     claims?: string;
 };
 
 export type SignUpInputsV2 = CustomAuthActionInputs & {
     username: string;
+    password?: string;
     attributes?: UserAccountAttributes;
-    scopes?: Array<string>;
+    scopes?: Array<string> | null;
     claims?: string;
 };

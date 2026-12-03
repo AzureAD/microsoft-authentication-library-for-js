@@ -13,7 +13,8 @@ import { InvalidArgumentError } from "../../../error/InvalidArgumentError.js";
 import { ensureArgumentIsNotEmptyString } from "../../../utils/ArgumentValidator.js";
 
 /**
- * State returned when an authentication method must be registered.
+ * State returned when an authentication method must be registered. Applications
+ * select one of the sanitized offered methods and provide its contact value.
  */
 export class AuthMethodRegistrationRequiredStateV2 extends AuthFlowActionRequiredStateBase<AuthMethodRegistrationRequiredStateParametersV2> {
     readonly stateType = "authMethodRegistrationRequired";

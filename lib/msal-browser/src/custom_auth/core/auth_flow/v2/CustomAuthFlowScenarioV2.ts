@@ -4,7 +4,10 @@
  */
 
 /**
- * The native auth V2 flow that a result or error originates from.
+ * The native auth V2 flow that a result or error originates from (sign-in,
+ * sign-up, or password reset). It lets a shared result or error type report
+ * which entry flow produced it; `Unknown` is used when the flow cannot be
+ * determined.
  */
 export const CustomAuthFlowScenarioV2 = {
     SignIn: "signIn",

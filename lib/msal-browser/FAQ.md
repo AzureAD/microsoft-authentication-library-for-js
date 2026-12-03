@@ -66,7 +66,6 @@
 1. [Why is getAccount returning null when filtering by username even though I'm signed in?](#why-is-getaccount-returning-null-when-filtering-by-username-even-though-im-signed-in)
 1. [I logged out of my application. Why am I not asked for credentials when I try to log back in?](#i-logged-out-of-my-application-why-am-i-not-asked-for-credentials-when-i-try-to-log-back-in)
 1. [Why am I not signed in when returning from an invite link?](#why-am-i-not-signed-in-when-returning-from-an-invite-link)
-1. [Which resources can B2C users access?](./docs/working-with-b2c.md#b2c-and-delegated-permissions)
 1. [What should I do if I believe my issue is with the B2C service itself rather than with the library](#what-should-i-do-if-i-believe-my-issue-is-with-the-b2c-service-itself-rather-than-with-the-library)
 
 **Common Issues**
@@ -214,7 +213,7 @@ MSAL Browser supports self-service sign-up in the auth code flow. Please see our
 
 ## How to get single sign-on in my application with MSAL.js?
 
-Please read the documentation on [Single Sign-On](./docs/single-sign-on.md) to learn about different scenarios in which MSAL.js enables single sign-on.
+Please read the documentation on [Single Sign-On](https://docs.microsoft.com/azure/active-directory/develop/msal-js-sso) to learn about different scenarios in which MSAL.js enables single sign-on.
 
 ## How can my application recognize a user after sign-in? How do I correlate users between applications?
 

@@ -22,10 +22,7 @@ import {
     initializeAuthorizationRequest,
     StandardInteractionClient,
 } from "./StandardInteractionClient.js";
-import {
-    getTokenBindingRequestParams,
-    removeTokenBindingKeyOnFailure,
-} from "../request/RequestHelpers.js";
+import { getTokenBindingRequestParams } from "../request/RequestHelpers.js";
 import * as BrowserPerformanceEvents from "../telemetry/BrowserPerformanceEvents.js";
 import { BrowserConfiguration } from "../config/Configuration.js";
 import { BrowserCacheManager } from "../cache/BrowserCacheManager.js";
@@ -55,6 +52,7 @@ import * as ResponseHandler from "../response/ResponseHandler.js";
 import * as Authorize from "../protocol/Authorize.js";
 import { generatePkceCodes } from "../crypto/PkceGenerator.js";
 import { isPlatformAuthAllowed } from "../broker/nativeBroker/PlatformAuthProvider.js";
+import { generateEarKey } from "../crypto/BrowserCrypto.js";
 import { IPlatformAuthHandler } from "../broker/nativeBroker/IPlatformAuthHandler.js";
 import {
     getDiscoveredAuthority,
@@ -304,6 +302,13 @@ export class SilentIframeClient extends StandardInteractionClient {
             account
         );
 
+        const earJwk = await invokeAsync(
+            generateEarKey,
+            BrowserPerformanceEvents.GenerateEarKey,
+            this.logger,
+            this.performanceClient,
+            correlationId
+        )();
         const pkceCodes = await invokeAsync(
             generatePkceCodes,
             BrowserPerformanceEvents.GeneratePkceCodes,
@@ -311,15 +316,11 @@ export class SilentIframeClient extends StandardInteractionClient {
             this.performanceClient,
             correlationId
         )(this.performanceClient, this.logger, correlationId);
-        const silentRequest = await Authorize.initializeEarRequest(
-            this.config,
-            {
-                ...request,
-                codeChallenge: pkceCodes.challenge,
-            },
-            this.logger,
-            this.performanceClient
-        );
+        const silentRequest = {
+            ...request,
+            earJwk: earJwk,
+            codeChallenge: pkceCodes.challenge,
+        };
 
         // Create the iframe, register the response listener, then navigate, so the listener is active before the iframe can respond.
         const iframe = createHiddenIframe();
@@ -420,8 +421,7 @@ export class SilentIframeClient extends StandardInteractionClient {
                 this.eventHandler,
                 this.logger,
                 this.performanceClient,
-                this.platformAuthProvider,
-                this.tokenBindingKeyManager
+                this.platformAuthProvider
             );
         } else {
             return invokeAsync(
@@ -441,8 +441,7 @@ export class SilentIframeClient extends StandardInteractionClient {
                 this.eventHandler,
                 this.logger,
                 this.performanceClient,
-                this.platformAuthProvider,
-                this.tokenBindingKeyManager
+                this.platformAuthProvider
             );
         }
     }
@@ -555,37 +554,26 @@ export class SilentIframeClient extends StandardInteractionClient {
         const { serverParams, pkceCodes, silentRequest } =
             await this.silentAuthorizeHelper(authClient, request);
 
-        try {
-            return await invokeAsync(
-                Authorize.handleResponseCode,
-                BrowserPerformanceEvents.HandleResponseCode,
-                this.logger,
-                this.performanceClient,
-                request.correlationId
-            )(
-                silentRequest,
-                serverParams,
-                pkceCodes.verifier,
-                this.apiId,
-                this.config,
-                authClient,
-                this.browserStorage,
-                this.nativeStorage,
-                this.eventHandler,
-                this.logger,
-                this.performanceClient,
-                this.platformAuthProvider,
-                this.tokenBindingKeyManager
-            );
-        } catch (e) {
-            await removeTokenBindingKeyOnFailure(
-                silentRequest,
-                this.tokenBindingKeyManager,
-                this.logger,
-                this.performanceClient
-            );
-            throw e;
-        }
+        return invokeAsync(
+            Authorize.handleResponseCode,
+            BrowserPerformanceEvents.HandleResponseCode,
+            this.logger,
+            this.performanceClient,
+            request.correlationId
+        )(
+            silentRequest,
+            serverParams,
+            pkceCodes.verifier,
+            this.apiId,
+            this.config,
+            authClient,
+            this.browserStorage,
+            this.nativeStorage,
+            this.eventHandler,
+            this.logger,
+            this.performanceClient,
+            this.platformAuthProvider
+        );
     }
 
     /**
@@ -623,101 +611,91 @@ export class SilentIframeClient extends StandardInteractionClient {
             ...tokenBindingParams,
         };
 
+        // Create the iframe, register the response listener, then navigate, so the listener is active before the iframe can respond.
+        const iframe = createHiddenIframe();
+
+        const responseType = this.config.auth.OIDCOptions.responseMode;
+        // Wait for response from the redirect bridge.
+        let responseString: string;
         try {
-            // Create the iframe, register the response listener, then navigate, so the listener is active before the iframe can respond.
-            const iframe = createHiddenIframe();
-
-            const responseType = this.config.auth.OIDCOptions.responseMode;
-            // Wait for response from the redirect bridge.
-            let responseString: string;
-            try {
-                const responsePromise = invokeAsync(
-                    this.waitForIframeResponse.bind(this),
-                    BrowserPerformanceEvents.SilentHandlerMonitorIframeForHash,
-                    this.logger,
-                    this.performanceClient,
-                    correlationId
-                )(iframe, request);
-                responsePromise.catch(() => {
-                    /*
-                     * If URL creation or navigation below throws before
-                     * responsePromise is awaited, the listener still rejects on
-                     * timeout. Swallow it here so it does not surface as an
-                     * unhandled rejection; the navigation error is propagated
-                     * instead.
-                     */
-                });
-
-                if (request.httpMethod === Constants.HttpMethod.POST) {
-                    await invokeAsync(
-                        initiateCodeFlowWithPost,
-                        BrowserPerformanceEvents.SilentHandlerInitiateAuthRequest,
-                        this.logger,
-                        this.performanceClient,
-                        correlationId
-                    )(
-                        iframe,
-                        this.config,
-                        authClient.authority,
-                        silentRequest,
-                        this.logger,
-                        this.performanceClient
-                    );
-                } else {
-                    // Create authorize request url
-                    const navigateUrl = await invokeAsync(
-                        Authorize.getAuthCodeRequestUrl,
-                        PerformanceEvents.GetAuthCodeUrl,
-                        this.logger,
-                        this.performanceClient,
-                        correlationId
-                    )(
-                        this.config,
-                        authClient.authority,
-                        silentRequest,
-                        this.logger,
-                        this.performanceClient
-                    );
-
-                    // Navigate the iframe to the authorize request url
-                    await invokeAsync(
-                        initiateCodeRequest,
-                        BrowserPerformanceEvents.SilentHandlerInitiateAuthRequest,
-                        this.logger,
-                        this.performanceClient,
-                        correlationId
-                    )(iframe, navigateUrl, this.logger, correlationId);
-                }
-
-                responseString = await responsePromise;
-            } finally {
-                invoke(
-                    removeHiddenIframe,
-                    BrowserPerformanceEvents.RemoveHiddenIframe,
-                    this.logger,
-                    this.performanceClient,
-                    correlationId
-                )(iframe);
-            }
-
-            const serverParams = invoke(
-                ResponseHandler.deserializeResponse,
-                BrowserPerformanceEvents.DeserializeResponse,
+            const responsePromise = invokeAsync(
+                this.waitForIframeResponse.bind(this),
+                BrowserPerformanceEvents.SilentHandlerMonitorIframeForHash,
                 this.logger,
                 this.performanceClient,
                 correlationId
-            )(responseString, responseType, this.logger, this.correlationId);
+            )(iframe, request);
+            responsePromise.catch(() => {
+                /*
+                 * If URL creation or navigation below throws before
+                 * responsePromise is awaited, the listener still rejects on
+                 * timeout. Swallow it here so it does not surface as an
+                 * unhandled rejection; the navigation error is propagated
+                 * instead.
+                 */
+            });
 
-            return { serverParams, pkceCodes, silentRequest };
-        } catch (e) {
-            await removeTokenBindingKeyOnFailure(
-                silentRequest,
-                this.tokenBindingKeyManager,
+            if (request.httpMethod === Constants.HttpMethod.POST) {
+                await invokeAsync(
+                    initiateCodeFlowWithPost,
+                    BrowserPerformanceEvents.SilentHandlerInitiateAuthRequest,
+                    this.logger,
+                    this.performanceClient,
+                    correlationId
+                )(
+                    iframe,
+                    this.config,
+                    authClient.authority,
+                    silentRequest,
+                    this.logger,
+                    this.performanceClient
+                );
+            } else {
+                // Create authorize request url
+                const navigateUrl = await invokeAsync(
+                    Authorize.getAuthCodeRequestUrl,
+                    PerformanceEvents.GetAuthCodeUrl,
+                    this.logger,
+                    this.performanceClient,
+                    correlationId
+                )(
+                    this.config,
+                    authClient.authority,
+                    silentRequest,
+                    this.logger,
+                    this.performanceClient
+                );
+
+                // Navigate the iframe to the authorize request url
+                await invokeAsync(
+                    initiateCodeRequest,
+                    BrowserPerformanceEvents.SilentHandlerInitiateAuthRequest,
+                    this.logger,
+                    this.performanceClient,
+                    correlationId
+                )(iframe, navigateUrl, this.logger, correlationId);
+            }
+
+            responseString = await responsePromise;
+        } finally {
+            invoke(
+                removeHiddenIframe,
+                BrowserPerformanceEvents.RemoveHiddenIframe,
                 this.logger,
-                this.performanceClient
-            );
-            throw e;
+                this.performanceClient,
+                correlationId
+            )(iframe);
         }
+
+        const serverParams = invoke(
+            ResponseHandler.deserializeResponse,
+            BrowserPerformanceEvents.DeserializeResponse,
+            this.logger,
+            this.performanceClient,
+            correlationId
+        )(responseString, responseType, this.logger, this.correlationId);
+
+        return { serverParams, pkceCodes, silentRequest };
     }
 
     protected async waitForIframeResponse(

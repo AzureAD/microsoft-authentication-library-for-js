@@ -1,48 +1,17 @@
 # Change Log - @azure/msal-react
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 19:14:19 GMT and should not be manually modified. -->
 
 <!-- Start content -->
 
-## 5.9.0
+## 5.7.5-alpha.0
 
-Wed, 02 Dec 2026 00:30:54 GMT
+Thu, 03 Dec 2026 19:14:19 GMT
 
-### Minor changes
+### Changes
 
-- Bump @azure/msal-browser to v5.31.0
-
-## 5.8.3
-
-Wed, 18 Nov 2026 21:34:22 GMT
-
-### Patches
-
-- Bump @azure/msal-browser to v5.30.0
-
-## 5.8.2
-
-Thu, 12 Nov 2026 18:58:53 GMT
-
-### Patches
-
-- Bump @azure/msal-browser to v5.29.1
-
-## 5.8.1
-
-Fri, 06 Nov 2026 23:13:16 GMT
-
-### Patches
-
-- Bump @azure/msal-browser to v5.29.0
-
-## 5.8.0
-
-Thu, 05 Nov 2026 01:03:50 GMT
-
-### Minor changes
-
-- Bump @azure/msal-browser to v5.28.0
+- Mark package for prerelease (alpha) (msaljsbuilds@microsoft.com)
+- Bump @azure/msal-browser to v5.27.1-alpha.0
 
 ## 5.7.4
 

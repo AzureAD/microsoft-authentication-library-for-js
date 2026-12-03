@@ -116,9 +116,8 @@ export const SubmitButtonSelectors = {
     ACCEPTBUTTON: "#acceptButton, input[name='acceptButton']",
     REMOTE_CONNECT_SUBMIT:
         "#remoteConnectSubmit, input[name='remoteConnectSubmit']",
-    REMOTE_CONNECT_APPROVE: "#idBtn_Approve",
     SUBMITBUTTON: "#submitButton, input[name='submitButton']",
-    INPUT_SUBMIT: "input[type='submit']:not(#idBtn_Cancel)",
+    INPUT_SUBMIT: "input[type='submit']",
     SUBMIT: "button[type='submit']",
 };
 

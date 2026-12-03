@@ -54,7 +54,7 @@ describe("NAA + KMSI tests", () => {
 
     async function launchWebContext(): Promise<BrowserContext> {
         return chromium.launchPersistentContext(userDataDir, {
-            executablePath: await puppeteer.executablePath(),
+            executablePath: puppeteer.executablePath(),
             headless: process.env["HEADLESS"] !== "false",
             ignoreHTTPSErrors: true,
         });

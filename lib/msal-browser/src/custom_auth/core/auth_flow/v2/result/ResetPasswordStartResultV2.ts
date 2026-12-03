@@ -9,7 +9,9 @@ import type { CodeRequiredStateV2 } from "../state/CodeRequiredStateV2.js";
 import type { FailedStateV2 } from "../state/FailedStateV2.js";
 
 /**
- * States returned when native auth V2 password reset starts.
+ * The states a reset-password (V2) entry operation can resolve to. On success
+ * a sole method is challenged automatically; multiple methods require
+ * selection. `FailedStateV2` carries a terminal error.
  */
 export type ResetPasswordStartResultStateV2 =
     | AuthMethodSelectionRequiredStateV2
@@ -17,7 +19,9 @@ export type ResetPasswordStartResultStateV2 =
     | FailedStateV2;
 
 /**
- * Result of starting native auth V2 password reset.
+ * Result of starting a native auth V2 reset-password operation. It is returned
+ * by `resetPasswordV2` and wraps one of {@link ResetPasswordStartResultStateV2}
+ * plus, on failure, the unified V2 flow error.
  */
 export type ResetPasswordStartResultV2 =
     CustomAuthResultV2<ResetPasswordStartResultStateV2>;

@@ -138,7 +138,6 @@ export abstract class BaseApiClientV2 {
         context: RequestContextV2
     ): Promise<TokenResponseV2> {
         const code = await this.authorizeChallengeContinue(
-            request.continueHref,
             request.continuationToken,
             context
         );
@@ -150,7 +149,6 @@ export abstract class BaseApiClientV2 {
      * Redeems a continuation token for an authorization code.
      */
     protected async authorizeChallengeContinue(
-        continueHref: string,
         continuationToken: string,
         context: RequestContextV2
     ): Promise<string> {
@@ -160,7 +158,7 @@ export abstract class BaseApiClientV2 {
 
         const parsedResponse =
             await this.postOAuthForm<AuthorizeChallengeContinueResponseV2>(
-                resolveHrefV2(this.baseRequestUrl, continueHref),
+                AUTHORIZE_CHALLENGE,
                 request,
                 context
             );
@@ -275,21 +273,19 @@ export abstract class BaseApiClientV2 {
     }
 
     private async postOAuthForm<T>(
-        endpoint: string | URL,
+        endpoint: string,
         data: OAuthFormRequestV2 | AuthorizeChallengeContinueRequestV2,
         context: RequestContextV2
     ): Promise<ParsedResponseV2<T>> {
         const formData = new URLSearchParams(
             Object.entries(data) as [string, string][]
         );
-        const url =
-            typeof endpoint === "string"
-                ? buildUrl(
-                      this.baseRequestUrl.href,
-                      endpoint,
-                      this.customAuthApiQueryParams
-                  )
-                : endpoint;
+        const url = buildUrl(
+            this.baseRequestUrl.href,
+            endpoint,
+            this.customAuthApiQueryParams
+        );
+
         const response = await this.sendRequest(
             url,
             HttpMethod.POST,

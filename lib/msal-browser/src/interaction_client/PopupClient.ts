@@ -28,7 +28,6 @@ import {
 } from "./StandardInteractionClient.js";
 import {
     getTokenBindingRequestParams,
-    removeTokenBindingKeyOnFailure,
     validateRequestMethod,
 } from "../request/RequestHelpers.js";
 import * as BrowserPerformanceEvents from "../telemetry/BrowserPerformanceEvents.js";
@@ -61,6 +60,7 @@ import * as ResponseHandler from "../response/ResponseHandler.js";
 import * as Authorize from "../protocol/Authorize.js";
 import { generatePkceCodes } from "../crypto/PkceGenerator.js";
 import { isPlatformAuthAllowed } from "../broker/nativeBroker/PlatformAuthProvider.js";
+import { generateEarKey } from "../crypto/BrowserCrypto.js";
 import { IPlatformAuthHandler } from "../broker/nativeBroker/IPlatformAuthHandler.js";
 import {
     clearCacheOnLogout,
@@ -86,7 +86,6 @@ export type PopupParams = {
     popupName: string;
     popupWindowAttributes: PopupWindowAttributes;
     popupWindowParent: Window;
-    relayAction?: PopupRelay.PopupRelayAction;
 };
 
 export class PopupClient extends StandardInteractionClient {
@@ -410,20 +409,17 @@ export class PopupClient extends StandardInteractionClient {
                 /*
                  * When a popup-relay page is configured, open it top-level
                  * (same first-party origin) instead of navigating the popup
-                 * straight to the IdP. V1 carries the action in the hash; v2
-                 * retains it for the authenticated handoff.
+                 * straight to the IdP, and carry the /authorize URL in its hash.
                  * The relay page opens the IdP child popup and relays the
                  * response back via postMessage (see waitForPopupResponse).
                  */
                 const popupRelayUri = this.config.auth.popupRelayUri;
-                popupParams.relayAction = { method: "GET", url: navigateUrl };
                 const popupNavigateUrl = popupRelayUri
                     ? PopupRelay.buildPopupRelayUrl(
                           popupRelayUri,
                           this.getRelayStateId(request.state, correlationId),
-                          popupParams.relayAction,
-                          correlationId,
-                          this.config.auth.popupRelayProtocolVersion
+                          { method: "GET", url: navigateUrl },
+                          correlationId
                       )
                     : navigateUrl;
 
@@ -444,8 +440,7 @@ export class PopupClient extends StandardInteractionClient {
                 const responseString = await this.waitForPopupResponse(
                     request,
                     popupWindow,
-                    popupParams.popupWindowParent,
-                    popupParams.relayAction
+                    popupParams.popupWindowParent
                 );
 
                 const serverParams = invoke(
@@ -479,20 +474,13 @@ export class PopupClient extends StandardInteractionClient {
                     this.eventHandler,
                     this.logger,
                     this.performanceClient,
-                    this.platformAuthProvider,
-                    this.tokenBindingKeyManager
+                    this.platformAuthProvider
                 );
             }
         } catch (e) {
             // Close the synchronous popup if an error is thrown before the window unload event is registered
             popupParams.popup?.close();
 
-            await removeTokenBindingKeyOnFailure(
-                popupRequest,
-                this.tokenBindingKeyManager,
-                this.logger,
-                this.performanceClient
-            );
             if (e instanceof AuthError) {
                 (e as AuthError).correlationId = this.correlationId;
                 serverTelemetryManager.cacheFailedRequest(e);
@@ -536,6 +524,13 @@ export class PopupClient extends StandardInteractionClient {
             account
         );
 
+        const earJwk = await invokeAsync(
+            generateEarKey,
+            BrowserPerformanceEvents.GenerateEarKey,
+            this.logger,
+            this.performanceClient,
+            correlationId
+        )();
         const pkce =
             pkceCodes ||
             (await invokeAsync(
@@ -551,131 +546,109 @@ export class PopupClient extends StandardInteractionClient {
             this.logger,
             this.performanceClient
         );
-        let popupRequest: CommonAuthorizationUrlRequest = {
+        const popupRequest = {
             ...request,
+            earJwk: earJwk,
             codeChallenge: pkce.challenge,
             ...tokenBindingParams,
             popupOriginCheckDone: this.getPopupOriginCheckDone(
                 popupParams.popupWindowParent
             ),
         };
-        try {
-            popupRequest = await Authorize.initializeEarRequest(
-                this.config,
-                popupRequest,
-                this.logger,
-                this.performanceClient
-            );
-            const popupWindow = await this.openPostFormPopup(
-                popupRequest,
-                discoveredAuthority,
-                popupParams,
-                correlationId,
-                true
-            );
+        const popupWindow = await this.openPostFormPopup(
+            popupRequest,
+            discoveredAuthority,
+            popupParams,
+            correlationId,
+            true
+        );
 
-            // Monitor the popup for the hash. Return the string value and close the popup when the hash is received. Default timeout is 60 seconds.
-            const responseString = await invokeAsync(
-                this.waitForPopupResponse.bind(this),
-                BrowserPerformanceEvents.SilentHandlerMonitorIframeForHash,
+        // Monitor the popup for the hash. Return the string value and close the popup when the hash is received. Default timeout is 60 seconds.
+        const responseString = await invokeAsync(
+            this.waitForPopupResponse.bind(this),
+            BrowserPerformanceEvents.SilentHandlerMonitorIframeForHash,
+            this.logger,
+            this.performanceClient,
+            correlationId
+        )(popupRequest, popupWindow, popupParams.popupWindowParent);
+
+        const serverParams = invoke(
+            ResponseHandler.deserializeResponse,
+            BrowserPerformanceEvents.DeserializeResponse,
+            this.logger,
+            this.performanceClient,
+            this.correlationId
+        )(
+            responseString,
+            this.config.auth.OIDCOptions.responseMode,
+            this.logger,
+            this.correlationId
+        );
+
+        if (!serverParams.ear_jwe && serverParams.code) {
+            const authClient = await invokeAsync(
+                this.createAuthCodeClient.bind(this),
+                BrowserPerformanceEvents.StandardInteractionClientCreateAuthCodeClient,
+                this.logger,
+                this.performanceClient,
+                correlationId
+            )({
+                serverTelemetryManager: initializeServerTelemetryManager(
+                    ApiId.acquireTokenPopup,
+                    this.config.auth.clientId,
+                    correlationId,
+                    this.browserStorage,
+                    this.logger,
+                    undefined,
+                    this.config.system.serverTelemetryEnabled
+                ),
+                requestAuthority: request.authority,
+                requestAzureCloudOptions: request.azureCloudOptions,
+                requestExtraQueryParameters: request.extraQueryParameters,
+                account: request.account,
+                authority: discoveredAuthority,
+            });
+
+            return invokeAsync(
+                Authorize.handleResponseCode,
+                BrowserPerformanceEvents.HandleResponseCode,
                 this.logger,
                 this.performanceClient,
                 correlationId
             )(
                 popupRequest,
-                popupWindow,
-                popupParams.popupWindowParent,
-                popupParams.relayAction
-            );
-
-            const serverParams = invoke(
-                ResponseHandler.deserializeResponse,
-                BrowserPerformanceEvents.DeserializeResponse,
+                serverParams,
+                pkce.verifier,
+                ApiId.acquireTokenPopup,
+                this.config,
+                authClient,
+                this.browserStorage,
+                this.nativeStorage,
+                this.eventHandler,
                 this.logger,
                 this.performanceClient,
-                this.correlationId
+                this.platformAuthProvider
+            );
+        } else {
+            return invokeAsync(
+                Authorize.handleResponseEAR,
+                BrowserPerformanceEvents.HandleResponseEar,
+                this.logger,
+                this.performanceClient,
+                correlationId
             )(
-                responseString,
-                this.config.auth.OIDCOptions.responseMode,
-                this.logger,
-                this.correlationId
-            );
-
-            if (!serverParams.ear_jwe && serverParams.code) {
-                const authClient = await invokeAsync(
-                    this.createAuthCodeClient.bind(this),
-                    BrowserPerformanceEvents.StandardInteractionClientCreateAuthCodeClient,
-                    this.logger,
-                    this.performanceClient,
-                    correlationId
-                )({
-                    serverTelemetryManager: initializeServerTelemetryManager(
-                        ApiId.acquireTokenPopup,
-                        this.config.auth.clientId,
-                        correlationId,
-                        this.browserStorage,
-                        this.logger,
-                        undefined,
-                        this.config.system.serverTelemetryEnabled
-                    ),
-                    requestAuthority: request.authority,
-                    requestAzureCloudOptions: request.azureCloudOptions,
-                    requestExtraQueryParameters: request.extraQueryParameters,
-                    account: request.account,
-                    authority: discoveredAuthority,
-                });
-
-                return await invokeAsync(
-                    Authorize.handleResponseCode,
-                    BrowserPerformanceEvents.HandleResponseCode,
-                    this.logger,
-                    this.performanceClient,
-                    correlationId
-                )(
-                    popupRequest,
-                    serverParams,
-                    pkce.verifier,
-                    ApiId.acquireTokenPopup,
-                    this.config,
-                    authClient,
-                    this.browserStorage,
-                    this.nativeStorage,
-                    this.eventHandler,
-                    this.logger,
-                    this.performanceClient,
-                    this.platformAuthProvider,
-                    this.tokenBindingKeyManager
-                );
-            } else {
-                return await invokeAsync(
-                    Authorize.handleResponseEAR,
-                    BrowserPerformanceEvents.HandleResponseEar,
-                    this.logger,
-                    this.performanceClient,
-                    correlationId
-                )(
-                    popupRequest,
-                    serverParams,
-                    ApiId.acquireTokenPopup,
-                    this.config,
-                    discoveredAuthority,
-                    this.browserStorage,
-                    this.nativeStorage,
-                    this.eventHandler,
-                    this.logger,
-                    this.performanceClient,
-                    this.platformAuthProvider,
-                    this.tokenBindingKeyManager
-                );
-            }
-        } catch (e) {
-            await removeTokenBindingKeyOnFailure(
                 popupRequest,
-                this.tokenBindingKeyManager,
+                serverParams,
+                ApiId.acquireTokenPopup,
+                this.config,
+                discoveredAuthority,
+                this.browserStorage,
+                this.nativeStorage,
+                this.eventHandler,
                 this.logger,
-                this.performanceClient
+                this.performanceClient,
+                this.platformAuthProvider
             );
-            throw e;
         }
     }
 
@@ -716,12 +689,7 @@ export class PopupClient extends StandardInteractionClient {
             this.logger,
             this.performanceClient,
             correlationId
-        )(
-            request,
-            popupWindow,
-            popupParams.popupWindowParent,
-            popupParams.relayAction
-        );
+        )(request, popupWindow, popupParams.popupWindowParent);
 
         const serverParams = invoke(
             ResponseHandler.deserializeResponse,
@@ -754,8 +722,7 @@ export class PopupClient extends StandardInteractionClient {
             this.eventHandler,
             this.logger,
             this.performanceClient,
-            this.platformAuthProvider,
-            this.tokenBindingKeyManager
+            this.platformAuthProvider
         );
     }
 
@@ -876,15 +843,14 @@ export class PopupClient extends StandardInteractionClient {
 
             /*
              * When a popup-relay page is configured, open it top-level (same
-             * first-party origin), using the configured wire protocol for the
-             * end-session URL. The relay page opens the IdP child
+             * first-party origin) and carry the end-session URL in its hash,
+             * exactly like the login flow. The relay page opens the IdP child
              * popup and the post-logout redirect page (running the redirect
              * bridge) relays completion back via postMessage — so logout works
              * from an embedded, cross-origin iframe where a direct popup to the
              * IdP cannot. See runPopupRelay / waitForPopupResponse.
              */
             const popupRelayUri = this.config.auth.popupRelayUri;
-            popupParams.relayAction = { method: "GET", url: logoutUri };
             const popupNavigateUrl = popupRelayUri
                 ? PopupRelay.buildPopupRelayUrl(
                       popupRelayUri,
@@ -892,9 +858,8 @@ export class PopupClient extends StandardInteractionClient {
                           validRequest.state || "",
                           this.correlationId
                       ),
-                      popupParams.relayAction,
-                      this.correlationId,
-                      this.config.auth.popupRelayProtocolVersion
+                      { method: "GET", url: logoutUri },
+                      this.correlationId
                   )
                 : logoutUri;
 
@@ -911,8 +876,7 @@ export class PopupClient extends StandardInteractionClient {
             await this.waitForPopupResponse(
                 validRequest,
                 popupWindow,
-                popupParams.popupWindowParent,
-                popupParams.relayAction
+                popupParams.popupWindowParent
             ).catch(() => {
                 // Swallow any errors related to monitoring the window. Server logout is best effort
             });
@@ -1243,17 +1207,15 @@ export class PopupClient extends StandardInteractionClient {
                 this.logger,
                 this.performanceClient
             );
-            popupParams.relayAction = {
-                method: "POST",
-                action: formData.action,
-                fields: formData.fields,
-            };
             const relayUrl = PopupRelay.buildPopupRelayUrl(
                 popupRelayUri,
                 this.getRelayStateId(request.state, correlationId),
-                popupParams.relayAction,
-                correlationId,
-                this.config.auth.popupRelayProtocolVersion
+                {
+                    method: "POST",
+                    action: formData.action,
+                    fields: formData.fields,
+                },
+                correlationId
             );
             return this.initiateAuthRequest(relayUrl, popupParams);
         }
@@ -1276,8 +1238,7 @@ export class PopupClient extends StandardInteractionClient {
     protected async waitForPopupResponse(
         request: CommonAuthorizationUrlRequest | CommonEndSessionRequest,
         popupWindow: Window,
-        popupWindowParent: Window,
-        relayAction?: PopupRelay.PopupRelayAction
+        popupWindowParent: Window
     ): Promise<string> {
         /*
          * When a popup-relay page is configured the response is relayed back to
@@ -1288,24 +1249,12 @@ export class PopupClient extends StandardInteractionClient {
          * frame and which does not track the relay popup.
          */
         if (this.config.auth.popupRelayUri) {
-            if (
-                this.config.auth.popupRelayProtocolVersion === 2 &&
-                !relayAction
-            ) {
-                throw createBrowserAuthError(
-                    BrowserAuthErrorCodes.popupRelayUnsupportedFlow,
-                    this.correlationId,
-                    "popup_relay_bad_request"
-                );
-            }
             return PopupRelay.waitForPopupRelayResponse(
                 this.config.system.popupBridgeTimeout,
                 this.logger,
                 request,
                 popupWindow,
-                this.performanceClient,
-                relayAction,
-                this.config.auth.popupRelayProtocolVersion
+                this.performanceClient
             );
         }
         if (this.waitForPopupResponseHook) {

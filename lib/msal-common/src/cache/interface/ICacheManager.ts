@@ -260,14 +260,14 @@ export interface ICacheManager {
     removeAllAccounts(correlationId: string): void;
 
     /**
-     * Removes the account and its associated tokens.
+     * returns a boolean if the given account is removed
      * @param account
      * @param correlationId
      */
     removeAccount(account: AccountInfo, correlationId: string): void;
 
     /**
-     * Removes access and refresh tokens, preserving the account and its ID tokens.
+     * returns a boolean if the given account is removed
      * @param account
      * @param correlationId
      */

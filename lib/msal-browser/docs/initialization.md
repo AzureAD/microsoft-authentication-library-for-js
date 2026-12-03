@@ -23,7 +23,7 @@ We are introducing a `CreatePCA` pattern in MSAL JS, to allow for apps to choose
 
 ### Standard Configuration
 
-If you are using MSAL.js in a single-page application, you should import msal-browser to create an [IPublicClientApplication](.\lib\msal-browser\src\app\IPublicClientApplication.ts) instance with `createStandardPublicClientApplication`. This function will create a PublicClientApplication instance with the standard configuration.
+If you are using MSAL.js in a single-page application, you should import msal-browser to create an [IPublicClientApplication](../src/app/IPublicClientApplication.ts) instance with `createStandardPublicClientApplication`. This function will create a PublicClientApplication instance with the standard configuration.
 
 ```javascript
 import * as msal from "@azure/msal-browser";
@@ -53,47 +53,12 @@ const nestablePca = msal.createNestablePublicClientApplication({
 
 Please note the below guidance before opting in for Nested app authentication:
 
--   When `standardPcaFactory` is omitted, `createNestablePublicClientApplication` preserves the default behavior and falls back to `createStandardPublicClientApplication` if the nested app bridge is unavailable or the Hub is not configured to support nested app authentication.
--   Wrapper libraries and subclasses can customize instantiation with the optional `pcaFactory` and `standardPcaFactory` parameters: `pcaFactory` is invoked only when the nested app bridge is available (receiving `(configuration, controller)`), while `standardPcaFactory` synchronously supplies the fallback `IPublicClientApplication` instance (receiving `(configuration)`). In both cases, `createNestablePublicClientApplication` awaits `initialize(...)` on the returned instance before resolving.
+-   `createNestablePublicClientApplication` will fall back to `createStandardPublicClientApplication` if nested app bridge is unavailable or the Hub is not configured to support nested app authentication.
 -   If an application does not want to be Nested App, it should use `createStandardPublicClientApplication` instead.
 -   Certain account lookup APIs are not supported in NAA apps, please refer to [active accounts](./accounts.md#active-account-apis).
 -   **Cross-origin iframe scenarios:** If your app runs inside a cross-origin iframe, NAA is the **recommended** approach for authentication.
 -   In browsers that enforce [third-party storage partitioning](https://developers.google.com/privacy-sandbox/cookies/storage-partitioning) (Chromium 115+, with other browsers expected to follow), popup flows (`loginPopup`, `acquireTokenPopup`) will fail because the popup opens as its own top-level context, placing it in a different `BroadcastChannel` partition than the iframe — the [redirect bridge's](./redirect-bridge.md) response never arrives. NAA avoids these limitations by delegating authentication to the host application at the top level.
 -   For more details, see [Redirect Bridge — Cross-Origin Iframe Limitation](./redirect-bridge.md#cross-origin-iframe-limitation) and [Using MSAL in iframed apps](./iframe-usage.md).
-
-#### Wrapper / Subclass Factory Example
-
-```typescript
-import {
-    Configuration,
-    IController,
-    IPublicClientApplication,
-    PublicClientApplication,
-    createNestablePublicClientApplication,
-} from "@azure/msal-browser";
-
-class CustomPublicClientApplication extends PublicClientApplication {
-    constructor(configuration: Configuration, controller?: IController) {
-        super(configuration, controller);
-    }
-}
-
-export async function createCustomNestablePca(
-    configuration: Configuration,
-    correlationId?: string
-): Promise<IPublicClientApplication> {
-    return createNestablePublicClientApplication(
-        configuration,
-        correlationId,
-        // NAA-only: called with the NestedAppAuthController when the bridge is available
-        (cfg, controller) => new CustomPublicClientApplication(cfg, controller),
-        // Synchronous fallback: called when NAA is unavailable; createNestablePublicClientApplication awaits initialize()
-        (cfg) => new CustomPublicClientApplication(cfg)
-    );
-}
-```
-
-Omitting `standardPcaFactory` preserves the existing fallback to `createStandardPublicClientApplication`.
 
 ## Initializing the PublicClientApplication object
 

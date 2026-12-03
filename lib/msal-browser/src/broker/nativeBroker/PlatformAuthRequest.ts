@@ -107,11 +107,6 @@ export type PlatformAuthRequest = {
     enclave?: PlatformAuthEnclave;
     reqCnf?: string;
     keyId?: string;
-    /**
-     * Records whether a binding preference was included on the broker wire.
-     * This is internal response-validation state and must not be sent.
-     */
-    bindingPreferenceSent?: boolean;
     tokenType?: PlatformAuthTokenType;
     shrClaims?: string;
     shrNonce?: string;
@@ -128,26 +123,27 @@ export type PlatformAuthRequest = {
  * Adds canonical proof request fields to the broker no-cache property bag.
  */
 export function createPlatformAuthExtraParametersNoCache(
-    tokenType: PlatformAuthTokenType | undefined,
+    extraParametersNoCache: PlatformAuthExtraParametersNoCache | undefined,
+    isProofOfPossessionRequest: boolean,
     resourceRequestMethod?: string,
     resourceRequestUri?: string,
     dpopNonce?: string
 ): PlatformAuthExtraParametersNoCache | undefined {
-    if (!isProofOfPossessionTokenType(tokenType)) {
-        return undefined;
+    if (!isProofOfPossessionRequest) {
+        return extraParametersNoCache;
     }
 
     return {
+        ...extraParametersNoCache,
         ...(resourceRequestMethod && {
             pop_method: resourceRequestMethod,
         }),
         ...(resourceRequestUri && {
             pop_url: resourceRequestUri,
         }),
-        ...(tokenType === PlatformAuthTokenType.DPOP_WITH_PROOF &&
-            dpopNonce && {
-                pop_nonce: dpopNonce,
-            }),
+        ...(dpopNonce && {
+            pop_nonce: dpopNonce,
+        }),
     };
 }
 

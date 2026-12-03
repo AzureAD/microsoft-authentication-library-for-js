@@ -12,7 +12,6 @@ import {
 } from "../error/ClientConfigurationError.js";
 import { JoseHeader } from "./JoseHeader.js";
 import type { PublicJsonWebKey } from "./PublicJsonWebKey.js";
-import { validateDpopNonce } from "./DpopNonceUtils.js";
 
 /**
  * RFC 9449 DPoP proof JWT payload claims.
@@ -48,20 +47,6 @@ export type DpopResourceProofParams = {
     nonce?: string;
 };
 
-/**
- * HTTP resource context used by a DPoP-bound request.
- * @internal
- */
-export type DpopResourceRequestContext = {
-    htu: string;
-    htm: string;
-};
-
-/**
- * Resource request context and access token used to generate a DPoP proof.
- * Exported for use by MSAL Browser and unsupported for direct consumers.
- * @internal
- */
 export type GenerateDpopResourceProofParams = {
     htu?: string;
     htm?: string;
@@ -131,26 +116,25 @@ function normalizeHtu(url: string, correlationId: string): string {
     return parsedUrl.href;
 }
 
-/**
- * Validates and normalizes the HTTP resource context for a DPoP-bound request.
- * @internal
- */
-export function normalizeDpopResourceRequestContext(
-    context: DpopResourceRequestContext,
-    correlationId: string = ""
-): DpopResourceRequestContext {
-    return {
-        htm: normalizeHtm(context.htm, correlationId),
-        htu: normalizeHtu(context.htu, correlationId),
-    };
+function validateDpopNonce(
+    nonce: string | undefined,
+    correlationId: string
+): void {
+    if (nonce !== undefined && nonce.trim().length === 0) {
+        throw createClientConfigurationError(
+            ClientConfigurationErrorCodes.invalidDpopNonce,
+            correlationId
+        );
+    }
 }
 
 /**
  * Builds RFC 9449 DPoP proof JWT payloads for token-endpoint and
  * resource-endpoint proof bindings.
  *
- * Exported from package entry points for use by MSAL Browser.
- * This helper remains an unsupported internal API for direct consumers.
+ * Not exported from any public package entry point.
+ * This helper is internal-only until DPoP is wired into acquisition flows
+ * in a subsequent work item.
  *
  * DPoP proofs do not contain SHR fields (at, ts, m, u, p, q).
  * @internal
@@ -189,6 +173,7 @@ export class DpopProofGenerator {
         params: DpopTokenProofParams,
         correlationId: string = ""
     ): DpopProofClaims {
+        validateDpopNonce(params.nonce, correlationId);
         const claims: DpopProofClaims = {
             jti: this.cryptoUtils.createNewGuid(),
             htm: "POST",
@@ -196,7 +181,7 @@ export class DpopProofGenerator {
             iat: TimeUtils.nowSeconds(),
         };
         if (params.nonce !== undefined) {
-            claims.nonce = validateDpopNonce(params.nonce, correlationId);
+            claims.nonce = params.nonce;
         }
         return claims;
     }
@@ -227,19 +212,16 @@ export class DpopProofGenerator {
         params: DpopResourceProofParams,
         correlationId: string = ""
     ): DpopProofClaims {
-        const resourceContext = normalizeDpopResourceRequestContext(
-            params,
-            correlationId
-        );
+        validateDpopNonce(params.nonce, correlationId);
         const claims: DpopProofClaims = {
             jti: this.cryptoUtils.createNewGuid(),
-            htm: resourceContext.htm,
-            htu: resourceContext.htu,
+            htm: normalizeHtm(params.htm, correlationId),
+            htu: normalizeHtu(params.htu, correlationId),
             ath: params.ath,
             iat: TimeUtils.nowSeconds(),
         };
         if (params.nonce !== undefined) {
-            claims.nonce = validateDpopNonce(params.nonce, correlationId);
+            claims.nonce = params.nonce;
         }
         return claims;
     }

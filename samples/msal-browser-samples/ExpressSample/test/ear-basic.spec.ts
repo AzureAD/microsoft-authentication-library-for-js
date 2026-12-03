@@ -27,6 +27,7 @@ const EAR_START_CMD = "npm run start:ear:e2e";
 const EXPRESS_SAMPLE_ROOT = path.join(__dirname, "..");
 
 // ?ear=true forces EAR protocol (see earConfig.js).
+const EAR_QUERY_STRING = "?ear=true";
 const EAR_CACHE_LOCATION = "sessionStorage";
 const EAR_SCOPES = ["User.Read"];
 const EAR_ORIGIN = `https://localhost:${EAR_PORT}`;
@@ -50,15 +51,7 @@ async function performRedirectLogin(
     await screenshot.takeScreenshot(page, "Logged In");
 }
 
-describe.each([
-    { mode: "symmetric", method: "POST", query: "?ear=true", algorithm: "dir" },
-    {
-        mode: "asymmetric",
-        method: "POST",
-        query: "?ear=true&asymmetricEar=true",
-        algorithm: "ECDH-ES",
-    },
-])("EAR Tests ($mode, $method)", ({ mode, method, query, algorithm }) => {
+describe("EAR Tests", () => {
     let browser: puppeteer.Browser;
     let context: puppeteer.BrowserContext;
     let page: puppeteer.Page;
@@ -67,22 +60,6 @@ describe.each([
     let BrowserCache: BrowserCacheUtils;
     let flowUtils: AuthenticationFlowTestUtils;
     let earServerProcess: ChildProcess;
-
-    const assertEarRequests = (flow: AuthenticationFlowTestUtils) => {
-        const requests = flow.getEarRequests();
-        expect(requests.length).toBeGreaterThan(0);
-        for (const request of requests) {
-            expect(request).toEqual(
-                expect.objectContaining({
-                    method,
-                    algorithm,
-                    ...(mode === "asymmetric"
-                        ? { curve: "P-384", hasApv: true, hasPrivateKey: false }
-                        : { hasPrivateKey: true }),
-                })
-            );
-        }
-    };
 
     beforeAll(async () => {
         // Dedicated EAR HTTPS server; spawn directly and inherit stdio so
@@ -122,7 +99,7 @@ describe.each([
     });
 
     afterAll(async () => {
-        await browser?.close();
+        await browser.close();
         // Kill the EAR server, then await the wrapper exit so no async output
         // races jest teardown.
         await serverUtils.killServer(EAR_PORT);
@@ -147,29 +124,22 @@ describe.each([
             EAR_ORIGIN,
             EAR_CRYPTO_ALGORITHM
         );
-        await page.goto(`https://localhost:${EAR_PORT}/${query}`, {
+        await page.goto(`https://localhost:${EAR_PORT}/${EAR_QUERY_STRING}`, {
             timeout: 10000,
         });
         await flowUtils.assertCryptoOperationSpyInstalled(EAR_CRYPTO_ALGORITHM);
     });
 
     afterEach(async () => {
-        try {
-            const remainingPrivateContexts = await page.evaluate(
-                () =>
-                    Object.keys(window.sessionStorage).filter((key) =>
-                        key.endsWith(".request.params")
-                    ).length
-            );
-            expect(remainingPrivateContexts).toBe(0);
-        } finally {
-            await context?.close();
-        }
+        await page.evaluate(() => window.sessionStorage.clear());
+        await page.evaluate(() => window.localStorage.clear());
+        await page.close();
+        await context.close();
     });
 
     it("Performs EAR loginRedirect", async () => {
         const screenshot = new Screenshot(
-            `${SCREENSHOT_BASE_FOLDER_NAME}/${mode}-${method}/earRedirectBaseCase`
+            `${SCREENSHOT_BASE_FOLDER_NAME}/earRedirectBaseCase`
         );
         await screenshot.takeScreenshot(page, "Page loaded");
 
@@ -186,11 +156,9 @@ describe.each([
         });
         await screenshot.takeScreenshot(page, "Logged In");
 
-        expect(flowUtils.getRequestCount("/authorize", method)).toBeGreaterThan(
+        expect(flowUtils.getRequestCount("/authorize", "POST")).toBeGreaterThan(
             0
         );
-        assertEarRequests(flowUtils);
-        expect(flowUtils.getRequestCount("/token", "POST")).toBe(0);
         // MSAL decrypted the EAR response (ear_jwe), not an auth-code fallback.
         expect(
             await flowUtils.getCryptoOperationCount(EAR_CRYPTO_ALGORITHM)
@@ -201,7 +169,7 @@ describe.each([
 
     it("Performs EAR loginPopup", async () => {
         const screenshot = new Screenshot(
-            `${SCREENSHOT_BASE_FOLDER_NAME}/${mode}-${method}/earPopupBaseCase`
+            `${SCREENSHOT_BASE_FOLDER_NAME}/earPopupBaseCase`
         );
         await screenshot.takeScreenshot(page, "Page loaded");
 
@@ -235,12 +203,10 @@ describe.each([
         });
         await screenshot.takeScreenshot(page, "Logged In");
 
+        // POST /authorize -> EAR flow was used, not auth-code GET.
         expect(
-            popupFlowUtils?.getRequestCount("/authorize", method)
+            popupFlowUtils?.getRequestCount("/authorize", "POST")
         ).toBeGreaterThan(0);
-        expect(popupFlowUtils).toBeDefined();
-        assertEarRequests(popupFlowUtils!);
-        expect(flowUtils.getRequestCount("/token", "POST")).toBe(0);
         // MSAL decrypted the EAR response (ear_jwe) in this window.
         expect(
             await flowUtils.getCryptoOperationCount(EAR_CRYPTO_ALGORITHM)
@@ -251,7 +217,7 @@ describe.each([
 
     it("Performs EAR ssoSilent", async () => {
         const screenshot = new Screenshot(
-            `${SCREENSHOT_BASE_FOLDER_NAME}/${mode}-${method}/earSsoSilentBaseCase`
+            `${SCREENSHOT_BASE_FOLDER_NAME}/earSsoSilentBaseCase`
         );
         await screenshot.takeScreenshot(page, "Page loaded");
 
@@ -260,12 +226,11 @@ describe.each([
 
         const authorizeCountBefore = flowUtils.getRequestCount(
             "/authorize",
-            method
+            "POST"
         );
         const decryptCountBefore = await flowUtils.getCryptoOperationCount(
             EAR_CRYPTO_ALGORITHM
         );
-        const earRequestsBefore = flowUtils.getEarRequests().length;
 
         await page.locator("button#ssoSilentButton").click();
         await page.waitForSelector(
@@ -276,25 +241,21 @@ describe.each([
         );
         await screenshot.takeScreenshot(page, "ssoSilent completed");
 
-        expect(flowUtils.getRequestCount("/authorize", method)).toBeGreaterThan(
+        // Silent EAR authorize used POST /authorize (not an auth-code GET).
+        expect(flowUtils.getRequestCount("/authorize", "POST")).toBeGreaterThan(
             authorizeCountBefore
         );
         // A new ear_jwe was decrypted during the silent authorize.
         expect(
             await flowUtils.getCryptoOperationCount(EAR_CRYPTO_ALGORITHM)
         ).toBeGreaterThan(decryptCountBefore);
-        expect(flowUtils.getEarRequests().length).toBeGreaterThan(
-            earRequestsBefore
-        );
-        assertEarRequests(flowUtils);
-        expect(flowUtils.getRequestCount("/token", "POST")).toBe(0);
         // Token store still holds a full EAR token set after the silent renewal.
         await BrowserCache.verifyTokenStore({ scopes: EAR_SCOPES });
     });
 
     it("Performs EAR acquireTokenSilent", async () => {
         const screenshot = new Screenshot(
-            `${SCREENSHOT_BASE_FOLDER_NAME}/${mode}-${method}/earAcquireTokenSilentBaseCase`
+            `${SCREENSHOT_BASE_FOLDER_NAME}/earAcquireTokenSilentBaseCase`
         );
         await screenshot.takeScreenshot(page, "Page loaded");
 
@@ -304,13 +265,13 @@ describe.each([
         // acquireTokenSilent(forceRefresh) renews the AT from the cached RT via
         // /token POST; no new /authorize or decrypt.
         const tokenCountBefore = flowUtils.getRequestCount("/token", "POST");
-        expect(tokenCountBefore).toBe(0);
-        assertEarRequests(flowUtils);
-        const authorizeCountBefore = flowUtils.getRequestCount("/authorize");
+        const authorizeCountBefore = flowUtils.getRequestCount(
+            "/authorize",
+            "POST"
+        );
         const decryptCountBefore = await flowUtils.getCryptoOperationCount(
             EAR_CRYPTO_ALGORITHM
         );
-        expect(decryptCountBefore).toBeGreaterThan(0);
 
         await page.locator("button#acquireTokenSilentButton").click();
         await page.waitForSelector(
@@ -324,7 +285,7 @@ describe.each([
             tokenCountBefore
         );
         // No new EAR authorize and no new decrypt: the RT grant was used, not EAR.
-        expect(flowUtils.getRequestCount("/authorize")).toBe(
+        expect(flowUtils.getRequestCount("/authorize", "POST")).toBe(
             authorizeCountBefore
         );
         expect(

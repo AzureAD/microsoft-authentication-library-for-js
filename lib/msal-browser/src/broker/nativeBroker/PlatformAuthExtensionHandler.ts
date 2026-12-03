@@ -103,7 +103,6 @@ export class PlatformAuthExtensionHandler implements IPlatformAuthHandler {
             const extensionRequest = { ...request };
             delete extensionRequest.resourceRequestMethod;
             delete extensionRequest.resourceRequestUri;
-            delete extensionRequest.bindingPreferenceSent;
             const messageBody: NativeExtensionRequestBody = {
                 method: NativeExtensionMethod.GetToken,
                 request: extensionRequest,
@@ -120,9 +119,15 @@ export class PlatformAuthExtensionHandler implements IPlatformAuthHandler {
                 `'${this.platformAuthType}' - Sending request to browser extension`,
                 correlationId
             );
+            this.logger.tracePii(
+                `'${
+                    this.platformAuthType
+                }' - Sending request to browser extension: '${JSON.stringify(
+                    req
+                )}'`,
+                correlationId
+            );
             this.messageChannel.port1.postMessage(req);
-            request.bindingPreferenceSent =
-                extensionRequest.preferBinding !== undefined;
 
             const response: object = await new Promise((resolve, reject) => {
                 this.resolvers.set(req.responseId, {
@@ -405,6 +410,14 @@ export class PlatformAuthExtensionHandler implements IPlatformAuthHandler {
                         `'${this.platformAuthType}' - Received response from browser extension`,
                         correlationId
                     );
+                    this.logger.tracePii(
+                        `'${
+                            this.platformAuthType
+                        }' - Received response from browser extension: '${JSON.stringify(
+                            response
+                        )}'`,
+                        correlationId
+                    );
                     if (response.status !== "Success") {
                         resolver.reject(
                             createNativeAuthError(
@@ -415,7 +428,10 @@ export class PlatformAuthExtensionHandler implements IPlatformAuthHandler {
                             )
                         );
                     } else if (response.result) {
-                        if (response.result["code"]) {
+                        if (
+                            response.result["code"] &&
+                            response.result["description"]
+                        ) {
                             resolver.reject(
                                 createNativeAuthError(
                                     response.result["code"],
@@ -543,12 +559,11 @@ export class PlatformAuthExtensionHandler implements IPlatformAuthHandler {
             Object.prototype.hasOwnProperty.call(response, "scope") &&
             Object.prototype.hasOwnProperty.call(response, "expires_in")
         ) {
-            const validatedResponse = response as PlatformAuthResponse;
             validationMeasurement.end({
                 success: true,
                 platformAuthProviderType: this.platformAuthType,
             });
-            return validatedResponse;
+            return response as PlatformAuthResponse;
         } else {
             const error = createAuthError(
                 AuthErrorCodes.unexpectedError,

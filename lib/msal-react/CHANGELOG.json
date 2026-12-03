@@ -2,75 +2,21 @@
   "name": "@azure/msal-react",
   "entries": [
     {
-      "date": "Wed, 02 Dec 2026 00:30:54 GMT",
-      "version": "5.9.0",
-      "tag": "@azure/msal-react_v5.9.0",
+      "date": "Thu, 03 Dec 2026 19:14:19 GMT",
+      "version": "5.7.5-alpha.0",
+      "tag": "@azure/msal-react_v5.7.5-alpha.0",
       "comments": {
-        "minor": [
+        "prerelease": [
+          {
+            "author": "msaljsbuilds@microsoft.com",
+            "package": "@azure/msal-react",
+            "commit": "6d2d6e5c418edc618da4cfef2dfbed5081f6414e",
+            "comment": "Mark package for prerelease (alpha)"
+          },
           {
             "author": "beachball",
             "package": "@azure/msal-react",
-            "comment": "Bump @azure/msal-browser to v5.31.0",
-            "commit": "not available"
-          }
-        ]
-      }
-    },
-    {
-      "date": "Wed, 18 Nov 2026 21:34:22 GMT",
-      "version": "5.8.3",
-      "tag": "@azure/msal-react_v5.8.3",
-      "comments": {
-        "patch": [
-          {
-            "author": "beachball",
-            "package": "@azure/msal-react",
-            "comment": "Bump @azure/msal-browser to v5.30.0",
-            "commit": "not available"
-          }
-        ]
-      }
-    },
-    {
-      "date": "Thu, 12 Nov 2026 18:58:53 GMT",
-      "version": "5.8.2",
-      "tag": "@azure/msal-react_v5.8.2",
-      "comments": {
-        "patch": [
-          {
-            "author": "beachball",
-            "package": "@azure/msal-react",
-            "comment": "Bump @azure/msal-browser to v5.29.1",
-            "commit": "not available"
-          }
-        ]
-      }
-    },
-    {
-      "date": "Fri, 06 Nov 2026 23:13:16 GMT",
-      "version": "5.8.1",
-      "tag": "@azure/msal-react_v5.8.1",
-      "comments": {
-        "patch": [
-          {
-            "author": "beachball",
-            "package": "@azure/msal-react",
-            "comment": "Bump @azure/msal-browser to v5.29.0",
-            "commit": "not available"
-          }
-        ]
-      }
-    },
-    {
-      "date": "Thu, 05 Nov 2026 01:03:50 GMT",
-      "version": "5.8.0",
-      "tag": "@azure/msal-react_v5.8.0",
-      "comments": {
-        "minor": [
-          {
-            "author": "beachball",
-            "package": "@azure/msal-react",
-            "comment": "Bump @azure/msal-browser to v5.28.0",
+            "comment": "Bump @azure/msal-browser to v5.27.1-alpha.0",
             "commit": "not available"
           }
         ]

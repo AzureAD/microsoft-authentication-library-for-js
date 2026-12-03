@@ -1,7 +1,5 @@
 # Microsoft Authentication Library for JavaScript (MSAL.js) for Browser-Based Single-Page Applications
 
-**Documentation:** [Browse MSAL Browser guides](./docs/README.md).
-
 [![npm version](https://img.shields.io/npm/v/@azure/msal-browser.svg?style=flat)](https://www.npmjs.com/package/@azure/msal-browser/)
 [![npm version](https://img.shields.io/npm/dm/@azure/msal-browser.svg)](https://nodei.co/npm/@azure/msal-browser/)
 [![codecov](https://codecov.io/gh/AzureAD/microsoft-authentication-library-for-js/branch/dev/graph/badge.svg?flag=msal-browser)](https://codecov.io/gh/AzureAD/microsoft-authentication-library-for-js)

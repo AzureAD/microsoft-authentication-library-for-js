@@ -121,7 +121,8 @@ export class CustomAuthPublicClientApplication
     }
 
     /**
-     * Starts native auth V2 sign-in.
+     * Starts native auth V2 sign-in and returns the authentication methods
+     * offered for the first factor.
      * @param inputs - Inputs for the sign-in V2 flow.
      * @returns A promise that resolves to the sign-in start result.
      */
@@ -139,7 +140,7 @@ export class CustomAuthPublicClientApplication
     }
 
     /**
-     * Starts native auth V2 self-service password reset.
+     * Initiates the native auth V2 self-service password reset flow.
      * @param {ResetPasswordInputsV2} inputs - Inputs for the reset-password V2 flow
      * @returns {Promise<ResetPasswordStartResultV2>} - A promise that resolves to ResetPasswordStartResultV2
      */

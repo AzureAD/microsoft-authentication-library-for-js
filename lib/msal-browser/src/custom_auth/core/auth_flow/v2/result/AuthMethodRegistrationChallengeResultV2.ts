@@ -8,7 +8,8 @@ import type { FailedStateV2 } from "../state/FailedStateV2.js";
 import type { AuthMethodVerificationRequiredStateV2 } from "../state/AuthMethodVerificationRequiredStateV2.js";
 
 /**
- * States returned after requesting an authentication-method registration challenge.
+ * The states a registration challenge action can resolve to. Successful
+ * registration requires verification before the flow can complete.
  */
 export type AuthMethodRegistrationChallengeResultStateV2 =
     | AuthMethodVerificationRequiredStateV2
@@ -16,6 +17,7 @@ export type AuthMethodRegistrationChallengeResultStateV2 =
 
 /**
  * Result of challenging a selected authentication method for registration.
+ * It wraps the verification-required or failed state.
  */
 export type AuthMethodRegistrationChallengeResultV2 =
     CustomAuthResultV2<AuthMethodRegistrationChallengeResultStateV2>;

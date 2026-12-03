@@ -81,7 +81,6 @@ const msalInstance = new PublicClientApplication(msalConfig);
 | `redirectUri`               | URI where the authorization code response is sent back to. Whatever location is specified here must have the MSAL library available to handle the response.                                                                                                                                                                                                                                                                                                                                                                | String in absolute or relative URI format                                                                                                    | Login request page (`window.location.href` of page which made auth request) |
 | `postLogoutRedirectUri`     | URI that is redirected to after a logout() call is made.                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | String in absolute or relative URI format. Pass `null` to disable post logout redirect.                                                      | Login request page (`window.location.href` of page which made auth request) |
 | `popupRelayUri`             | URI of a first-party, top-level "popup-relay" page used to acquire tokens (and log out) interactively from inside a cross-origin iframe, where third-party storage partitioning and COOP would otherwise break the popup flow. When set, `acquireTokenPopup`/`logoutPopup` open this page top-level and relay the flow through it. Must be same-origin as the app. See [Popup relay for cross-origin iframes](#popup-relay-for-cross-origin-iframes).                                                                      | String in absolute or relative (same-origin) URI format.                                                                                     | Empty string `""` (disabled)                                                |
-| `popupRelayProtocolVersion` | Wire protocol served by `popupRelayUri`. `1` is **deprecated due to security concerns** and retained only for compatibility with previous relay bundles. `2` requires an endpoint calling `runPopupRelay({ protocolVersion: 2 })` and authenticates navigation through a one-time opener handoff. No automatic downgrade occurs. See [Popup relay migrating and retiring v1](#popup-relay-migrating-and-retiring-v1). | `1` or `2` | `1` |
 | `navigateToLoginRequestUrl` | If `true`, will navigate back to the original request location before processing the authorization code response. If the `redirectUri` is the same as the original request location, this flag should be set to false.                                                                                                                                                                                                                                                                                                     | boolean                                                                                                                                      | `true`                                                                      |
 | `clientCapabilities`        | Array of capabilities to be added to all network requests as part of the `xms_cc` claims request (see: [Client capability in MSAL](../../msal-common/docs/client-capability.md))                                                                                                                                                                                                                                                                                                                                           | Array of strings                                                                                                                             | `[]`                                                                        |
 | `azureCloudOptions`         | A defined set of azure cloud options for developers to default to their specific cloud authorities, for specific clouds supported please refer to the [AzureCloudInstance](https://aka.ms/msaljs/azure_cloud_instance)                                                                                                                                                                                                                                                                                                     | [AzureCloudOptions](https://azuread.github.io/microsoft-authentication-library-for-js/ref/modules/_azure_msal_common.html#azurecloudoptions) | [AzureCloudInstance.None](https://aka.ms/msaljs/azure_cloud_instance)                      |
@@ -96,8 +95,8 @@ const msalInstance = new PublicClientApplication(msalConfig);
 
 Setup:
 
--   Host a same-origin page at `popupRelayUri` that calls `runPopupRelay()` from the `@azure/msal-browser/popup-relay` sub-export. It opens the IdP child popup, so call it from a user gesture (e.g. a "Continue" button click) so popup blockers don't block it. For new deployments, explicitly select protocol `2` in both the app and relay page as shown below.
--   `allowedAuthorityOrigins` remains optional in both protocols. Pins restrict destinations but are not a prerequisite for v1 compatibility or the v2 authenticated handoff. See [Securing the relay page](#securing-the-relay-page).
+-   Host a same-origin page at `popupRelayUri` that calls `runPopupRelay()` from the `@azure/msal-browser/popup-relay` sub-export. It opens the IdP child popup, so call it from a user gesture (e.g. a "Continue" button click) so popup blockers don't block it.
+-   Pass your authority's origin to `runPopupRelay({ allowedAuthorityOrigins: ["https://login.microsoftonline.com"] })`. The relay page is a publicly reachable page on your origin, so pinning the origins it may navigate to means a crafted link can only ever reach your identity provider. See [Securing the relay page](#securing-the-relay-page).
 -   Point your `redirectUri` (and, for logout, `postLogoutRedirectUri`) at a page that calls `broadcastResponseToMainFrame()` from the `@azure/msal-browser/redirect-bridge` sub-export.
 
 Caveats:
@@ -106,61 +105,14 @@ Caveats:
 -   `popupRelayUri` must resolve to the **same origin** as the app; a cross-origin value throws `popup_relay_unsupported_flow` with sub-error `popup_relay_cross_origin` (see [errors](../../../docs/errors.md#popup_relay_unsupported_flow)).
 -   The relay page opens the IdP popup, so it must be triggered by a user gesture.
 -   The auth-code (GET), `form_post`, and EAR response modes are all supported.
--   Compatibility is determined by the selected wire protocol, not identical MSAL package versions. Existing apps and relay pages continue using v1 by default. V2 endpoints reject v1 descriptors, and v2 clients never fall back to v1.
-
-##### Popup relay migrating and retiring v1
-
-**Popup relay v1 is deprecated due to security concerns.** It executes URL-fragment descriptors without authenticating their provenance and retains arbitrary HTTPS navigation/form-submission risk when origins are not pinned. V1 remains the default only for compatibility during migration; use v2 for new deployments and retire existing v1 endpoints. Upgrading the package alone does not remove that exposure. Keeping an unpinned v1 endpoint during migration is temporary risk acceptance, not full remediation.
-
-The endpoint paths here are examples hosted by the application; MSAL does not create server routes or schedule retirement.
-
-1. Deploy a separate `/relay-v2` page first. Keep `/relay` on its existing v1 handler so previous bundles and already-open app tabs continue working. In each page's Continue-click handler:
-
-    ```javascript
-    // Existing /relay page: deprecated v1, retained only during migration.
-    runPopupRelay();
-
-    // Separate /relay-v2 page: fixed to v2 by its deployed code.
-    runPopupRelay({ protocolVersion: 2 });
-    ```
-
-    These are alternative handlers for different pages, not two calls on the same page. Do not select the endpoint's protocol from URL parameters: an attacker must not be able to downgrade `/relay-v2`.
-
-2. Deploy updated apps pointing to the new endpoint and explicitly selecting v2:
-
-    ```javascript
-    const msalConfig = {
-        auth: {
-            clientId: "your-client-id",
-            popupRelayUri: "/relay-v2",
-            popupRelayProtocolVersion: 2,
-        },
-    };
-    ```
-
-    V2 keeps the navigation descriptor in the app's pending request and sends only the id in the relay URL. Both GET and POST/EAR requests, as well as popup logout, use the selected protocol. Request performance events include the top-level `popupRelayProtocolVersion` field declared in msal-common's `PerformanceEvent`; v2 also records `ext.popupRelayRequestSent` after posting the descriptor. That field does not prove receipt or completed authentication. These fields do not introduce a telemetry uploader.
-
-3. After the application's agreed transition window, explicitly retire `/relay` and every alias serving its v1 handler. Replace it with an inert upgrade/reload page that does not call `runPopupRelay()`, or replace its handler with v2-only behavior and display reload guidance when `popup_relay_protocol_mismatch` is thrown. A v2-only handler rejects legacy descriptors before opening a child or submitting a form. Already-open v1 app tabs must reload after retirement; do not silently redirect their descriptors to v2.
-
-    Account for CDN, browser, and service-worker caches when retiring the page. A rollback must not restore an unrestricted v1 endpoint. There is no automatic cutoff in the SDK, and retaining the legacy endpoint indefinitely retains the risk.
-
-| App | Relay endpoint | Result |
-| --- | --- | --- |
-| Previous SDK, or updated SDK with default protocol `1` | Previous or updated v1 handler | Deprecated legacy flow; optional pins and legacy risk are unchanged. |
-| Updated SDK with protocol `2` | Updated v2 handler | Authenticated handoff, with optional destination pins. |
-| V1 caller | Updated v2-only handler | Rejected before navigation; relay page can display reload guidance. |
-| V2 caller | Updated v1-only handler | Rejected with `popup_relay_protocol_mismatch`; no fallback. |
-| V2 caller | Previous v1 bundle | Cannot complete v2; may time out because that bundle cannot report a protocol mismatch. |
 
 ##### Securing the relay page
 
-Both protocols validate request shape and require absolute HTTPS targets without embedded credentials. Active and local schemes (`javascript:`, `data:`, `blob:`, `file:`) are rejected.
+The relay page is deployed on your own origin and anyone can navigate to it directly, so `runPopupRelay()` treats the request carried in its hash as untrusted input rather than as authority:
 
-Only v2 authenticates the navigation request:
-
--   The app retains the actual navigation in memory. The relay reserves a fresh blank child popup during the user gesture, then obtains the navigation through a `postMessage` handoff. Both sides check the message origin, sending window, and request id. A per-document nonce binds the one-time handoff to the current relay document. A v2 endpoint never executes a navigation descriptor from its URL, even after a timeout.
--   The opener must be the same-origin app frame, but that frame may itself be embedded by a cross-origin host. The handoff does not use shared storage or a cross-partition `BroadcastChannel`.
--   `allowedAuthorityOrigins` additionally pins acceptable destinations in either protocol. An explicitly empty array rejects every destination. Omitting it does not restrict HTTPS origins; in v2 an authenticated app request is still mandatory. Entries are compared by origin, so a full configured authority such as `https://login.microsoftonline.com/common` also works. This preserves B2C, CIAM, sovereign-cloud, and custom-authority support.
+-   The request shape is validated exactly. A request with a missing or unrecognized `method` is rejected instead of being treated as a `GET`.
+-   Navigation targets — both the `GET` url and the `POST` form action — must be absolute `https:` URLs with no embedded credentials. Active and local schemes (`javascript:`, `data:`, `blob:`, `file:`) are rejected with sub-error `popup_relay_unsafe_url`, so a crafted link cannot run script in your app's origin.
+-   Setting `allowedAuthorityOrigins` additionally pins **which** https origins are acceptable; anything else is rejected with sub-error `popup_relay_untrusted_authority`. This is strongly recommended — it reduces the relay page from "can open any https URL" to "can only reach my identity provider". The option is optional and additive: omitting it does not disable the relay, it just skips the origin pin. Entries are compared by origin, so passing your full configured authority (`https://login.microsoftonline.com/common`) works as well as the bare origin.
 
 As defense in depth, serve the relay page with a Content Security Policy that blocks `javascript:` URLs (for example a `script-src` directive without `unsafe-inline`, and a restrictive `default-src`).
 
