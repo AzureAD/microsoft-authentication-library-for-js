@@ -2,6 +2,21 @@
   "name": "@azure/msal-browser",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 08:52:48 GMT",
+      "version": "5.31.1",
+      "tag": "@azure/msal-browser_v5.31.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "msaljsbuilds@microsoft.com",
+            "package": "@azure/msal-browser",
+            "commit": "840fa5bc8892e1bded0099b46be61aad83a2b598",
+            "comment": "Bump @azure/msal-browser to match @azure/msal-browser-1p"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 02 Dec 2026 00:30:54 GMT",
       "version": "5.31.0",
       "tag": "@azure/msal-browser_v5.31.0",
