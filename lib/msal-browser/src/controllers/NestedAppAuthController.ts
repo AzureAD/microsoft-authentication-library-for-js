@@ -21,7 +21,9 @@ import {
     AccountEntityUtils,
     AuthToken,
     enforceResourceParameter,
+    invokeAsync,
 } from "@azure/msal-common/browser";
+import * as BrowserPerformanceEvents from "../telemetry/BrowserPerformanceEvents.js";
 import * as RootPerformanceEvents from "../telemetry/BrowserRootPerformanceEvents.js";
 import { BrowserConfiguration } from "../config/Configuration.js";
 import { INavigationClient } from "../navigation/INavigationClient.js";
@@ -174,8 +176,31 @@ export class NestedAppAuthController implements IController {
         isBroker?: boolean
     ): Promise<void> {
         const initCorrelationId = request?.correlationId || createNewGuid();
-        await this.browserStorage.initialize(initCorrelationId);
-        return Promise.resolve();
+        const initMeasurement = this.performanceClient.startMeasurement(
+            RootPerformanceEvents.InitializeClientApplication,
+            initCorrelationId
+        );
+        initMeasurement.add({
+            nestedAppAuthRequest: true,
+            bridgeType: "NAA",
+        });
+
+        try {
+            await invokeAsync(
+                this.browserStorage.initialize.bind(this.browserStorage),
+                BrowserPerformanceEvents.InitializeCache,
+                this.logger,
+                this.performanceClient,
+                initCorrelationId
+            )(initCorrelationId);
+        } catch (error) {
+            initMeasurement.discard();
+            throw error;
+        }
+
+        initMeasurement.end({
+            success: true,
+        });
     }
 
     /**
