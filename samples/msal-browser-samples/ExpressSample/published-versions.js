@@ -13,6 +13,7 @@ const execAsync = promisify(exec);
 const execFileAsync = promisify(execFile);
 const downloads = new Map();
 
+// Checks whether the input is an exact version, optionally with a prerelease suffix.
 function isValidVersion(version) {
     return (
         typeof version === "string" &&
@@ -20,6 +21,7 @@ function isValidVersion(version) {
     );
 }
 
+// Downloads a published package, reads its browser bundle, and removes temporary files.
 async function downloadVersion(version) {
     const directory = await mkdtemp(
         path.join(os.tmpdir(), "msal-browser-version-")
@@ -71,6 +73,7 @@ async function downloadVersion(version) {
     }
 }
 
+// Returns a cached or shared download promise for a validated exact version.
 function getPublishedVersion(version) {
     if (!isValidVersion(version)) {
         return Promise.reject(
