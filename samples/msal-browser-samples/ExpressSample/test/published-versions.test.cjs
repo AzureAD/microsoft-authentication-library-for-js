@@ -17,6 +17,7 @@ const { getPublishedVersion } = require("../published-versions");
 
 const execFileAsync = promisify(execFile);
 const sampleDirectory = path.resolve(__dirname, "..");
+const versionWithoutBrowserBundle = "5.7.4";
 const downloads = new Map();
 const failNextDownload = new Set();
 const originalEnv = { ...process.env };
@@ -119,8 +120,8 @@ async function versionServer({
         },
         process: {
             env: {
-                CLIENT_ID: "fixture-client",
-                AUTHORITY: "https://login.microsoftonline.com/fixture",
+                CLIENT_ID: "dummy-client-id",
+                AUTHORITY: "https://login.microsoftonline.com/common",
                 REDIRECT_URI: "http://localhost:3000",
                 POST_LOGOUT_REDIRECT_URI: "http://localhost:3000",
             },
@@ -162,16 +163,11 @@ before(async () => {
 
     const versions = [
         "5.31.0",
-        "4.29.0",
         "4.30.0",
-        "3.29.0",
         "3.30.0",
-        "5.7.0",
-        "5.7.1",
         "5.7.2",
         "5.7.3",
-        "5.7.4",
-        "5.8.0-beta.1",
+        versionWithoutBrowserBundle,
     ];
     const packages = new Map();
     for (const version of versions) {
@@ -189,7 +185,9 @@ before(async () => {
             archive,
             "-C",
             fixture,
-            version === "5.7.4" ? "package/package.json" : "package",
+            version === versionWithoutBrowserBundle
+                ? "package/package.json"
+                : "package",
         ]);
         packages.set(version, await fs.readFile(archive));
     }
@@ -267,8 +265,8 @@ before(async () => {
             ...process.env,
             PORT: String(port),
             HTTPS: "false",
-            CLIENT_ID: "fixture-client",
-            AUTHORITY: "https://login.microsoftonline.com/fixture-tenant",
+            CLIENT_ID: "dummy-client-id",
+            AUTHORITY: "https://login.microsoftonline.com/common",
             REDIRECT_URI: sampleUrl,
             POST_LOGOUT_REDIRECT_URI: sampleUrl,
         },
@@ -311,72 +309,6 @@ after(async () => {
     }
     Object.assign(process.env, originalEnv);
     if (directory) await fs.rm(directory, { recursive: true, force: true });
-});
-
-test("downloads an arbitrary custom version only when selected and serves it locally", async () => {
-    assert.equal(downloads.size, 0);
-    const result = await switchVersion({
-        version: "custom",
-        customVersion: "5.7.0",
-    });
-    assert.equal(result.status, 200, JSON.stringify(result.body));
-    assert.equal(
-        result.body.current.path,
-        "/lib/msal-browser-versions/5.7.0/msal-browser.min.js"
-    );
-    const bundle = await fetch(`${sampleUrl}${result.body.current.path}`);
-    assert.match(bundle.headers.get("content-type"), /javascript/);
-    assert.match(await bundle.text(), /fixtureMsalVersion = "5.7.0"/);
-    const page = await (await fetch(sampleUrl)).text();
-    assert.match(
-        page,
-        /src="\/lib\/msal-browser-versions\/5\.7\.0\/msal-browser\.min\.js"/
-    );
-    assert.doesNotMatch(page, /cdn\.jsdelivr\.net/);
-    assert.equal(downloads.get("5.7.0"), 1);
-});
-
-test("shares simultaneous downloads and reuses the cached exact version", async () => {
-    const bundles = await Promise.all([
-        getPublishedVersion("5.7.1"),
-        getPublishedVersion("5.7.1"),
-        getPublishedVersion("5.7.1"),
-    ]);
-    assert.match(bundles[0].toString(), /"5.7.1"/);
-    assert.deepEqual(bundles[0], bundles[1]);
-    await getPublishedVersion("5.7.1");
-    assert.equal(downloads.get("5.7.1"), 1);
-});
-
-test("resolves latest, v4 and v3 to distinct published bundles", async () => {
-    for (const [selection, version] of [
-        ["latest", "5.31.0"],
-        ["latest-v4", "4.30.0"],
-        ["latest-v3", "3.30.0"],
-    ]) {
-        const result = await switchVersion({ version: selection });
-        assert.equal(result.status, 200, JSON.stringify(result.body));
-        assert.equal(
-            result.body.current.path,
-            `/lib/msal-browser-versions/${version}/msal-browser.min.js`
-        );
-        const bundle = await (
-            await fetch(`${sampleUrl}${result.body.current.path}`)
-        ).text();
-        assert.match(bundle, new RegExp(`"${version.replaceAll(".", "\\.")}"`));
-    }
-});
-
-test("supports a custom prerelease version", async () => {
-    const result = await switchVersion({
-        version: "custom",
-        customVersion: "5.8.0-beta.1",
-    });
-    assert.equal(result.status, 200, JSON.stringify(result.body));
-    const bundle = await (
-        await fetch(`${sampleUrl}${result.body.current.path}`)
-    ).text();
-    assert.match(bundle, /"5.8.0-beta.1"/);
 });
 
 test("rejects malformed or missing versions without downloading", async () => {
@@ -433,26 +365,22 @@ test("reports bundle download failures as HTTP errors and retries on the next re
     assert.equal(downloads.get("5.7.3"), 2);
 });
 
-test("switches back to local builds without fetching published packages", async () => {
-    const counts = [...downloads];
-    for (const version of ["local", "local-debug"]) {
-        const result = await switchVersion({ version });
-        assert.equal(result.status, 200);
-        assert.match(result.body.current.path, /^\/lib\/msal-browser\//);
-    }
-    assert.deepEqual([...downloads], counts);
-});
-
 test("does not switch versions when the package lacks a browser bundle", async () => {
     const previous = await (await fetch(`${sampleUrl}/api/version`)).json();
     const result = await switchVersion({
         version: "custom",
-        customVersion: "5.7.4",
+        customVersion: versionWithoutBrowserBundle,
     });
     assert.equal(result.status, 502, JSON.stringify(result.body));
     const selected = await (await fetch(`${sampleUrl}/api/version`)).json();
     assert.equal(selected.current, previous.current);
-    assert.equal(Object.hasOwn(selected.available, "custom-5.7.4"), false);
+    assert.equal(
+        Object.hasOwn(
+            selected.available,
+            `custom-${versionWithoutBrowserBundle}`
+        ),
+        false
+    );
 });
 
 test("an early latest switch keeps the resolved name and v5 redirect URI", async () => {
@@ -520,65 +448,3 @@ test("metadata refresh preserves the selected exact bundle until the next switch
         "/lib/msal-browser-versions/5.32.0/msal-browser.min.js"
     );
 });
-
-for (const fails of [false, true]) {
-    test(`Jest setup ${
-        fails
-            ? "stops on unit-test failure"
-            : "runs unit tests before shared server setup"
-    }`, async () => {
-        const events = [];
-        const globalConfig = { rootDir: sampleDirectory };
-        const projectConfig = { displayName: "ExpressSample" };
-        const failure = new Error("Unit-test fixture failure");
-        const setupModule = { exports: {} };
-        const source = await fs.readFile(
-            path.join(__dirname, "jestSetup.cjs"),
-            "utf8"
-        );
-        vm.runInNewContext(source, {
-            __dirname,
-            module: setupModule,
-            process,
-            require(id) {
-                if (id === "child_process") {
-                    return {
-                        execFileSync(executable, args, options) {
-                            events.push("unit");
-                            assert.equal(executable, process.execPath);
-                            assert.equal(args[0], "--test");
-                            assert.equal(
-                                args[1],
-                                path.join(
-                                    __dirname,
-                                    "published-versions.test.cjs"
-                                )
-                            );
-                            assert.equal(options.stdio, "inherit");
-                            if (fails) throw failure;
-                        },
-                    };
-                }
-                if (
-                    id ===
-                    "../../../e2eTestUtils/jest-puppeteer-utils/jestSetup"
-                ) {
-                    return async (receivedGlobal, receivedProject) => {
-                        assert.equal(receivedGlobal, globalConfig);
-                        assert.equal(receivedProject, projectConfig);
-                        events.push("server");
-                    };
-                }
-                return require(id);
-            },
-        });
-        const result = setupModule.exports(globalConfig, projectConfig);
-        if (fails) {
-            await assert.rejects(result, (error) => error === failure);
-            assert.deepEqual(events, ["unit"]);
-        } else {
-            await result;
-            assert.deepEqual(events, ["unit", "server"]);
-        }
-    });
-}

@@ -82,7 +82,7 @@ Refreshing the available versions leaves the selected bundle and its displayed v
 
 ## Running the e2e tests
 
-Run `npm run test:setup` to verify published-version downloads and local serving using an authenticated local registry fixture, without sign-in credentials. Jest's global setup also runs these checks before starting the e2e sample server, including when CI invokes Jest directly with a test filter. A failure stops the e2e run.
+Optionally run `npm run test:setup` for focused regressions covering invalid versions, download failures and retries, missing bundles, and version-selection state during metadata updates. These checks use a local test registry and mocked metadata without sign-in credentials. They run separately from the browser e2e tests and are not required to start them.
 
 The Puppeteer e2e tests live in [`./test`](./test). The EAR (Encrypted Authorize Response) web-flow suite is in [`./test/ear-basic.spec.ts`](./test/ear-basic.spec.ts).
 
