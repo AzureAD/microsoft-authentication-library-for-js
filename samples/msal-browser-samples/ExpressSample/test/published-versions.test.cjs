@@ -520,3 +520,65 @@ test("metadata refresh preserves the selected exact bundle until the next switch
         "/lib/msal-browser-versions/5.32.0/msal-browser.min.js"
     );
 });
+
+for (const fails of [false, true]) {
+    test(`Jest setup ${
+        fails
+            ? "stops on unit-test failure"
+            : "runs unit tests before shared server setup"
+    }`, async () => {
+        const events = [];
+        const globalConfig = { rootDir: sampleDirectory };
+        const projectConfig = { displayName: "ExpressSample" };
+        const failure = new Error("Unit-test fixture failure");
+        const setupModule = { exports: {} };
+        const source = await fs.readFile(
+            path.join(__dirname, "jestSetup.cjs"),
+            "utf8"
+        );
+        vm.runInNewContext(source, {
+            __dirname,
+            module: setupModule,
+            process,
+            require(id) {
+                if (id === "child_process") {
+                    return {
+                        execFileSync(executable, args, options) {
+                            events.push("unit");
+                            assert.equal(executable, process.execPath);
+                            assert.equal(args[0], "--test");
+                            assert.equal(
+                                args[1],
+                                path.join(
+                                    __dirname,
+                                    "published-versions.test.cjs"
+                                )
+                            );
+                            assert.equal(options.stdio, "inherit");
+                            if (fails) throw failure;
+                        },
+                    };
+                }
+                if (
+                    id ===
+                    "../../../e2eTestUtils/jest-puppeteer-utils/jestSetup"
+                ) {
+                    return async (receivedGlobal, receivedProject) => {
+                        assert.equal(receivedGlobal, globalConfig);
+                        assert.equal(receivedProject, projectConfig);
+                        events.push("server");
+                    };
+                }
+                return require(id);
+            },
+        });
+        const result = setupModule.exports(globalConfig, projectConfig);
+        if (fails) {
+            await assert.rejects(result, (error) => error === failure);
+            assert.deepEqual(events, ["unit"]);
+        } else {
+            await result;
+            assert.deepEqual(events, ["unit", "server"]);
+        }
+    });
+}
