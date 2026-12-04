@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796166015187,
+  "lastUpdate": 1796412580786,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25519,6 +25519,44 @@ window.BENCHMARK_DATA = {
             "range": "±1.09%",
             "unit": "ops/sec",
             "extra": "227 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "49699333+dependabot[bot]@users.noreply.github.com",
+            "name": "dependabot[bot]",
+            "username": "dependabot[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "af2ee3021fc9ac7e5143ccf488ceec31b75896e6",
+          "message": "build(deps-dev): bump node-forge from 1.4.3 to 1.4.4 (#9022)\n\nBumps [node-forge](https://github.com/digitalbazaar/forge) from 1.4.3 to\n1.4.4.\n<details>\n<summary>Changelog</summary>\n<p><em>Sourced from <a\nhref=\"https://github.com/digitalbazaar/forge/blob/main/CHANGELOG.md\">node-forge's\nchangelog</a>.</em></p>\n<blockquote>\n<h2>1.4.4 - 2026-11-22</h2>\n<h3>Security</h3>\n<ul>\n<li><strong>LOW</strong>: RSA multi-prime private keys are read as\ntwo-prime keys.\n<ul>\n<li><code>pki.privateKeyFromPem()</code> and\n<code>pki.privateKeyFromAsn1()</code> ignore the\nRSAPrivateKey version and any otherPrimeInfos, so a multi-prime key\n(RFC 8017 A.1.2) is read with only its first two primes. forge doesn't\nsupport multi-prime keys: signatures made with such a key are invalid,\nand each one reveals a factor of the modulus to anyone who sees it. Keys\nthat forge or most other tools generate are two-prime and not\naffected. Replace multi-prime keys that were used to sign with\nforge.</li>\n<li>Found while reviewing\n<a\nhref=\"https://redirect.github.com/digitalbazaar/forge/issues/1143\">#1143</a>.</li>\n<li>CVE ID: <a href=\"\">CVE-TBD</a></li>\n<li>GHSA ID: <a\nhref=\"https://github.com/digitalbazaar/forge/security/advisories/GHSA-w73w-hhm4-q25p\">GHSA-w73w-hhm4-q25p</a></li>\n</ul>\n</li>\n</ul>\n<h3>Fixed</h3>\n<ul>\n<li>[rsa] Reject RSAPrivateKeys with a version other than 0 or with\notherPrimeInfos. Reported by <a\nhref=\"https://github.com/Jennifer-first\"><code>@​Jennifer-first</code></a>\n(<a\nhref=\"https://redirect.github.com/digitalbazaar/forge/issues/1143\">#1143</a>).\n<ul>\n<li><strong>NOTE</strong>: Multi-prime keys, and keys with an invalid\nversion, now fail\nto load with &quot;Only two-prime RSAPrivateKey version 0 is\nsupported.&quot;\ninstead of loading and then producing invalid signatures and failing\ndecryption.</li>\n</ul>\n</li>\n<li>[rc2] Compute the effective key length mask as RFC 2268 defines it.\nKey\nexpansion was wrong when the effective key size was not a multiple of 8\nbits, and two of the RFC 2268 test vectors failed. Reported by <a\nhref=\"https://github.com/Martomate\"><code>@​Martomate</code></a>\n(<a\nhref=\"https://redirect.github.com/digitalbazaar/forge/issues/1120\">#1120</a>).\nFrom PR\n<a\nhref=\"https://redirect.github.com/digitalbazaar/forge/pull/1150\">#1150</a>\nby\n<a\nhref=\"https://github.com/ArockiaRajamanickam\"><code>@​ArockiaRajamanickam</code></a>.\n<ul>\n<li><strong>NOTE</strong>: Output changes for effective key sizes that\nare not a multiple\nof 8 bits. Data encrypted with such sizes by earlier versions doesn't\ndecrypt with this version (and didn't interoperate with other RC2\nimplementations). The default (128) and other multiples of 8, including\nthe 40 and 128 bit sizes used by PKCS#12, are unchanged.</li>\n</ul>\n</li>\n<li>[util] Encode the low byte of characters over 0xff in\n<code>util.encode64()</code>,\nas Node.js does for 'binary' strings, instead of returning invalid\nbase64.\nInput should still be a binary string (use\n<code>util.encodeUtf8()</code> for text).\nReported in <a\nhref=\"https://redirect.github.com/digitalbazaar/forge/issues/932\">#932</a>.\nBased on PR <a\nhref=\"https://redirect.github.com/digitalbazaar/forge/pull/933\">#933</a>\nby\n<a\nhref=\"https://github.com/wklaczynski\"><code>@​wklaczynski</code></a>.</li>\n<li>[ssh] Don't add a leading zero byte to integers with an odd number\nof hex\ndigits in SSH and PuTTY key encoding. Integers such as the private\nexponent or primes in <code>ssh.privateKeyToPutty()</code> were\nsometimes encoded\nwith an extra leading zero byte, which RFC 4251 doesn't allow, and PuTTY\ncouldn't load several percent of the keys. Reported by <a\nhref=\"https://github.com/yammelvin\"><code>@​yammelvin</code></a>\n(<a\nhref=\"https://redirect.github.com/digitalbazaar/forge/issues/952\">#952</a>).\nFrom PR\n<a\nhref=\"https://redirect.github.com/digitalbazaar/forge/pull/987\">#987</a>\nby <a\nhref=\"https://github.com/romeech91\"><code>@​romeech91</code></a>.</li>\n<li>[jsbn] Detect Node.js with <code>util.isNodejs</code> instead of a\nmissing <code>navigator</code>\nglobal, which Node.js 21+ defines. jsbn used a browser code path\nwith</li>\n</ul>\n<!-- raw HTML omitted -->\n</blockquote>\n<p>... (truncated)</p>\n</details>\n<details>\n<summary>Commits</summary>\n<ul>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/7437e75874da8b4cffaf19ab0345696b7b2b1f31\"><code>7437e75</code></a>\nRelease 1.4.4.</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/9458dc4a73650ba653fc128bc6a012b83b3dac7a\"><code>9458dc4</code></a>\nUpdate changelog.</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/d7f01f96d5894438e9bd29c005315bff2a2a85dd\"><code>d7f01f9</code></a>\nUse Node.js seed data as raw bytes in the PRNG.</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/9a0a2066461d397d63990e59fcb618cb789a2f38\"><code>9a0a206</code></a>\nUpdate log URL guard tests and add changelog entry.</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/0c94d4a1509332332cc7950f35751d67dc3ab5d5\"><code>0c94d4a</code></a>\nAdd unit tests for log setup without URL or location.href.</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/69f35188d45ab1207471547e7c98b183df03ddd3\"><code>69f3518</code></a>\nFix log setup crash in environments without URL or location.href</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/5d60a20be12fad16cb091cd959732cc3c62cf53d\"><code>5d60a20</code></a>\n&quot;verify&quot; instead of &quot;sign&quot; comment ed25519</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/882af2cbb84695f3e25bcdc15e2615a3321d9b60\"><code>882af2c</code></a>\nAdd jsbn Node.js digit size test and changelog entry.</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/f36ab9b7be95adf271d6691fab05b168bf2e07cf\"><code>f36ab9b</code></a>\nfix: jsbn use util.isNodejs to determine node runtime</li>\n<li><a\nhref=\"https://github.com/digitalbazaar/forge/commit/d22d05660d11567b5dffcf6f49496f75c6bbdbc5\"><code>d22d056</code></a>\nAdd SSH mpint test and changelog entry.</li>\n<li>Additional commits viewable in <a\nhref=\"https://github.com/digitalbazaar/forge/compare/v1.4.3...v1.4.4\">compare\nview</a></li>\n</ul>\n</details>\n<br />\n\nSigned-off-by: dependabot[bot] <support@github.com>\nCo-authored-by: dependabot[bot] <49699333+dependabot[bot]@users.noreply.github.com>\nCo-authored-by: Jo Arroyo <joarroyo@microsoft.com>",
+          "timestamp": "2026-12-04T11:20:15-08:00",
+          "tree_id": "4a7795014e52a1e41b14e21041c11791fe6ad77f",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/af2ee3021fc9ac7e5143ccf488ceec31b75896e6"
+        },
+        "date": 1796412576890,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 558478,
+            "range": "±1.05%",
+            "unit": "ops/sec",
+            "extra": "232 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 551286,
+            "range": "±0.87%",
+            "unit": "ops/sec",
+            "extra": "226 samples"
           }
         ]
       }
