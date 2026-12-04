@@ -56,8 +56,8 @@ This sample demonstrates how to use the Native Authentication capabilities of th
 
 ### Test Documentation
 
-- [`APP_FLOW_REFERENCE.md`](test/context/APP_FLOW_REFERENCE.md) - Complete application flow documentation
-- [`TEST_IMPLEMENTATION_GUIDE.md`](test/context/TEST_IMPLEMENTATION_GUIDE.md) - Testing patterns and best practices
+- [`APP_FLOW_REFERENCE.md`](context/APP_FLOW_REFERENCE.md) - Complete application flow documentation
+- [`TEST_IMPLEMENTATION_GUIDE.md`](context/TEST_IMPLEMENTATION_GUIDE.md) - Testing patterns and best practices
 
 ### Debugging Tests Locally
 

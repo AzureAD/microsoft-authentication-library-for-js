@@ -2,6 +2,33 @@
   "name": "@azure/msal-angular",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 23:00:04 GMT",
+      "version": "6.4.1",
+      "tag": "@azure/msal-angular_v6.4.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "223556219+Copilot@users.noreply.github.com",
+            "package": "@azure/msal-angular",
+            "commit": "d1dcd185b80d9c0f3d12c2b2ca5ee7f306f12be2",
+            "comment": "Align Angular build tooling with the public 3P tooling update [#2](https://msft.ghe.com/security/msal-javascript/pull/2)"
+          },
+          {
+            "author": "shylasummers@microsoft.com",
+            "package": "@azure/msal-angular",
+            "commit": "4e68f2f4d05f691a19de4002e57183cbd9e9e424",
+            "comment": "Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)"
+          },
+          {
+            "author": "beachball",
+            "package": "@azure/msal-angular",
+            "comment": "Bump @azure/msal-browser to v5.31.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 02 Dec 2026 00:30:54 GMT",
       "version": "6.4.0",
       "tag": "@azure/msal-angular_v6.4.0",

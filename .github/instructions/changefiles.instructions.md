@@ -8,7 +8,7 @@ Change type should always be either `patch` or `minor` for any changes to files 
 
 Change message should always include a description of the change followed by the PR number (as a link to the PR).
 
-Template: Brief description of change [#XXXX](PR_URL)
+Template: `Brief description of change [#XXXX](PR_URL)`
 Example: Fix documentation [#7880](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/7880)
 
 ## When reviewing pull requests

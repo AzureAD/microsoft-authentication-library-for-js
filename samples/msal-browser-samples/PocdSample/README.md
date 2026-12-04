@@ -105,8 +105,7 @@ authorize responses do not identify a test slice.
 npm run test:e2e -- --runInBand
 ```
 
-The `PocdSample` job in [the 3P E2E pipeline](../../../.pipelines/3p-e2e.yml)
-builds and runs this standalone sample. It uses the existing `e2e-test-utils`
+The `PocdSample` CI job builds and runs this standalone sample. It uses the existing `e2e-test-utils`
 lab credentials and CI Key Vault setup; local authenticated tests need the same
 lab access as the other browser E2E samples. The `prompt=none` cases do not fetch
 lab credentials.

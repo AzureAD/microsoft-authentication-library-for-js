@@ -9,7 +9,6 @@ Review our [scenario docs](https://docs.microsoft.com/azure/active-directory/dev
 | sample                                                                                   | app type                                      | auth flow                                  |
 | ---------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------ |
 | [auth-code](./auth-code/README.md)                                                       | web app (public client)                       | authorization code                         |
-| [auth-code-pkce](./auth-code-pkce/README.md)                                             | web app (public client) (typescript)          | authorization code with PKCE in typescript |
 | [auth-code-with-certs](./auth-code-with-certs/README.md)                                 | web app (confidential client)                 | authorization code                         |
 | [auth-code-key-vault](./auth-code-key-vault/README.md)                                   | web app (confidential client)                 | authorization code                         |
 | [auth-code-distributed-cache](./auth-code-distributed-cache/README.md)                   | web app (confidential client) (typescript)    | authorization code                         |
@@ -18,14 +17,13 @@ Review our [scenario docs](https://docs.microsoft.com/azure/active-directory/dev
 | [silent-flow](./silent-flow/README.md)                                                   | web app (confidential client)                 | authorization code                         |
 | [on-behalf-of](./on-behalf-of/README.md)                                                 | web API (confidential client)                 | on-behalf-of                               |
 | [on-behalf-of-distributed-cache](./on-behalf-of-distributed-cache/README.md)             | web API (confidential client) (typescript)    | on-behalf-of                               |
-| [refresh-token](./refresh-token/README.md)                                               | web app (confidential client)                 | refresh token                              |
 | [username-password](./username-password/README.md)                                       | console app (public client)                   | resource owner password credentials        |
 | [username-password-cca](./username-password-cca/README.md)                               | console app (confidential client)             | resource owner password credentials        |
 | [device-code](./device-code/README.md)                                                   | browserless app (public client)               | device code                                |
 | [client-credentials](./client-credentials/README.md)                                     | daemon app (confidential client)              | client credentials                         |
 | [client-credentials-distributed-cache](./client-credentials-distributed-cache/README.md) | daemon app (confidential client) (typescript) | client credentials                         |
 | [b2c-user-flows](./b2c-user-flows/README.md)                                             | web app (confidential client)                 | authorization code                         |
-| [ElectronTestApp](./ElectronTestApp/README.md)                                           | desktop app (public client)                   | authorization code with PKCE               |
+| [ElectronSystemBrowserTestApp](./ElectronSystemBrowserTestApp/README.md)                 | desktop app (public client)                   | authorization code with PKCE               |
 | [mcp-flows](./mcp-flows/README.md)                                                       | web app (public client)                       | authorization code (MCP flow with resource in request) |
 
 For in-depth tutorials, see:

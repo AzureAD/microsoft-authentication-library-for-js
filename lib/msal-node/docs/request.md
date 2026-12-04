@@ -413,4 +413,4 @@ Please look at the On Behalf Of flow [sample](https://github.com/AzureAD/microso
 
 ## Next Steps
 
-Proceed to understand the public APIs provided by `msal-node` for acquiring tokens [here](response.md)
+Proceed to understand the public APIs provided by `msal-node` for acquiring tokens [here](https://azuread.github.io/microsoft-authentication-library-for-js/ref/modules/_azure_msal_node.html).

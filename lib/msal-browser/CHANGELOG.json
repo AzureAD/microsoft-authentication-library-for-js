@@ -2,6 +2,27 @@
   "name": "@azure/msal-browser",
   "entries": [
     {
+      "date": "Thu, 03 Dec 2026 23:00:04 GMT",
+      "version": "5.31.1",
+      "tag": "@azure/msal-browser_v5.31.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "shylasummers@microsoft.com",
+            "package": "@azure/msal-browser",
+            "commit": "4e68f2f4d05f691a19de4002e57183cbd9e9e424",
+            "comment": "Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)"
+          },
+          {
+            "author": "beachball",
+            "package": "@azure/msal-browser",
+            "comment": "Bump @azure/msal-common to v16.18.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 02 Dec 2026 00:30:54 GMT",
       "version": "5.31.0",
       "tag": "@azure/msal-browser_v5.31.0",

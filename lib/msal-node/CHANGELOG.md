@@ -1,8 +1,17 @@
 # Change Log - @azure/msal-node
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Thu, 03 Dec 2026 23:00:05 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 7.2.5
+
+Thu, 03 Dec 2026 23:00:05 GMT
+
+### Patches
+
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Bump @azure/msal-common to v16.18.1
 
 ## 7.2.4
 
