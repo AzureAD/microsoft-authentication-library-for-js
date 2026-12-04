@@ -33,25 +33,25 @@ The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/t
 ### Library Version Support Status
 
 
-**Only the latest stable release of the latest major version of each MSAL.js library is officially supported.** We recommend updating and patching to that release as soon as you are able to stay current with security updates. Earlier versions and their dependencies can contain security vulnerabilities.
+**Only the latest stable release of the latest major version of each MSAL.js library is officially supported, with the explicit MSAL Angular v5 exception below.** We recommend updating and patching to the latest stable release of a supported major version as soon as you are able to stay current with security updates. Unsupported versions and their dependencies can contain security vulnerabilities.
 
-**Fixes, including security fixes, will no longer be backported to earlier library versions. There are no supported MSAL.js LTS or maintenance release lines.** Older documentation, samples, migration guides, and branches with `lts` in their names are historical references, not commitments to continued support.
+**Fixes, including security fixes, are provided only for explicitly supported major versions. Fixes will not be backported to unsupported versions.** MSAL Angular v5 remains supported alongside v6 for Angular framework compatibility; no other older major release lines receive LTS or maintenance support. Older documentation, samples, migration guides, and branches with `lts` in their names are historical references, not commitments to continued support.
 
-| Package Name | Current Major Version (latest stable release only) |
+| Package Name | Supported Major Versions (latest stable release of each only) |
 |--------------|---------------------------------------------------|
 | @azure/msal-browser | v5 |
 | @azure/msal-node | v7 |
 | @azure/msal-react | v5 |
-| @azure/msal-angular | v6 |
+| @azure/msal-angular | v6 (current), v5 (Angular compatibility) |
 | @azure/msal-node-extensions | v5 |
 | ~~@azure/msal (msal-core)~~| Fully Deprecated |
 | ~~@azure/msal-angularjs~~ | Fully Deprecated |
 
-> **MSAL Angular:** Only the latest stable v6 release is supported. **All versions v5 and below, including v4 and earlier, are deprecated, no longer supported, and must not be used for security reasons.** Upgrade existing applications to the latest stable v6 release.
+> **MSAL Angular:** The latest stable v6 and v5 releases are both supported. Use v6 for Angular 22 and v5 for applications on Angular 19, 20, or 21. v5 remains supported because v6 requires Angular 22 and cannot serve applications on earlier Angular versions, including versions still supported upstream. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** See the [Angular version support policy](./lib/msal-angular/README.md#version-support) for framework compatibility and upstream support guidance.
 
 **Disambiguation:**
-- The MSAL team provides full support only to the latest stable release of the current major version for each package in the table above.
-- Framework and runtime support schedules (such as Node.js LTS) do not extend support for older MSAL.js library versions.
+- The MSAL team supports only the latest stable release of each explicitly supported major version in the table above.
+- Framework and runtime support schedules (such as Node.js LTS) do not automatically extend support for older MSAL.js library versions; MSAL Angular v5 is an explicit compatibility exception.
 - Most supported packages were brought up to version parity at `v5`. Packages may release later major versions independently when package-specific breaking changes are required.
 
 #### MSAL Browser CDN Deprecation

@@ -1,6 +1,6 @@
 # MSAL Angular documentation
 
-> **Support policy:** Only the latest stable `@azure/msal-angular` v6 release is supported. **All versions v5 and below, including v4 and earlier, are deprecated, no longer supported, and must not be used for security reasons.** Update and patch to the latest stable v6 release as soon as you are able. Fixes, including security fixes, are not backported to earlier versions. See the [version support policy](../README.md#version-support).
+> **Support policy:** The latest stable `@azure/msal-angular` v5 and v6 releases are both supported. Use v6 for Angular 22 and v5 for Angular 19, 20, or 21. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** Update and patch to the latest stable release of the compatible major. Fixes, including security fixes, are provided for both supported majors, not for unsupported versions. See the [version support policy](../README.md#version-support).
 
 [All MSAL.js documentation](../../../docs/README.md) | [Package overview and installation](../README.md)
 
@@ -29,4 +29,4 @@ MSAL Angular wraps MSAL Browser. Use these guides for Angular integration and th
 - [4.x to 5.x](./v4-v5-upgrade-guide.md).
 - [5.x to 6.x](./v5-v6-upgrade-guide.md).
 
-Older migration guides are historical references only, not recommendations to use unsupported versions. Continue migrations through to the latest stable v6 release. Use the current package README for supported Angular versions and the current redirect guide rather than copying legacy bootstrapping examples.
+Older migration guides are historical references only, not recommendations to use unsupported versions. Continue migrations through to the latest stable v5 or v6 release, choosing the major compatible with your Angular framework. Use the current package README for framework compatibility and the current redirect guide rather than copying legacy bootstrapping examples.

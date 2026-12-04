@@ -99,10 +99,16 @@ The current supported MSAL Node release:
 -   Will drop support for any previously supported Node versions that have reached end of life
 -   Will not support prerelease/preview/pending versions until they are stable
 
-| MSAL Node version | MSAL support status                 | Supported Node versions |
-| ----------------- | ----------------------------------- | ----------------------- |
-| 7.x.x             | Current; latest stable release only | 20, 22, 24              |
-| Earlier majors    | Out of support                      | None                    |
+| MSAL Node version | MSAL support status                 | Compatible Node versions |
+| ----------------- | ----------------------------------- | ------------------------ |
+| 7.x.x             | Current; latest stable release only | 20, 22, 24               |
+| 6.x.x             | Unsupported                         | 20, 22, 24               |
+| 5.x.x             | Unsupported                         | 20, 22, 24               |
+| 3.x.x             | Unsupported                         | 16, 18, 20, 22, 24       |
+| 2.x.x             | Unsupported                         | 16, 18, 20, 22           |
+| 1.x.x             | Unsupported                         | 10, 12, 14, 16, 18       |
+
+Compatibility information for unsupported MSAL Node versions is retained for historical reference only and does not imply continued support.
 
 Node.js runtime LTS support does not imply LTS or maintenance support for older MSAL Node library versions.
 

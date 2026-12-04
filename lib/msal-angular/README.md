@@ -1,6 +1,6 @@
 # Microsoft Authentication Library for Angular
 
-> **Support policy:** Only the latest stable `@azure/msal-angular` v6 release is supported. **All versions v5 and below, including v4 and earlier, are deprecated, no longer supported, and must not be used for security reasons.** Update and patch to the latest stable v6 release as soon as you are able. Fixes, including security fixes, are not backported to earlier versions. Older documentation, samples, and migration guides do not imply continued support for those versions.
+> **Support policy:** The latest stable `@azure/msal-angular` v5 and v6 releases are both supported. Use v6 for Angular 22 and v5 for Angular 19, 20, or 21. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** Update and patch to the latest stable release of the major version compatible with your Angular framework. Fixes, including security fixes, are provided for both supported majors, not for unsupported versions. Older documentation, samples, and migration guides do not imply continued support for unsupported versions.
 
 **Documentation:** [Browse MSAL Angular guides](./docs/README.md).
 
@@ -48,14 +48,21 @@ The current `@azure/msal-angular` library improves upon the previous version and
 
 ## Version Support
 
-Only the latest stable MSAL Angular v6 release is supported. MSAL Angular v5 and all earlier versions are out of support, regardless of the support status of the underlying Angular framework.
+The latest stable MSAL Angular v5 and v6 releases are both supported. v6 requires Angular 22, so v5 remains supported for applications using earlier Angular versions, including versions still supported by the Angular team. This is an explicit exception to the [repository-wide latest-major support policy](../../README.md#library-version-support-status).
 
-There is no supported MSAL Angular LTS or maintenance release line. See the [repository-wide version support policy](../../README.md#library-version-support-status).
+Use the latest stable release of the compatible MSAL Angular major. Framework compatibility below does not extend the Angular team's own support window; consult the [official Angular support schedule](https://angular.dev/reference/releases#actively-supported-versions) and use an upstream-supported Angular version.
 
-| MSAL Angular version     | MSAL support status                 | Supported Angular versions |
-| ------------------------ | ----------------------------------- | -------------------------- |
-| MSAL Angular v6           | Current; latest stable release only | 22                         |
-| MSAL Angular v5 and below | Out of support; do not use           | None                       |
+| MSAL Angular version | MSAL support status                  | Compatible Angular versions |
+| -------------------- | ------------------------------------ | --------------------------- |
+| MSAL Angular v6      | Current; latest stable release only  | 22                          |
+| MSAL Angular v5      | Supported; latest stable release only | 19, 20, 21                  |
+| MSAL Angular v4      | Unsupported; do not use              | 15, 16, 17, 18, 19, 20      |
+| MSAL Angular v3      | Unsupported; do not use              | 15, 16, 17, 18              |
+| MSAL Angular v2      | Unsupported; do not use              | 9, 10, 11, 12, 13, 14       |
+| MSAL Angular v1      | Unsupported; do not use              | 6, 7, 8, 9                  |
+| MSAL Angular v0      | Unsupported; do not use              | 4, 5                        |
+
+Compatibility information for unsupported MSAL Angular versions is retained for historical reference only and does not imply continued support.
 
 ## Prerequisites
 
