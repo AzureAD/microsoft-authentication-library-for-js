@@ -1,10 +1,12 @@
 # Security Policy
 
-## MSAL Angular supported versions
+## Supported versions
 
-`@azure/msal-angular` v6 is the current supported major version; v5 is the long-term support (LTS) version. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** Upgrade existing applications to v6 (recommended) or v5 LTS. Older documentation, samples, and migration guides do not imply continued support for those versions.
+**Only the latest stable release of the latest major version of each MSAL.js library is officially supported.** We recommend updating and patching to that release as soon as you are able to stay current with security updates. Earlier versions and their dependencies can contain security vulnerabilities.
 
-See the [MSAL Angular version support policy](./lib/msal-angular/README.md#version-support) for supported Angular framework versions.
+**Fixes, including security fixes, will no longer be backported to earlier library versions. There are no supported MSAL.js LTS or maintenance release lines.** Older documentation, samples, migration guides, and branches with `lts` in their names are historical references, not commitments to continued support.
+
+See the [library version support status](./README.md#library-version-support-status) for current major versions. For MSAL Angular, only the latest stable v6 release is supported; v5 and below, including v4 and earlier, are deprecated, unsupported, and must not be used for security reasons.
 
 ## Reporting a Vulnerability
 

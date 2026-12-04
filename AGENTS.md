@@ -27,6 +27,13 @@ Some samples located in the `samples/` directory contain a `test/` folder. End t
 
 Follow existing repository patterns where possible. Introduce new patterns only when existing ones cannot reasonably meet the requirement.
 
+### Library Version Support Policy
+
+- Only the latest stable release of the latest major version of each MSAL.js library is officially supported. Recommend updating and patching to that release as soon as possible.
+- Fixes, including security fixes, are not backported to earlier library versions. Do not promise LTS or maintenance support for older MSAL.js releases.
+- Do not recommend unsupported versions for new or existing integrations. Historical documentation, samples, migration guides, and branches with `lts` in their names do not imply continued support.
+- Use the [library version support status](./README.md#library-version-support-status) for current major versions. MSAL Angular v6 is current; v5 and earlier, including v4 and below, are deprecated, unsupported, and must not be used for security reasons.
+
 ### Dependencies and Architecture
 
 - **msal-common**: Core package - no dependencies on other MSAL packages

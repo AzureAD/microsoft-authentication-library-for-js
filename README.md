@@ -33,21 +33,25 @@ The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/t
 ### Library Version Support Status
 
 
-| Package Name | Current Version | LTS Version |
-|--------------|-----------------|-------------|
-| @azure/msal-browser | v5 | v4 |
-| @azure/msal-node | v7 | v6 |
-| @azure/msal-react | v5 | v3 |
-| @azure/msal-angular | v6 | v5 |
-| @azure/msal-node-extensions | v5 | v1 |
-| ~~@azure/msal (msal-core)~~|  | Fully Deprecated |
-| ~~@azure/msal-angularjs~~ |  | Fully Deprecated |
+**Only the latest stable release of the latest major version of each MSAL.js library is officially supported.** We recommend updating and patching to that release as soon as you are able to stay current with security updates. Earlier versions and their dependencies can contain security vulnerabilities.
 
-> **MSAL Angular support policy:** `@azure/msal-angular` v6 is the current supported major version; v5 is the long-term support (LTS) version. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** Upgrade existing applications to v6 (recommended) or v5 LTS. Older documentation, samples, and migration guides do not imply continued support for those versions.
+**Fixes, including security fixes, will no longer be backported to earlier library versions. There are no supported MSAL.js LTS or maintenance release lines.** Older documentation, samples, migration guides, and branches with `lts` in their names are historical references, not commitments to continued support.
+
+| Package Name | Current Major Version (latest stable release only) |
+|--------------|---------------------------------------------------|
+| @azure/msal-browser | v5 |
+| @azure/msal-node | v7 |
+| @azure/msal-react | v5 |
+| @azure/msal-angular | v6 |
+| @azure/msal-node-extensions | v5 |
+| ~~@azure/msal (msal-core)~~| Fully Deprecated |
+| ~~@azure/msal-angularjs~~ | Fully Deprecated |
+
+> **MSAL Angular:** Only the latest stable v6 release is supported. **All versions v5 and below, including v4 and earlier, are deprecated, no longer supported, and must not be used for security reasons.** Upgrade existing applications to the latest stable v6 release.
 
 **Disambiguation:**
-- The MSAL team provides full support to the current version for each package in the table above.
-- LTS (long-term support) versions will still receive some support and critical bug-fixes but will not ship new features. Our recommendation if you encounter any issues will always be to upgrade to the latest version of the library.
+- The MSAL team provides full support only to the latest stable release of the current major version for each package in the table above.
+- Framework and runtime support schedules (such as Node.js LTS) do not extend support for older MSAL.js library versions.
 - Most supported packages were brought up to version parity at `v5`. Packages may release later major versions independently when package-specific breaking changes are required.
 
 #### MSAL Browser CDN Deprecation

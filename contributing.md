@@ -18,9 +18,9 @@ $ cd microsoft-authentication-library-for-js
 $ git remote add upstream git@github.com:AzureAD/microsoft-authentication-library-for-js.git
 ```
 
-Now decide if you want your feature or bug fix to go into the `dev` branch or the `v4-lts` branch. **All new features and bug fixes for the current major version should go into the dev branch. Bug fixes for v4 should go into the v4-lts branch.**
+**All new features and bug fixes for the latest major versions must target the `dev` branch.** Only the latest stable release of the latest major version of each MSAL.js library is officially supported.
 
-The `v4-lts` branch is effectively frozen for new features; patches that change the SDKs protocols or API surface area or affect the run-time behavior of the SDK will be rejected.
+Fixes, including security fixes, will no longer be backported to earlier library versions. There are no supported MSAL.js LTS or maintenance release lines; existing branches with `lts` in their names are historical references only. See the [library version support policy](./README.md#library-version-support-status).
 
 Some of our SDKs have bundled dependencies that are not part of the project proper. Any changes to files in those directories or its subdirectories should be sent to their respective projects. Do not send your patch to us, we cannot accept it.
 

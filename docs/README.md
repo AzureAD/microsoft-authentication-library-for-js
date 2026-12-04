@@ -1,5 +1,7 @@
 # MSAL.js documentation
 
+> **Support policy:** Only the latest stable release of the latest major version of each MSAL.js library is officially supported. Update and patch to that release as soon as you are able. Fixes, including security fixes, are not backported to earlier versions; there are no supported MSAL.js LTS or maintenance release lines. See the [library version support status](../README.md#library-version-support-status).
+
 Start with the library for your application. These indexes organize the guides maintained alongside the source; package READMEs contain installation instructions and supported-version information.
 
 | Application or topic | Documentation | Installation and overview |

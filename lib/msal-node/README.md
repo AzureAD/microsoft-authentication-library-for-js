@@ -89,22 +89,22 @@ npm install @azure/msal-node
 
 ## Node Version Support
 
+Only the latest stable release of the latest MSAL Node major version is supported. Earlier MSAL Node versions no longer receive backported fixes, including security fixes. Update and patch to the latest stable release as soon as you are able. See the [repository-wide version support policy](../../README.md#library-version-support-status).
+
 MSAL Node will follow the [Long Term Support (LTS) schedule of the Node.js project](https://nodejs.org/about/releases/). Our support plan is as follows.
 
-Any major MSAL Node release:
+The current supported MSAL Node release:
 
 -   Will support stable (even-numbered) Maintenance LTS, Active LTS, and Current versions of Node
 -   Will drop support for any previously supported Node versions that have reached end of life
 -   Will not support prerelease/preview/pending versions until they are stable
 
-| MSAL Node version | MSAL support status | Supported Node versions |
-| ----------------- | ------------------- | ----------------------- |
-| 7.x.x             | Active development  | 20, 22, 24              |
-| 6.x.x             | In maintenance      | 20, 22, 24              |
-| 5.x.x             | In maintenance      | 20, 22, 24              |
-| 3.x.x             | In maintenance      | 16, 18, 20, 22, 24      |
-| 2.x.x             | In maintenance      | 16, 18, 20, 22          |
-| 1.x.x             | In maintenance      | 10, 12, 14, 16, 18      |
+| MSAL Node version | MSAL support status                 | Supported Node versions |
+| ----------------- | ----------------------------------- | ----------------------- |
+| 7.x.x             | Current; latest stable release only | 20, 22, 24              |
+| Earlier majors    | Out of support                      | None                    |
+
+Node.js runtime LTS support does not imply LTS or maintenance support for older MSAL Node library versions.
 
 **Note:** There was no MSAL Node v4 release. The package version was incremented from v3 directly to v5 to align with the other MSAL.js libraries. There were no functional changes in the MSAL Node v2 release.
 
@@ -116,9 +116,8 @@ Any major MSAL Node release:
 -   [Initialize a Public Client Application](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-node/docs/initialize-public-client-application.md)
 -   [Initialize a Confidential Client Application](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-node/docs/initialize-confidential-client-application.md)
 -   [Configuration](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-node/docs/configuration.md)
--   [Request](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-common/docs/request.md)
--   [Response](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-common/docs/Response.md)
--   [MCP Flows](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/msal-v5/lib/msal-node/docs/mcp.md)
+-   [Request](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-node/docs/request.md)
+-   [MCP Flows](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-node/docs/mcp.md)
 
 ## Samples
 
@@ -127,15 +126,13 @@ There are multiple [samples](https://github.com/AzureAD/microsoft-authentication
 AAD samples:
 
 -   [auth-code](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/auth-code): Express app using OAuth2.0 authorization code flow.
--   [auth-code-pkce](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/auth-code-pkce): Express app using OAuth2.0 authorization code flow with PKCE.
 -   [device-code](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/device-code): Command line app using OAuth 2.0 device code flow.
--   [refresh-token](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/refresh-token): Command line app using OAuth 2.0 refresh flow.
 -   [silent-flow](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/silent-flow): Express app using OAuth2.0 authorization code flow to acquire a token and store in the token cache, and silent flow to use tokens in the token cache.
 -   [client-credentials](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/client-credentials): Daemon app using OAuth 2.0 client credential grant to acquire a token.
 -   [on-behalf-of](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/on-behalf-of): Web application using OAuth 2.0 auth code flow to acquire a token for a web API. The web API validates the token, and calls Microsoft Graph on behalf of the user who authenticated in the web application.
 -   [username-password](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/username-password): Web application using OAuth 2.0 resource owner password credentials (ROPC) flow to acquire a token for a web API.
--   [ElectronTestApp](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/ElectronTestApp): Electron desktop application using OAuth 2.0 auth code with PKCE flow to acquire a token for a web API such as Microsoft Graph.
--   [mcp-flows](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-v5/samples/msal-node-samples/mcp-flows): Express app using OAuth 2.0 authorization code flow with MCP resource isolation. See [MCP Flows documentation](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/msal-v5/lib/msal-node/docs/mcp.md).
+-   [ElectronSystemBrowserTestApp](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/ElectronSystemBrowserTestApp): Electron desktop application using OAuth 2.0 auth code with PKCE flow to acquire a token for a web API such as Microsoft Graph.
+-   [mcp-flows](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-node-samples/mcp-flows): Express app using OAuth 2.0 authorization code flow with MCP resource isolation. See [MCP Flows documentation](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-node/docs/mcp.md).
 -   [Hybrid Spa Sample](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-browser-samples/HybridSample): Sample demonstrating how to use `enableSpaAuthorizationCode` to perform SSO for applications that leverage server-side and client-side authentication using MSAL Browser and MSAL Node.
 
 B2C samples:
@@ -144,7 +141,7 @@ B2C samples:
 
 Others:
 
--   [msal-node-extensions](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/extensions/samples/msal-node-extensions): Uses authorization code flow to acquire tokens and the [msal-extensions](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/extensions/) library to write the MSAL in-memory token cache to disk.
+-   [electron-webpack](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/extensions/samples/electron-webpack): Electron application integrating MSAL Node Extensions for persistent token caching.
 
 ## Build and Test
 

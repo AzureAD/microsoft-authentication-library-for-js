@@ -30,7 +30,7 @@
 
 The MSAL library for JavaScript enables client-side JavaScript applications to authenticate users using [Azure AD](https://docs.microsoft.com/azure/active-directory/develop/v2-overview) work and school accounts (AAD), Microsoft personal accounts (MSA) and social identity providers like Facebook, Google, LinkedIn, Microsoft accounts, etc. through [Azure AD B2C](https://docs.microsoft.com/azure/active-directory-b2c/active-directory-b2c-overview#identity-providers) service. It also enables your app to get tokens to access [Microsoft Cloud](https://www.microsoft.com/enterprise) services such as [Microsoft Graph](https://graph.microsoft.io).
 
-The `@azure/msal-react` package described by the code in this folder uses the [`@azure/msal-browser` package](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser) as a peer dependency to enable authentication in Javascript Single-Page Applications without backend servers. This version of the library uses the OAuth 2.0 Authorization Code Flow with PKCE. To read more about this protocol, as well as the differences between implicit flow and authorization code flow, see the section in the [@azure/msal-browser readme](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/README.md#implicit-flow-vs-authorization-code-flow-with-pkce).
+The `@azure/msal-react` package described by the code in this folder uses the [`@azure/msal-browser` package](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser) as a peer dependency to enable authentication in Javascript Single-Page Applications without backend servers. This version of the library uses the OAuth 2.0 Authorization Code Flow with PKCE. To read more about this protocol, as well as the differences between implicit flow and authorization code flow, see the section in the [@azure/msal-browser readme](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/README.md#authorization-code-flow-with-proof-key-for-code-exchange-pkce).
 
 ## Prerequisites
 
@@ -40,11 +40,12 @@ The `@azure/msal-react` package described by the code in this folder uses the [`
 
 ## Version Support
 
-| MSAL React version    | MSAL support status | Supported React versions |
-| --------------------- | ------------------- | ------------------------ |
-| MSAL React v5         | Active development  | 16 (16.8+), 17, 18, 19  |
-| MSAL React v3         | In maintenance      | 16, 17, 18, 19           |
-| MSAL React v1, v2     | In maintenance      | 16, 17, 18               |
+Only the latest stable release of the latest MSAL React major version is supported. Earlier MSAL React versions no longer receive backported fixes, including security fixes. Update and patch to the latest stable release as soon as you are able. See the [repository-wide version support policy](../../README.md#library-version-support-status).
+
+| MSAL React version | MSAL support status                 | Supported React versions |
+| ------------------ | ----------------------------------- | ------------------------ |
+| MSAL React v5      | Current; latest stable release only | 16 (16.8+), 17, 18, 19    |
+| Earlier majors     | Out of support                      | None                     |
 
 **Note:** There have been no functional changes in the MSAL React v2 release.
 
@@ -134,7 +135,6 @@ Our [samples directory](https://github.com/AzureAD/microsoft-authentication-libr
 -   [Create React App (JS) Sample](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-react-samples/react-router-sample)
 -   [Create React App (TS) Sample](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-react-samples/typescript-sample)
 -   [Next.js Sample](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-react-samples/nextjs-sample)
--   [Gatsby Sample](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-react-samples/gatsby-sample)
 -   [B2C Sample](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-react-samples/b2c-sample)
 -   [React 16 Compat Sample (MUI v4)](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-react-samples/react16-sample)
 -   [React 17 Compat Sample](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/samples/msal-react-samples/react17-sample)
