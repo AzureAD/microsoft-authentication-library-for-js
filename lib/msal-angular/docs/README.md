@@ -1,7 +1,5 @@
 # MSAL Angular documentation
 
-> **Support policy:** MSAL Angular v6 is current and v5 is in maintenance; both major versions are supported. Use v6 for Angular 22 and v5 for Angular 19, 20, or 21. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** We recommend updating and patching to the latest release of the compatible supported major. Fixes, including security fixes, are provided for both supported majors, not for unsupported versions. See the [version support policy](../README.md#version-support).
-
 [All MSAL.js documentation](../../../docs/README.md) | [Package overview and installation](../README.md)
 
 MSAL Angular wraps MSAL Browser. Use these guides for Angular integration and the [Browser index](../../msal-browser/docs/README.md) for shared authentication concepts.

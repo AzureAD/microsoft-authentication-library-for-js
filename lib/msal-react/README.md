@@ -40,7 +40,7 @@ The `@azure/msal-react` package described by the code in this folder uses the [`
 
 ## Version Support
 
-Only the latest MSAL React major version is supported; support is not restricted to its latest patch release. Earlier major versions no longer receive backported fixes, including security fixes. We recommend updating and patching to the latest release of the latest major version as soon as you are able. See the [repository-wide version support policy](../../README.md#library-version-support-status).
+Only the latest MSAL React major version is supported and earlier major versions no longer receive backported fixes. We recommend updating and patching to the latest release of the latest major version as soon as you are able. See the [repository-wide version support policy](../../README.md#library-version-support-status).
 
 | MSAL React version | MSAL support status                 | Compatible React versions |
 | ------------------ | ----------------------------------- | ------------------------- |

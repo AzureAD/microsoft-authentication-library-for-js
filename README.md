@@ -48,7 +48,7 @@ We recommend that developers update and patch to the latest release of the lates
 | ~~@azure/msal-angularjs~~ | Fully Deprecated |
 
 **Disambiguation:**
-- Support applies to the major versions in the table above, not only to their latest patch releases. Updating to the latest release is our recommendation.
+- Support applies to the major versions in the table above. Updating to the latest release is our recommendation.
 - Framework and runtime support schedules (such as Node.js LTS) do not automatically extend support for older MSAL.js library versions.
 - Most supported packages were brought up to version parity at `v5`. Packages may release later major versions independently when package-specific breaking changes are required.
 

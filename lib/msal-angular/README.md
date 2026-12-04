@@ -1,7 +1,5 @@
 # Microsoft Authentication Library for Angular
 
-> **Support policy:** `@azure/msal-angular` v6 is current and v5 is in maintenance; both major versions are supported. Use v6 for Angular 22 and v5 for Angular 19, 20, or 21. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** We recommend updating and patching to the latest release of the supported major compatible with your Angular framework. Fixes, including security fixes, are provided for both supported majors, not for unsupported versions. Older documentation, samples, and migration guides do not imply continued support for unsupported versions.
-
 **Documentation:** [Browse MSAL Angular guides](./docs/README.md).
 
 ![npm (scoped)](https://img.shields.io/npm/v/@azure/msal-angular)
@@ -47,8 +45,6 @@ The current `@azure/msal-angular` library improves upon the previous version and
 - [Configuration](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-angular/docs/configuration.md)
 
 ## Version Support
-
-MSAL Angular v6 is current and v5 is in maintenance; both major versions are supported. Support is not restricted to their latest patch releases. v6 requires Angular 22, so v5 remains supported for applications using earlier Angular versions, including versions still supported by the Angular team. See the [repository-wide version support policy](../../README.md#library-version-support-status).
 
 We recommend updating and patching to the latest release of the compatible supported MSAL Angular major. Framework compatibility below does not extend the Angular team's own support window; consult the [official Angular support schedule](https://angular.dev/reference/releases#actively-supported-versions) and use an upstream-supported Angular version.
 
