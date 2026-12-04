@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796415482128,
+  "lastUpdate": 1796424966503,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25595,6 +25595,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.76%",
             "unit": "ops/sec",
             "extra": "221 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "joarroyo@microsoft.com",
+            "name": "Jo Arroyo",
+            "username": "jo-arroyo"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "54f90e66f2979b2eb8fa887df75f8f681341b273",
+          "message": "Clarify MSAL.js major-version support and upgrade recommendations (#9033)\n\n## Summary\n\n- Define support by major-version release lines, not by whether an\napplication uses the latest patch. Recommend updating and patching to\nthe latest release of the latest major version as soon as possible.\n- Simplify the main README without an Angular exception callout; retain\nthe support matrix identifying supported major versions.\n- Keep MSAL Angular v6 Current and v5 In maintenance. Both major\nversions remain supported for framework compatibility. Angular v4 and\nbelow are deprecated, unsupported, and must not be used for security\nreasons.\n- Use Active development for current Node and React majors, and retain\nevery historical framework/runtime compatibility row with older\nunsupported majors marked Unsupported.\n- Provide fixes, including security fixes, for supported major versions,\nnot unsupported versions. Align the security policy, documentation\nindexes, contributor guidance, and AI-agent instructions.\n- Recommend migrations to the latest major release and upgrading to MSAL\nAngular v6 with Angular 22 as soon as possible. Clarify that v5\nmaintenance is very minimal. Remove obsolete v1 overview, documentation,\nand sample pointers while retaining historical compatibility rows and\nmigration guides.\n- Correct stale documentation and sample links found in touched README\nfiles.\n\n## Validation\n\n- Preserved all 16 original Angular, Node, and React compatibility rows\nand version lists; verified the requested Current, In maintenance,\nActive development, and Unsupported labels.\n- Verified all 10 submitted review suggestions were applied exactly,\nwith trailing whitespace normalized.\n- Verified 91 internal links and heading anchors in the three updated\nAngular Markdown files after the latest review changes; no stale links\ntarget the removed v1 samples heading.\n- Verified all four Angular migration/maintenance review requests and\nretained all seven historical Angular compatibility rows.\n- Checked that no latest-stable-release-only support restrictions remain\nin the changed documentation.\n- `git diff --check` passed.\n- Documentation only; no runtime code, dependency, or package-version\nchanges. Builds and unit tests are not applicable.\n\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: docs\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCopilot-Session: 35648ba1-3e28-4955-b0e9-52b4d918157a",
+          "timestamp": "2026-12-04T22:47:09Z",
+          "tree_id": "b09a6f5042a7120aaeb426c22ed4c15c9411ec6d",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/54f90e66f2979b2eb8fa887df75f8f681341b273"
+        },
+        "date": 1796424963736,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 681342,
+            "range": "±1.52%",
+            "unit": "ops/sec",
+            "extra": "232 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 653734,
+            "range": "±1.29%",
+            "unit": "ops/sec",
+            "extra": "220 samples"
           }
         ]
       }
