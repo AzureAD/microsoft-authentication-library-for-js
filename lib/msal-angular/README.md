@@ -1,5 +1,7 @@
 # Microsoft Authentication Library for Angular
 
+> **Support policy:** `@azure/msal-angular` v6 is the current supported major version; v5 is the long-term support (LTS) version. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** Upgrade existing applications to v6 (recommended) or v5 LTS. Older documentation, samples, and migration guides do not imply continued support for those versions.
+
 **Documentation:** [Browse MSAL Angular guides](./docs/README.md).
 
 ![npm (scoped)](https://img.shields.io/npm/v/@azure/msal-angular)
@@ -30,7 +32,7 @@
 
 MSAL for Angular enables Angular web applications to authenticate users using [Azure AD](https://docs.microsoft.com/azure/active-directory/develop/v2-overview) work and school accounts (AAD), Microsoft personal accounts (MSA) and social identity providers like Facebook, Google, LinkedIn, Microsoft accounts, etc. through [Azure AD B2C](https://docs.microsoft.com/azure/active-directory-b2c/active-directory-b2c-overview#identity-providers) service. It also enables your app to get tokens to access [Microsoft Cloud](https://www.microsoft.com/enterprise) services such as [Microsoft Graph](https://graph.microsoft.io).
 
-The `@azure/msal-angular` package described by the code in this folder wraps the [`@azure/msal-browser` package](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser) and uses it as a peer dependency to enable authentication in Angular Web Applications without backend servers. This version of the library uses the OAuth 2.0 Authorization Code Flow with PKCE. To read more about this protocol, as well as the differences between implicit flow and authorization code flow, see the description provided by [@azure/msal-browser](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser#implicit-flow-vs-authorization-code-flow-with-pkce). If you are looking for the version of the library that uses the implicit flow, please see the [MSAL Angular v1 library](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-angular-v1/lib/msal-angular).
+The `@azure/msal-angular` package described by the code in this folder wraps the [`@azure/msal-browser` package](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser) and uses it as a peer dependency to enable authentication in Angular Web Applications without backend servers. This version of the library uses the OAuth 2.0 Authorization Code Flow with PKCE. To read more about this protocol, as well as the differences between implicit flow and authorization code flow, see the description provided by [@azure/msal-browser](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser#authorization-code-flow-with-proof-key-for-code-exchange-pkce). The [MSAL Angular v1 library](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-angular-v1/lib/msal-angular) used the implicit flow and is retained for historical reference only; it is unsupported and must not be used.
 
 The current `@azure/msal-angular` library improves upon the previous version and utilizes the authorization code flow. Most features available in the old library will be available in this one, but there are nuances to the authentication flow in both. The latest `@azure/msal-angular` package does NOT support the implicit flow.
 
@@ -46,17 +48,15 @@ The current `@azure/msal-angular` library improves upon the previous version and
 
 ## Version Support
 
-At a minimum, `@azure/msal-angular` will follow the [support schedule of the main Angular project](https://angular.io/guide/releases#support-policy-and-schedule). We may continue to support certain versions of Angular that are not under Active or LTS support from the main Angular project on a version-by-version basis, as defined below.
+Only MSAL Angular v6 (current) and v5 (LTS) are supported. MSAL Angular v4 and all earlier versions are out of support, regardless of the support status of the underlying Angular framework.
 
-| MSAL Angular version | MSAL support status | Supported Angular versions |
-| -------------------- | ------------------- | -------------------------- |
-| MSAL Angular v6      | Active development  | 22                         |
-| MSAL Angular v5      | In maintenance      | 19, 20, 21                 |
-| MSAL Angular v4      | In maintenance      | 15, 16, 17, 18, 19, 20     |
-| MSAL Angular v3      | In maintenance      | 15, 16, 17, 18             |
-| MSAL Angular v2      | In maintenance      | 9, 10, 11, 12, 13, 14      |
-| MSAL Angular v1      | In maintenance      | 6, 7, 8, 9                 |
-| MSAL Angular v0      | Out of support      | 4, 5                       |
+MSAL Angular v6 receives active development and full support. MSAL Angular v5 LTS receives limited support and critical bug fixes, but no new features.
+
+| MSAL Angular version     | MSAL support status        | Supported Angular versions |
+| ------------------------ | -------------------------- | -------------------------- |
+| MSAL Angular v6          | Current                    | 22                         |
+| MSAL Angular v5          | LTS                        | 19, 20, 21                 |
+| MSAL Angular v4 and below | Out of support; do not use | None                       |
 
 ## Prerequisites
 

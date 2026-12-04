@@ -43,6 +43,8 @@ The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/t
 | ~~@azure/msal (msal-core)~~|  | Fully Deprecated |
 | ~~@azure/msal-angularjs~~ |  | Fully Deprecated |
 
+> **MSAL Angular support policy:** `@azure/msal-angular` v6 is the current supported major version; v5 is the long-term support (LTS) version. **All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.** Upgrade existing applications to v6 (recommended) or v5 LTS. Older documentation, samples, and migration guides do not imply continued support for those versions.
+
 **Disambiguation:**
 - The MSAL team provides full support to the current version for each package in the table above.
 - LTS (long-term support) versions will still receive some support and critical bug-fixes but will not ship new features. Our recommendation if you encounter any issues will always be to upgrade to the latest version of the library.
