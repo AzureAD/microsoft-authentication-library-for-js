@@ -27,4 +27,4 @@ MSAL Angular wraps MSAL Browser. Use these guides for Angular integration and th
 - [4.x to 5.x](./v4-v5-upgrade-guide.md).
 - [5.x to 6.x](./v5-v6-upgrade-guide.md).
 
-Older migration guides describe their original versions. Use the current package README for supported Angular versions and the current redirect guide rather than copying legacy bootstrapping examples.
+Older migration guides are historical references only, not recommendations to use unsupported versions. Continue migrations through to the latest release. Use the current package README for framework compatibility and the current redirect guide rather than copying legacy bootstrapping examples.
