@@ -7,5 +7,5 @@ module.exports = {
     },
     preset: "../../e2eTestUtils/jest-puppeteer-utils/jest-preset.js",
     maxWorkers: 1, // Tests share one sample server whose MSAL version can be switched at runtime.
-    testTimeout: 120000, // tests involve CDN version switches + multiple sign-in flows
+    testTimeout: 120000, // tests involve published-version downloads + multiple sign-in flows
 };
