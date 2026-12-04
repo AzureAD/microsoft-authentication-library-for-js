@@ -30,7 +30,7 @@
 
 MSAL for Angular enables Angular web applications to authenticate users using [Azure AD](https://docs.microsoft.com/azure/active-directory/develop/v2-overview) work and school accounts (AAD), Microsoft personal accounts (MSA) and social identity providers like Facebook, Google, LinkedIn, Microsoft accounts, etc. through [Azure AD B2C](https://docs.microsoft.com/azure/active-directory-b2c/active-directory-b2c-overview#identity-providers) service. It also enables your app to get tokens to access [Microsoft Cloud](https://www.microsoft.com/enterprise) services such as [Microsoft Graph](https://graph.microsoft.io).
 
-The `@azure/msal-angular` package described by the code in this folder wraps the [`@azure/msal-browser` package](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser) and uses it as a peer dependency to enable authentication in Angular Web Applications without backend servers. This version of the library uses the OAuth 2.0 Authorization Code Flow with PKCE. To read more about this protocol, as well as the differences between implicit flow and authorization code flow, see the description provided by [@azure/msal-browser](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser#implicit-flow-vs-authorization-code-flow-with-pkce). If you are looking for the version of the library that uses the implicit flow, please see the [MSAL Angular v1 library](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-angular-v1/lib/msal-angular).
+The `@azure/msal-angular` package described by the code in this folder wraps the [`@azure/msal-browser` package](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser) and uses it as a peer dependency to enable authentication in Angular Web Applications without backend servers. This version of the library uses the OAuth 2.0 Authorization Code Flow with PKCE. To read more about this protocol, as well as the differences between implicit flow and authorization code flow, see the description provided by [@azure/msal-browser](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-browser#authorization-code-flow-with-proof-key-for-code-exchange-pkce).
 
 The current `@azure/msal-angular` library improves upon the previous version and utilizes the authorization code flow. Most features available in the old library will be available in this one, but there are nuances to the authentication flow in both. The latest `@azure/msal-angular` package does NOT support the implicit flow.
 
@@ -46,17 +46,19 @@ The current `@azure/msal-angular` library improves upon the previous version and
 
 ## Version Support
 
-At a minimum, `@azure/msal-angular` will follow the [support schedule of the main Angular project](https://angular.io/guide/releases#support-policy-and-schedule). We may continue to support certain versions of Angular that are not under Active or LTS support from the main Angular project on a version-by-version basis, as defined below.
+We recommend upgrading to MSAL Angular v6 and Angular 22 as soon as possible and patching to the latest release. MSAL Angular v5 remains supported for compatibility with Angular 19, 20, and 21, but maintenance is very minimal. Framework compatibility below does not extend the Angular team's own support window; consult the [official Angular support schedule](https://angular.dev/reference/releases#actively-supported-versions) and use an upstream-supported Angular version.
 
-| MSAL Angular version | MSAL support status | Supported Angular versions |
-| -------------------- | ------------------- | -------------------------- |
-| MSAL Angular v6      | Active development  | 22                         |
-| MSAL Angular v5      | In maintenance      | 19, 20, 21                 |
-| MSAL Angular v4      | In maintenance      | 15, 16, 17, 18, 19, 20     |
-| MSAL Angular v3      | In maintenance      | 15, 16, 17, 18             |
-| MSAL Angular v2      | In maintenance      | 9, 10, 11, 12, 13, 14      |
-| MSAL Angular v1      | In maintenance      | 6, 7, 8, 9                 |
-| MSAL Angular v0      | Out of support      | 4, 5                       |
+| MSAL Angular version | MSAL support status                  | Compatible Angular versions |
+| -------------------- | ------------------------------------ | --------------------------- |
+| MSAL Angular v6      | Current                              | 22                          |
+| MSAL Angular v5      | In maintenance                       | 19, 20, 21                  |
+| MSAL Angular v4      | Unsupported; do not use              | 15, 16, 17, 18, 19, 20      |
+| MSAL Angular v3      | Unsupported; do not use              | 15, 16, 17, 18              |
+| MSAL Angular v2      | Unsupported; do not use              | 9, 10, 11, 12, 13, 14       |
+| MSAL Angular v1      | Unsupported; do not use              | 6, 7, 8, 9                  |
+| MSAL Angular v0      | Unsupported; do not use              | 4, 5                        |
+
+Compatibility information for unsupported MSAL Angular versions is retained for historical reference only and does not imply continued support.
 
 ## Prerequisites
 
@@ -93,7 +95,6 @@ Advanced Topics
 1. [Performance](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib/msal-angular/docs/performance.md)
 
 Documentation specifically for MSAL Angular v2 can be found [here](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-lts/lib/msal-angular/docs/v2-docs/).
-Documentation specifically for MSAL Angular v1 can be found [here](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-lts/lib/msal-angular/docs/v1-docs/).
 
 ## Samples
 
@@ -133,13 +134,6 @@ See [here](https://github.com/AzureAD/microsoft-authentication-library-for-js/tr
 - [Angular SPA calling Microsoft Graph via ASP.NET Core web API using on-behalf-of flow](https://github.com/Azure-Samples/ms-identity-javascript-angular-tutorial/tree/main/6-AdvancedScenarios/1-call-api-obo)
 - [Multi-tenant tutorial using MSAL Angular v2](https://github.com/Azure-Samples/ms-identity-javascript-angular-tutorial/tree/main/6-AdvancedScenarios/2-call-api-mt)
 - [Deployment tutorial using Azure App Service and Azure Storage](https://github.com/Azure-Samples/ms-identity-javascript-angular-tutorial/tree/main/4-Deployment)
-
-### MSAL Angular v1 Samples
-
-- [Angular v6](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-angular-v1/samples/msal-angular-samples/angular6-sample-app)
-- [Angular v7](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-angular-v1/samples/msal-angular-samples/angular7-sample-app)
-- [Angular v8](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-angular-v1/samples/msal-angular-samples/angular8-sample-app)
-- [Angular v9](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/msal-angular-v1/samples/msal-angular-samples/angular9-sample-app)
 
 ## Build and running tests
 
