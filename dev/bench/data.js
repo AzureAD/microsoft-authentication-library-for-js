@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796412580786,
+  "lastUpdate": 1796415482128,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25557,6 +25557,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.87%",
             "unit": "ops/sec",
             "extra": "226 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "lalima.sharda@gmail.com",
+            "name": "Lalima Sharda",
+            "username": "lalimasharda"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "70dc77357d6cd6682e2e899963b0c2f160085329",
+          "message": "AB#3688372: [Seq 10] E4: Nested App Authentication + Keep Me Signed In + Encrypted Authorize Response e2e test (#8953)\n\n## Summary\n\nExtend the existing `naa-ear.spec.ts` scenario to cover NAA + KMSI + EAR\nwithout adding another spec. The test reuses the shared NAA/KMSI\nhelpers, verifies KMSI claims and EAR decryption, restarts the\npersistent browser profile, and confirms that the same account continues\nsilently through both `acquireTokenSilent` and `ssoSilent` without\nanother EAR exchange.\n\nStrengthen the Express Platform Broker + KMSI restart scenario by\nverifying the exact redirect and restored `ssoSilent` results through\nsanitized application output. The test validates broker provenance,\naccount continuity, token-store state, and account-cache continuity\nwithout importing or observing the MSAL instance directly.\n\n## Implements\n\n- AB#3688372 - [Seq 10] E4: Nested App Authentication + Keep Me Signed\nIn + Encrypted Authorize Response e2e test\n\n## How to validate\n\nValidation after merging the latest `dev`:\n\n- `npm run test:e2e:ear --workspace=nested-auth-app-sample --\n--runInBand` - 1/1 passed\n- `npm run test:e2e:kmsi --workspace=nested-auth-app-sample --\n--runInBand` - 5/5 passed\n- `npm run test:e2e:platform-broker-kmsi -- --runInBand` from\n`samples/msal-browser-samples/ExpressSample` - 1/1 passed with real WAM\n- NestedAuthAppSample TypeScript check passed\n- Express Platform Broker test TypeScript validation passed with\nTypeScript 5.9 and `--target es2015 --skipLibCheck`\n- Prettier validation passed\n- `git diff --check` passed\n\nThe Express Platform Broker + KMSI suite requires Windows, BrowserCore\nplatform authentication, Chrome for Testing, the Microsoft SSO\nextension, and a WAM account whose returned token contains a KMSI\nsign-in-state claim.\n\nThe repository's default Express TypeScript check remains blocked by the\nexisting TypeScript 4.9 / installed Zod declaration incompatibility.\n\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: test\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#3688372\n<!-- END pr-telemetry -->\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCopilot-Session: 7155fa61-5730-4d8d-9553-a89e8768e478\nCopilot-Session: 0718c093-43d9-4fbe-88d2-1e0137b606e2",
+          "timestamp": "2026-12-04T20:08:31Z",
+          "tree_id": "d184bf3fb59f5622898986c489e1ede7ea4d3a94",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/70dc77357d6cd6682e2e899963b0c2f160085329"
+        },
+        "date": 1796415478543,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 478730,
+            "range": "±0.98%",
+            "unit": "ops/sec",
+            "extra": "228 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 484701,
+            "range": "±0.76%",
+            "unit": "ops/sec",
+            "extra": "221 samples"
           }
         ]
       }
