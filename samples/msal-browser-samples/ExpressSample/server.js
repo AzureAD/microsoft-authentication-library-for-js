@@ -8,7 +8,12 @@ const exphbs = require('express-handlebars');
 const path = require('path');
 const { exec } = require('child_process');
 const { promisify } = require('util');
+const { getPublishedVersion, isValidVersion } = require('./published-versions');
 require('dotenv').config();
+
+if (process.env.MSAL_NPM_INSTALL_REGISTRY) {
+    process.env.NPM_CONFIG_REGISTRY = process.env.MSAL_NPM_INSTALL_REGISTRY;
+}
 
 const execAsync = promisify(exec);
 
@@ -58,20 +63,21 @@ let availableVersions = {
     },
     'latest': {
         name: 'Latest',
-        path: 'https://cdn.jsdelivr.net/npm/@azure/msal-browser@latest/lib/msal-browser.min.js',
+        path: '/lib/msal-browser-versions/latest/msal-browser.min.js',
         description: 'Latest stable release from NPM'
     },
     'latest-v4': {
         name: 'Latest v4.x',
-        path: 'https://cdn.jsdelivr.net/npm/@azure/msal-browser@4/lib/msal-browser.min.js',
+        path: '/lib/msal-browser-versions/4/msal-browser.min.js',
         description: 'Latest stable release from NPM'
     },
     'latest-v3': {
         name: 'Latest v3.x',
-        path: 'https://cdn.jsdelivr.net/npm/@azure/msal-browser@3/lib/msal-browser.min.js',
+        path: '/lib/msal-browser-versions/3/msal-browser.min.js',
         description: 'Latest version of previous major (v3.x)'
     }
 };
+let currentVersionInfo = availableVersions[currentMsalVersion];
 
 // Cache for version info to avoid excessive NPM calls
 let versionCache = {
@@ -129,6 +135,15 @@ async function fetchLatestVersion(versionRange = 'latest') {
     }
 }
 
+function getPublishedVersionInfo(versionKey, version) {
+    const label = versionKey === 'latest' ? 'Latest' : `Latest v${version.split('.')[0]}.x`;
+    return {
+        ...availableVersions[versionKey],
+        name: `${label} (v${version})`,
+        path: `/lib/msal-browser-versions/${version}/msal-browser.min.js`
+    };
+}
+
 // Function to update version descriptions with actual version numbers
 async function updateVersionDescriptions() {
     try {
@@ -140,24 +155,21 @@ async function updateVersionDescriptions() {
 
         if (latestVersion) {
             availableVersions.latest = {
-                ...availableVersions.latest,
-                name: `Latest (v${latestVersion})`,
+                ...getPublishedVersionInfo('latest', latestVersion),
                 description: `Latest stable release from NPM`
             };
         }
 
         if (latest4xVersion) {
             availableVersions['latest-v4'] = {
-                ...availableVersions['latest-v4'],
-                name: `Latest v4.x (v${latest4xVersion})`,
+                ...getPublishedVersionInfo('latest-v4', latest4xVersion),
                 description: `Latest version of v4`
             };
         }
 
         if (latest3xVersion) {
             availableVersions['latest-v3'] = {
-                ...availableVersions['latest-v3'],
-                name: `Latest v3.x (v${latest3xVersion})`,
+                ...getPublishedVersionInfo('latest-v3', latest3xVersion),
                 description: `Latest version of v3`
             };
         }
@@ -176,11 +188,33 @@ async function updateVersionDescriptions() {
 // Initialize version descriptions on startup
 updateVersionDescriptions();
 
+app.get('/lib/msal-browser-versions/:version/msal-browser.min.js', async (req, res) => {
+    const aliases = { latest: 'latest', '4': 'latest-v4', '3': 'latest-v3' };
+    const requestedVersion = req.params.version;
+    if (!Object.hasOwn(aliases, requestedVersion) && !isValidVersion(requestedVersion)) {
+        return res.status(400).send('Invalid MSAL Browser version.');
+    }
+
+    try {
+        const version = Object.hasOwn(aliases, requestedVersion)
+            ? await fetchLatestVersion(aliases[requestedVersion])
+            : requestedVersion;
+        const bundle = await getPublishedVersion(version);
+        res.type('application/javascript').send(bundle);
+    } catch (error) {
+        console.error('Failed to load MSAL Browser %s:', requestedVersion, error.message);
+        res.status(502).send('Failed to download MSAL Browser from the configured npm registry.');
+    }
+});
+
 function getCurrentVersionInfo() {
     return {
         current: currentMsalVersion,
-        info: availableVersions[currentMsalVersion] || availableVersions['local'],
-        available: availableVersions
+        info: currentVersionInfo,
+        available: {
+            ...availableVersions,
+            [currentMsalVersion]: currentVersionInfo
+        }
     };
 }
 
@@ -254,28 +288,19 @@ app.post('/api/version/refresh', async (req, res) => {
     }
 });
 
-// Function to validate if a version exists on NPM
-async function validateVersionExists(version) {
-    try {
-        const { stdout } = await execAsync(`npm view @azure/msal-browser@${version} version --silent`);
-        return stdout.trim() === version;
-    } catch (error) {
-        return false;
-    }
-}
-
 // API endpoint to switch MSAL version
 app.post('/api/version/switch', express.json(), async (req, res) => {
     const { version, customVersion } = req.body;
 
     let targetVersion = version;
+    let selectedVersion = Object.hasOwn(availableVersions, version) ? availableVersions[version] : undefined;
     const previousVersion = currentMsalVersion; // Store previous version for rollback
+    const previousVersionInfo = currentVersionInfo;
 
     // Handle custom version input
     if (version === 'custom' && customVersion) {
         // Validate custom version format (basic semver check)
-        const versionRegex = /^(\d+)\.(\d+)\.(\d+)(-[a-zA-Z0-9.-]+)?$/;
-        if (!versionRegex.test(customVersion)) {
+        if (!isValidVersion(customVersion)) {
             return res.status(400).json({
                 error: 'Invalid version format',
                 message: `The version "${customVersion}" is not a valid semantic version format.`,
@@ -285,31 +310,19 @@ app.post('/api/version/switch', express.json(), async (req, res) => {
             });
         }
 
-        // Check if the version exists on NPM
-        const versionExists = await validateVersionExists(customVersion);
-        if (!versionExists) {
-            return res.status(404).json({
-                error: 'Version not found',
-                message: `MSAL Browser version "${customVersion}" does not exist on NPM.`,
-                previousVersion: previousVersion,
-                suggestion: 'Please verify the version number exists on NPM and try again.',
-                npmLink: `https://www.npmjs.com/package/@azure/msal-browser?activeTab=versions`
-            });
-        }
-
         // Create a dynamic version entry for the custom version
         const customVersionKey = `custom-${customVersion}`;
-        availableVersions[customVersionKey] = {
+        selectedVersion = {
             name: `MSAL v${customVersion}`,
-            path: `https://cdn.jsdelivr.net/npm/@azure/msal-browser@${customVersion}/lib/msal-browser.min.js`,
-            description: `Custom version v${customVersion} from CDN`,
+            path: `/lib/msal-browser-versions/${customVersion}/msal-browser.min.js`,
+            description: `Custom version v${customVersion} from NPM`,
             isCustom: true
         };
 
         targetVersion = customVersionKey;
     }
 
-    if (!targetVersion || (!availableVersions[targetVersion] && targetVersion !== 'custom')) {
+    if (!selectedVersion) {
         return res.status(400).json({
             error: 'Invalid version specified',
             message: 'The requested version is not available.',
@@ -319,12 +332,35 @@ app.post('/api/version/switch', express.json(), async (req, res) => {
         });
     }
 
+    if (targetVersion !== 'local' && targetVersion !== 'local-debug') {
+        try {
+            const publishedVersion = targetVersion.startsWith('custom-')
+                ? targetVersion.slice('custom-'.length)
+                : await fetchLatestVersion(targetVersion);
+            await getPublishedVersion(publishedVersion);
+            if (!targetVersion.startsWith('custom-')) {
+                selectedVersion = getPublishedVersionInfo(targetVersion, publishedVersion);
+            }
+        } catch (error) {
+            console.error('Failed to prepare MSAL Browser %s:', targetVersion, error.message);
+            const notFound = /\bE404\b/.test(error.stderr || '');
+            return res.status(notFound ? 404 : 502).json({
+                error: notFound ? 'Version not found' : 'Failed to download MSAL Browser',
+                message: `Unable to load "${targetVersion}" from the configured npm registry.`,
+                previousVersion: previousVersion,
+                suggestion: 'Check the version, npm registry access and credentials, then retry.'
+            });
+        }
+    }
+
+    availableVersions[targetVersion] = selectedVersion;
     currentMsalVersion = targetVersion;
+    currentVersionInfo = selectedVersion;
 
     res.json({
         success: true,
         message: `Switched from ${previousVersion} to ${targetVersion}`,
-        previous: availableVersions[previousVersion],
+        previous: previousVersionInfo,
         current: availableVersions[targetVersion],
         version: getCurrentVersionInfo()
     });
