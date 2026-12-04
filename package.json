@@ -69,5 +69,10 @@
         "samples/msal-react-samples/*",
         "samples/msal-node-samples/*",
         "regression-tests/msal-node/client-credential"
-    ]
+    ],
+    "allowScripts": {
+        "@azure/msal-node-runtime": true,
+        "keytar": true,
+        "unrs-resolver": true
+    }
 }
