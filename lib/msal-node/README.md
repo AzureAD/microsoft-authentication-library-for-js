@@ -89,7 +89,7 @@ npm install @azure/msal-node
 
 ## Node Version Support
 
-Only the latest stable release of the latest MSAL Node major version is supported. Earlier MSAL Node versions no longer receive backported fixes, including security fixes. Update and patch to the latest stable release as soon as you are able. See the [repository-wide version support policy](../../README.md#library-version-support-status).
+Only the latest MSAL Node major version is supported; support is not restricted to its latest patch release. Earlier major versions no longer receive backported fixes, including security fixes. We recommend updating and patching to the latest release of the latest major version as soon as you are able. See the [repository-wide version support policy](../../README.md#library-version-support-status).
 
 MSAL Node will follow the [Long Term Support (LTS) schedule of the Node.js project](https://nodejs.org/about/releases/). Our support plan is as follows.
 
@@ -101,7 +101,7 @@ The current supported MSAL Node release:
 
 | MSAL Node version | MSAL support status                 | Compatible Node versions |
 | ----------------- | ----------------------------------- | ------------------------ |
-| 7.x.x             | Current; latest stable release only | 20, 22, 24               |
+| 7.x.x             | Active development                  | 20, 22, 24               |
 | 6.x.x             | Unsupported                         | 20, 22, 24               |
 | 5.x.x             | Unsupported                         | 20, 22, 24               |
 | 3.x.x             | Unsupported                         | 16, 18, 20, 22, 24       |

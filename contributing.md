@@ -18,7 +18,7 @@ $ cd microsoft-authentication-library-for-js
 $ git remote add upstream git@github.com:AzureAD/microsoft-authentication-library-for-js.git
 ```
 
-**All new features and bug fixes for the latest major versions must target the `dev` branch.** Only the latest stable release of the latest major version of each MSAL.js library is officially supported, except MSAL Angular: the latest stable v5 and v6 releases are both supported for framework compatibility.
+**All new features and bug fixes for the latest major versions must target the `dev` branch.** Support applies to major-version release lines, not only to their latest patch releases. The latest major version of each MSAL.js library is supported; MSAL Angular v6 is current and v5 is in maintenance, and both are supported for framework compatibility.
 
 Fixes, including security fixes, are provided only for explicitly supported major versions, including both MSAL Angular v5 and v6. Fixes will not be backported to unsupported versions. No other older major release lines receive LTS or maintenance support; existing branches with `lts` in their names are historical references only. See the [library version support policy](./README.md#library-version-support-status).
 

@@ -2,10 +2,10 @@
 
 ## Version Support Policy
 
-- The latest stable `@azure/msal-angular` v5 and v6 releases are both supported. Use v6 for Angular 22 and v5 for Angular 19, 20, or 21; v6 cannot be used with those earlier Angular versions.
+- `@azure/msal-angular` v6 is current and v5 is in maintenance; both major versions are supported, not only their latest patch releases. Use v6 for Angular 22 and v5 for Angular 19, 20, or 21; v6 cannot be used with those earlier Angular versions.
 - Fixes, including security fixes, are provided for both supported majors, not for unsupported versions.
 - All versions v4 and below are deprecated, no longer supported, and must not be used for security reasons.
-- Do not recommend, install, or generate new integrations targeting v4 or earlier. When updating an existing integration, migrate it to the latest stable v5 or v6 release compatible with the application's Angular framework.
+- Do not recommend, install, or generate new integrations targeting v4 or earlier. When updating an existing integration, migrate it to v5 or v6 as compatible with the application's Angular framework, and recommend patching to the latest release.
 - Older documentation, samples, and migration guides are historical references, not evidence of continued support. Continue migrations through to a supported version.
 
 ## Supported Environments

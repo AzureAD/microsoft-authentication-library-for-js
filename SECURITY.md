@@ -2,7 +2,9 @@
 
 ## Supported versions
 
-**Only the latest stable release of the latest major version of each MSAL.js library is officially supported, with an explicit exception for MSAL Angular: the latest stable v5 and v6 releases are both supported.** v6 requires Angular 22; v5 remains supported for compatibility with Angular 19, 20, and 21. We recommend updating and patching to the latest stable release of a supported major version as soon as you are able to stay current with security updates. Unsupported versions and their dependencies can contain security vulnerabilities.
+**Support applies to major-version release lines, not only to their latest patch releases.** We support the latest major version of each MSAL.js library. MSAL Angular v6 is current and v5 is in maintenance; both are supported for framework compatibility. v6 requires Angular 22, while v5 is compatible with Angular 19, 20, and 21.
+
+We recommend that developers update and patch to the latest release of the latest major version as soon as they are able to stay current with security updates. Angular applications should use the latest release of the supported major compatible with their Angular framework. Unsupported versions and their dependencies can contain security vulnerabilities.
 
 **Fixes, including security fixes, are provided only for explicitly supported major versions, including both MSAL Angular v5 and v6. Fixes will not be backported to unsupported versions.** No other older major release lines receive LTS or maintenance support. Older documentation, samples, migration guides, and branches with `lts` in their names are historical references, not commitments to continued support.
 
