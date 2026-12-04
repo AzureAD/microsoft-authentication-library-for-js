@@ -1,8 +1,18 @@
 # Change Log - @azure/msal-node-extensions
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 04 Dec 2026 01:03:11 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.6.5
+
+Fri, 04 Dec 2026 01:03:11 GMT
+
+### Patches
+
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Use node-gyp 13 to support Visual Studio 2026 and document contributor build requirements without changing supported application runtimes. [#8992](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8992) (hemoral@microsoft.com)
+- Bump @azure/msal-common to v16.18.1
 
 ## 5.6.4
 

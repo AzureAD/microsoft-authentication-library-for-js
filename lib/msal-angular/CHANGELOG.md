@@ -1,8 +1,18 @@
 # Change Log - @azure/msal-angular
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 04 Dec 2026 01:03:11 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 6.4.1
+
+Fri, 04 Dec 2026 01:03:11 GMT
+
+### Patches
+
+- Align Angular build tooling with the public 3P tooling update [#2](https://msft.ghe.com/security/msal-javascript/pull/2) (223556219+Copilot@users.noreply.github.com)
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Bump @azure/msal-browser to v5.31.1
 
 ## 6.4.0
 
@@ -1236,7 +1246,7 @@ Stable release of MSAL Angular v1. See beta versions below for complete list of 
 Fixes issues related to support for Angular 9 and Ivy.
 
 - Library is now built using the Angular 9 CLI and `ng-packagr`. (#1323)
-- Angular 9 sample now available in the [samples folder](../../samples/angular9-sample-app/). (#1312)
+- Angular 9 sample now available in the samples folder. (#1312)
 - `MSAL_CONFIG` and `MSAL_CONFIG_ANGULAR` available from the package's main export. (#1323)
 - Removes the `WindowWrapper` class. (#1323)
 

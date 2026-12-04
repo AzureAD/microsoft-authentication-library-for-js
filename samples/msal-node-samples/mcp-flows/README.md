@@ -1,6 +1,6 @@
 # MSAL Node Sample: MCP Flows
 
-This sample application demonstrates how to use MSAL Node for MCP applications. It shows how to acquire tokens scoped to a specific `resource` using the authorization code flow and silent token acquisition. For a full explanation of MCP flows, see the [MCP documentation](../../lib/msal-node/docs/mcp.md).
+This sample application demonstrates how to use MSAL Node for MCP applications. It shows how to acquire tokens scoped to a specific `resource` using the authorization code flow and silent token acquisition. For a full explanation of MCP flows, see the [MCP documentation](../../../lib/msal-node/docs/mcp.md).
 
 ### How is this scenario used?
 

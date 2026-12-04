@@ -2,6 +2,33 @@
   "name": "@azure/msal-node-extensions",
   "entries": [
     {
+      "date": "Fri, 04 Dec 2026 01:03:11 GMT",
+      "version": "5.6.5",
+      "tag": "@azure/msal-node-extensions_v5.6.5",
+      "comments": {
+        "patch": [
+          {
+            "author": "shylasummers@microsoft.com",
+            "package": "@azure/msal-node-extensions",
+            "commit": "4e68f2f4d05f691a19de4002e57183cbd9e9e424",
+            "comment": "Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)"
+          },
+          {
+            "author": "hemoral@microsoft.com",
+            "package": "@azure/msal-node-extensions",
+            "commit": "b85b195edb245c53a3361844d86c0c9bcff93912",
+            "comment": "Use node-gyp 13 to support Visual Studio 2026 and document contributor build requirements without changing supported application runtimes. [#8992](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8992)"
+          },
+          {
+            "author": "beachball",
+            "package": "@azure/msal-node-extensions",
+            "comment": "Bump @azure/msal-common to v16.18.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 02 Dec 2026 00:30:54 GMT",
       "version": "5.6.4",
       "tag": "@azure/msal-node-extensions_v5.6.4",
