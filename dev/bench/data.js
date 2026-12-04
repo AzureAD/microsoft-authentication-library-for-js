@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796424966503,
+  "lastUpdate": 1796427796936,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25633,6 +25633,44 @@ window.BENCHMARK_DATA = {
             "range": "±1.29%",
             "unit": "ops/sec",
             "extra": "220 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "joarroyo@microsoft.com",
+            "name": "Jo Arroyo",
+            "username": "jo-arroyo"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "08bf7ffffcfe642fc6f6534869c7536de532e6d3",
+          "message": "Update vulnerable Engine.IO, WebSocket, and proxy tooling dependencies (#9036)\n\n## Summary\n\nApply compatible, lockfile-only tooling updates without adding or\nchanging overrides:\n\n- `engine.io`: 6.6.10 -> 6.6.13 (CVE-2026-137200).\n- `ws`: vulnerable v8 copies -> 8.23.1; v7 copy -> 7.5.14\n(CVE-2026-140009).\n- `socket.io-adapter`: 2.5.8 -> 2.5.9 so its existing ws dependency\nrange accepts the patched release.\n- `http-proxy-middleware`: webpack-dev-server v5 copy 2.0.10 -> 2.0.12,\nplus the compatible webpack-dev-server v6 copy -> 4.2.2.\n\nNo manifest, library source, API, or lockfile-schema changes. No\nunrelated package-version updates; two additional nested dependencies\nare required by the patched proxy middleware.\n\n## Validation\n\nPassed locally on Node 22.22.3:\n\n- Clean `npm ci --ignore-scripts --no-audit --fund=false`, with\nunchanged lockfile.\n- Runtime smoke tests: ws v7 echo; Engine.IO handshake and ws v8 message\nround trip; HTTP and WebSocket proxying through both updated middleware\nmajor lines.\n- webpack-dev-server v5 and v6 startup, compilation, asset serving, and\nshutdown.\n- Patched version-floor checks for every Engine.IO/ws copy and the\nupdated proxy copies.\n- Existing overrides unchanged.\n- Prettier check for package-lock.json and `git diff --check`.\n\nLockfile normalized with npm 12.2.3 to avoid unrelated npm 10 metadata\nchurn; lockfileVersion remains 3. Installed package versions used for\nthe smoke tests match the final lockfile.\n\nFull library build/test validation is not complete: the attempted\nshared-library build emitted Rollup bundles but did not exit and was\nstopped. Keeping this PR draft pending CI validation. Scanner\nconfirmation is still required.\n\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: security\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCopilot-Session: ada07a8c-e4b1-4f06-a52e-92818b3f1d26",
+          "timestamp": "2026-12-04T23:33:52Z",
+          "tree_id": "c95d11aab9d417823bd5e49a2eae75253c0756f2",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/08bf7ffffcfe642fc6f6534869c7536de532e6d3"
+        },
+        "date": 1796427793122,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 563763,
+            "range": "±1.13%",
+            "unit": "ops/sec",
+            "extra": "233 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 530908,
+            "range": "±0.87%",
+            "unit": "ops/sec",
+            "extra": "223 samples"
           }
         ]
       }
