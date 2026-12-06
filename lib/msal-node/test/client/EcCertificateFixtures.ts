@@ -132,6 +132,11 @@ function certificate(
     );
 }
 
+/** Wraps an ephemeral subject key in a certificate issued by the fixture RSA CA. */
+export function rsaIssuedCertificate(subjectKey: string): string {
+    return certificate(subjectKey, key("rsa-issuer"), "leaf", "RSA issuer");
+}
+
 function derValue(element: Buffer): Buffer {
     const count = element[1] < 0x80 ? 0 : element[1] & 0x7f;
     return element.subarray(2 + count);

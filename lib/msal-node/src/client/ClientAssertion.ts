@@ -4,7 +4,13 @@
  */
 
 import jwt from "jsonwebtoken";
-import { createHash, createPrivateKey, X509Certificate } from "node:crypto";
+import {
+    createHash,
+    createPrivateKey,
+    KeyObject,
+    sign,
+    X509Certificate,
+} from "node:crypto";
 import {
     TimeUtils,
     createClientAuthError,
@@ -67,8 +73,8 @@ function oid(data: Buffer, element: DerElement): string {
     return data.subarray(element.start, element.end).toString("hex");
 }
 
-/** Rejects explicit EC parameters in the supplied private key PEM. */
-function hasNamedCurveParameters(pem: string): boolean {
+/** Finds the first PKCS#8 or SEC1 key, allowing a PEM preamble. */
+function privateKeyDer(pem: string): { pkcs8: boolean; der: Buffer } | null {
     const normalized = pem.startsWith("\uFEFF") ? pem.slice(1) : pem;
     const lines = normalized.split("\n").map((line) => line.trimEnd());
     const begin = lines.findIndex(
@@ -77,7 +83,7 @@ function hasNamedCurveParameters(pem: string): boolean {
             line === "-----BEGIN EC PRIVATE KEY-----"
     );
     if (begin < 0) {
-        return false;
+        return null;
     }
     const pkcs8 = lines[begin] === "-----BEGIN PRIVATE KEY-----";
     const end = lines.indexOf(
@@ -85,9 +91,21 @@ function hasNamedCurveParameters(pem: string): boolean {
         begin + 1
     );
     if (end < 0) {
+        return null;
+    }
+    return {
+        pkcs8,
+        der: Buffer.from(lines.slice(begin + 1, end).join(""), "base64"),
+    };
+}
+
+/** Rejects explicit EC parameters in the supplied private key PEM. */
+function hasNamedCurveParameters(pem: string): boolean {
+    const encoded = privateKeyDer(pem);
+    if (!encoded) {
         return false;
     }
-    const der = Buffer.from(lines.slice(begin + 1, end).join(""), "base64");
+    const { der, pkcs8 } = encoded;
     const root = readDer(der, 0, der.length);
     const fields = children(der, root);
     if (root.tag !== 0x30 || root.end !== der.length) {
@@ -104,9 +122,11 @@ function hasNamedCurveParameters(pem: string): boolean {
     );
 }
 
-/** Resolves the subject curve and signing KeyUsage from the leaf certificate. */
-function certificateCurveAndUsage(cert: X509Certificate): string {
-    const der = cert.raw;
+/** Reads the subject AlgorithmIdentifier, independently of the issuer. */
+function certificateFields(der: Buffer): {
+    fields: DerElement[];
+    algorithm: DerElement[];
+} {
     const outer = readDer(der, 0, der.length);
     if (outer.tag !== 0x30 || outer.end !== der.length) {
         throw new Error("Invalid X.509 certificate DER");
@@ -122,6 +142,34 @@ function certificateCurveAndUsage(cert: X509Certificate): string {
         throw new Error("Invalid X.509 public key");
     }
     const algorithm = children(der, children(der, spki)[0]);
+    return { fields, algorithm };
+}
+
+const mlDsaOids: Record<string, string> = {
+    "608648016503040311": "ML-DSA-44",
+    "608648016503040312": "ML-DSA-65",
+    "608648016503040313": "ML-DSA-87",
+};
+
+/** Identifies ML-DSA even if the native provider cannot import the PKCS#8 key. */
+function isMlDsaPrivateKey(pem: string): boolean {
+    try {
+        const encoded = privateKeyDer(pem);
+        if (!encoded?.pkcs8) {
+            return false;
+        }
+        const { der } = encoded;
+        const fields = children(der, readDer(der, 0, der.length));
+        return !!mlDsaOids[oid(der, children(der, fields[1])[0])];
+    } catch {
+        return false;
+    }
+}
+
+/** Resolves the subject curve and signing KeyUsage from the leaf certificate. */
+function certificateCurveAndUsage(cert: X509Certificate): string {
+    const der = cert.raw;
+    const { fields, algorithm } = certificateFields(der);
     if (oid(der, algorithm[0]) !== "2a8648ce3d0201") {
         throw new Error("EC certificate must have an EC subject public key");
     }
@@ -178,6 +226,7 @@ export class ClientAssertion {
     private jwtAudience: string;
     private publicCertificate: Array<string>;
     private ecAlgorithm?: string;
+    private mlDsa?: { algorithm: string; key: KeyObject };
 
     /**
      * Initialize the ClientAssertion class from the clientAssertion passed by the user
@@ -209,7 +258,7 @@ export class ClientAssertion {
             clientAssertion.publicCertificate =
                 this.parseCertificate(publicCertificate);
         }
-        clientAssertion.configureEc();
+        clientAssertion.configureCertificate();
         return clientAssertion;
     }
 
@@ -232,17 +281,93 @@ export class ClientAssertion {
             clientAssertion.publicCertificate =
                 this.parseCertificate(publicCertificate);
         }
-        clientAssertion.configureEc();
+        clientAssertion.configureCertificate();
         return clientAssertion;
     }
 
-    /** Selects the EC signing algorithm and validates an optional leaf certificate. */
-    private configureEc(): void {
-        let key;
+    /** Selects a signing algorithm and validates an optional leaf certificate. */
+    private configureCertificate(): void {
+        let cert: X509Certificate | undefined;
+        let subjectAlgorithm: string | undefined;
+        if (this.publicCertificate?.length) {
+            try {
+                cert = new X509Certificate(
+                    Buffer.from(this.publicCertificate[0], "base64")
+                );
+                const der = cert.raw;
+                subjectAlgorithm =
+                    mlDsaOids[oid(der, certificateFields(der).algorithm[0])];
+            } catch {
+                // Legacy RSA accepts opaque x5c; EC and ML-DSA validate below.
+            }
+        }
+        let key: KeyObject;
         try {
             key = createPrivateKey(this.privateKey);
-        } catch {
+        } catch (cause) {
+            if (subjectAlgorithm || isMlDsaPrivateKey(this.privateKey)) {
+                let reason =
+                    "a native ML-DSA provider and supported unencrypted PKCS#8 PEM encoding are required";
+                if (subjectAlgorithm && cert) {
+                    // The leaf lets us distinguish lack of provider support from a private-key import failure.
+                    try {
+                        if (
+                            cert.publicKey.asymmetricKeyType?.toUpperCase() ===
+                            subjectAlgorithm
+                        ) {
+                            reason =
+                                "the private key must use a supported, unencrypted PKCS#8 PEM encoding";
+                        }
+                    } catch {
+                        reason = `the runtime/provider could not load the ${subjectAlgorithm} leaf public key either`;
+                    }
+                }
+                throw new Error(`Cannot load ML-DSA private key: ${reason}`, {
+                    cause,
+                });
+            }
             // Keep the RSA signing path's existing error behavior for invalid keys.
+            return;
+        }
+        // A provider can decode PKCS#8 before Node knows its asymmetricKeyType.
+        const keyAlgorithm = key.asymmetricKeyType?.toUpperCase();
+        if (
+            !keyAlgorithm &&
+            (subjectAlgorithm || isMlDsaPrivateKey(this.privateKey))
+        ) {
+            throw new Error(
+                "ML-DSA keys are not supported by this Node.js runtime"
+            );
+        }
+        const mlDsaAlgorithm = subjectAlgorithm || keyAlgorithm;
+        if (
+            mlDsaAlgorithm &&
+            Object.values(mlDsaOids).includes(mlDsaAlgorithm)
+        ) {
+            if (this.publicCertificate) {
+                if (!cert) {
+                    throw new Error("Invalid leaf X.509 certificate");
+                }
+                if (
+                    !subjectAlgorithm ||
+                    subjectAlgorithm !== keyAlgorithm ||
+                    !cert.checkPrivateKey(key)
+                ) {
+                    throw new Error(
+                        "ML-DSA private key does not match the leaf certificate"
+                    );
+                }
+                this.setLeafThumbprint(cert);
+            } else if (
+                !this.useSha256 ||
+                !/^[0-9a-f]{64}$/i.test(this.thumbprint)
+            ) {
+                throw new Error(
+                    "ML-DSA certificate assertions require a 64-digit hexadecimal thumbprintSha256 or x5c with a matching leaf certificate"
+                );
+            }
+            this.useSha256 = true;
+            this.mlDsa = { key, algorithm: mlDsaAlgorithm };
             return;
         }
         if (key.asymmetricKeyType !== "ec") {
@@ -261,12 +386,7 @@ export class ClientAssertion {
             throw new Error("Unsupported EC private key named curve");
         }
         if (this.publicCertificate?.length) {
-            let cert: X509Certificate;
-            try {
-                cert = new X509Certificate(
-                    Buffer.from(this.publicCertificate[0], "base64")
-                );
-            } catch {
+            if (!cert) {
                 throw new Error("Invalid leaf X.509 certificate");
             }
             if (
@@ -277,13 +397,7 @@ export class ClientAssertion {
                     "EC private key does not match the leaf certificate"
                 );
             }
-            const digest = createHash("sha256").update(cert.raw).digest("hex");
-            if (this.useSha256 && this.thumbprint.toLowerCase() !== digest) {
-                throw new Error(
-                    "SHA-256 thumbprint does not match the leaf certificate"
-                );
-            }
-            this.thumbprint = digest;
+            this.setLeafThumbprint(cert);
         } else if (!this.useSha256) {
             throw new Error(
                 "EC certificate assertions require thumbprintSha256 or x5c with a leaf certificate"
@@ -291,6 +405,17 @@ export class ClientAssertion {
         }
         this.useSha256 = true;
         this.ecAlgorithm = algorithm;
+    }
+
+    /** Uses the SHA-256 digest of the complete leaf DER, never the public key. */
+    private setLeafThumbprint(cert: X509Certificate): void {
+        const digest = createHash("sha256").update(cert.raw).digest("hex");
+        if (this.useSha256 && this.thumbprint.toLowerCase() !== digest) {
+            throw new Error(
+                "SHA-256 thumbprint does not match the leaf certificate"
+            );
+        }
+        this.thumbprint = digest;
     }
 
     /**
@@ -340,12 +465,11 @@ export class ClientAssertion {
         issuer: string,
         jwtAudience: string
     ): string {
-        this.issuer = issuer;
-        this.jwtAudience = jwtAudience;
         const issuedAt = TimeUtils.nowSeconds();
-        this.expirationTime = issuedAt + 600;
+        const expirationTime = issuedAt + 600;
 
         const algorithm =
+            this.mlDsa?.algorithm ||
             this.ecAlgorithm ||
             (this.useSha256 ? JwtConstants.PSS_256 : JwtConstants.RSA_256);
         const header: jwt.JwtHeader = {
@@ -369,15 +493,45 @@ export class ClientAssertion {
         }
 
         const payload = {
-            [JwtConstants.AUDIENCE]: this.jwtAudience,
-            [JwtConstants.EXPIRATION_TIME]: this.expirationTime,
-            [JwtConstants.ISSUER]: this.issuer,
-            [JwtConstants.SUBJECT]: this.issuer,
+            [JwtConstants.AUDIENCE]: jwtAudience,
+            [JwtConstants.EXPIRATION_TIME]: expirationTime,
+            [JwtConstants.ISSUER]: issuer,
+            [JwtConstants.SUBJECT]: issuer,
             [JwtConstants.NOT_BEFORE]: issuedAt,
             [JwtConstants.JWT_ID]: cryptoProvider.createNewGuid(),
         };
 
-        this.jwt = jwt.sign(payload, this.privateKey, { header });
+        if (this.mlDsa) {
+            // jsonwebtoken does not implement RFC 9964. Preserve its implicit typ and iat.
+            const encode = (value: object) =>
+                Buffer.from(JSON.stringify(value)).toString("base64url");
+            const jwtHeader = Object.assign(
+                { alg: algorithm, typ: "JWT" },
+                header
+            );
+            const input = `${encode(jwtHeader)}.${encode({
+                ...payload,
+                iat: Math.floor(Date.now() / 1000),
+            })}`;
+            try {
+                const signature = sign(
+                    null,
+                    Buffer.from(input, "ascii"),
+                    this.mlDsa.key
+                );
+                this.jwt = `${input}.${signature.toString("base64url")}`;
+            } catch (cause) {
+                throw new Error(
+                    `Native ${algorithm} assertion signing failed`,
+                    { cause }
+                );
+            }
+        } else {
+            this.jwt = jwt.sign(payload, this.privateKey, { header });
+        }
+        this.issuer = issuer;
+        this.jwtAudience = jwtAudience;
+        this.expirationTime = expirationTime;
         return this.jwt;
     }
 
