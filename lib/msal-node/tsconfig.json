@@ -10,6 +10,7 @@
   "compilerOptions": {
     "target": "es2020",
     "moduleResolution": "nodenext",
+    "paths": { "#symcrypt-loader": ["./symcrypt-loader.d.cts"] },
     "module": "nodenext",
     "declaration": true,
     "declarationMap": true,

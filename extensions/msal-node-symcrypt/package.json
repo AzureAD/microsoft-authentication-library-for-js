@@ -1,0 +1,12 @@
+{
+  "name": "@azure/msal-node-symcrypt",
+  "version": "0.0.0-validation.1",
+  "private": true,
+  "description": "Unpublished, local validation companion for MSAL Node ML-DSA assertions",
+  "license": "MIT",
+  "main": "index.cjs",
+  "files": ["index.cjs", "prebuild", "README.md"],
+  "engines": { "node": ">=20" },
+  "cpu": ["x64"],
+  "os": ["linux", "win32"]
+}

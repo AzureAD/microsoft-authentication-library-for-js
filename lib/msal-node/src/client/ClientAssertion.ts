@@ -17,6 +17,14 @@ import {
     Constants,
 } from "@azure/msal-common/node";
 import { CryptoProvider } from "../crypto/CryptoProvider.js";
+import {
+    importCompanionKey,
+    canProbeMlDsaCompanion,
+    assertCompanionAllowed,
+    companionCredentials,
+    matchesCompanionLeaf,
+    needsCompanion,
+} from "../crypto/MlDsaCompanion.js";
 import { EncodingUtils } from "../utils/EncodingUtils.js";
 import { JwtConstants } from "../utils/Constants.js";
 import * as NodeClientAuthErrorCodes from "../error/ClientAuthErrorCodes.js";
@@ -152,17 +160,17 @@ const mlDsaOids: Record<string, string> = {
 };
 
 /** Identifies ML-DSA even if the native provider cannot import the PKCS#8 key. */
-function isMlDsaPrivateKey(pem: string): boolean {
+function mlDsaPrivateAlgorithm(pem: string): string | undefined {
     try {
         const encoded = privateKeyDer(pem);
         if (!encoded?.pkcs8) {
-            return false;
+            return undefined;
         }
         const { der } = encoded;
         const fields = children(der, readDer(der, 0, der.length));
-        return !!mlDsaOids[oid(der, children(der, fields[1])[0])];
+        return mlDsaOids[oid(der, children(der, fields[1])[0])];
     } catch {
-        return false;
+        return undefined;
     }
 }
 
@@ -253,7 +261,11 @@ export class ClientAssertion {
     private jwtAudience: string;
     private publicCertificate: Array<string>;
     private ecAlgorithm?: string;
-    private mlDsa?: { algorithm: string; key: KeyObject };
+    private mlDsa?: {
+        algorithm: string;
+        provider: string;
+        sign(input: Buffer): Buffer;
+    };
 
     /**
      * Initialize the ClientAssertion class from the clientAssertion passed by the user
@@ -328,11 +340,28 @@ export class ClientAssertion {
                 // Legacy RSA accepts opaque x5c; EC and ML-DSA validate below.
             }
         }
+        if (canProbeMlDsaCompanion) {
+            const algorithm = mlDsaPrivateAlgorithm(this.privateKey);
+            if (algorithm && needsCompanion(algorithm)) {
+                const signer = importCompanionKey(this.privateKey, algorithm);
+                this.configureMlDsa(cert, () => {
+                    if (!cert || algorithm !== subjectAlgorithm) return false;
+                    return matchesCompanionLeaf(cert.raw, signer.publicKey);
+                });
+                this.mlDsa = {
+                    algorithm,
+                    provider: "SymCrypt",
+                    sign: signer.sign,
+                };
+                companionCredentials.add(this);
+                return;
+            }
+        }
         let key: KeyObject;
         try {
             key = createPrivateKey(this.privateKey);
         } catch (cause) {
-            if (subjectAlgorithm || isMlDsaPrivateKey(this.privateKey)) {
+            if (subjectAlgorithm || mlDsaPrivateAlgorithm(this.privateKey)) {
                 let reason =
                     "a native ML-DSA provider and supported unencrypted PKCS#8 PEM encoding are required";
                 if (subjectAlgorithm && cert) {
@@ -360,7 +389,7 @@ export class ClientAssertion {
         const keyAlgorithm = key.asymmetricKeyType?.toUpperCase();
         if (
             !keyAlgorithm &&
-            (subjectAlgorithm || isMlDsaPrivateKey(this.privateKey))
+            (subjectAlgorithm || mlDsaPrivateAlgorithm(this.privateKey))
         ) {
             throw new Error(
                 "ML-DSA keys are not supported by this Node.js runtime"
@@ -371,32 +400,19 @@ export class ClientAssertion {
             mlDsaAlgorithm &&
             Object.values(mlDsaOids).includes(mlDsaAlgorithm)
         ) {
-            if (this.publicCertificate) {
-                if (!cert) {
-                    throw new Error("Invalid leaf X.509 certificate");
-                }
-                if (
-                    !subjectAlgorithm ||
-                    subjectAlgorithm !== keyAlgorithm ||
-                    !cert.checkPrivateKey(key)
-                ) {
-                    throw new Error(
-                        "ML-DSA private key does not match the leaf certificate"
-                    );
-                }
-                const der = cert.raw;
-                validateKeyUsage(der, certificateFields(der).fields, "ML-DSA");
-                this.setLeafThumbprint(cert);
-            } else if (
-                !this.useSha256 ||
-                !/^[0-9a-f]{64}$/i.test(this.thumbprint)
-            ) {
-                throw new Error(
-                    "ML-DSA certificate assertions require a 64-digit hexadecimal thumbprintSha256 or x5c with a matching leaf certificate"
-                );
-            }
-            this.useSha256 = true;
-            this.mlDsa = { key, algorithm: mlDsaAlgorithm };
+            this.configureMlDsa(
+                cert,
+                () =>
+                    !!cert &&
+                    !!subjectAlgorithm &&
+                    subjectAlgorithm === keyAlgorithm &&
+                    cert.checkPrivateKey(key)
+            );
+            this.mlDsa = {
+                algorithm: mlDsaAlgorithm,
+                provider: "Native",
+                sign: (input) => sign(null, input, key),
+            };
             return;
         }
         if (key.asymmetricKeyType !== "ec") {
@@ -441,6 +457,31 @@ export class ClientAssertion {
         this.ecAlgorithm = algorithm;
     }
 
+    /** Enforces the same identity and usage requirements for both ML-DSA providers. */
+    private configureMlDsa(
+        cert: X509Certificate | undefined,
+        matchesLeaf: () => boolean
+    ): void {
+        if (this.publicCertificate) {
+            if (!cert) throw new Error("Invalid leaf X.509 certificate");
+            if (!matchesLeaf())
+                throw new Error(
+                    "ML-DSA private key does not match the leaf certificate"
+                );
+            const der = cert.raw;
+            validateKeyUsage(der, certificateFields(der).fields, "ML-DSA");
+            this.setLeafThumbprint(cert);
+        } else if (
+            !this.useSha256 ||
+            !/^[0-9a-f]{64}$/i.test(this.thumbprint)
+        ) {
+            throw new Error(
+                "ML-DSA certificate assertions require a 64-digit hexadecimal thumbprintSha256 or x5c with a matching leaf certificate"
+            );
+        }
+        this.useSha256 = true;
+    }
+
     /** Uses the SHA-256 digest of the complete leaf DER, never the public key. */
     private setLeafThumbprint(cert: X509Certificate): void {
         const digest = createHash("sha256").update(cert.raw).digest("hex");
@@ -465,6 +506,7 @@ export class ClientAssertion {
     ): string {
         // if assertion was created from certificate, check if jwt is expired and create new one.
         if (this.privateKey && this.thumbprint) {
+            if (companionCredentials.has(this)) assertCompanionAllowed();
             if (
                 this.jwt &&
                 !this.isExpired() &&
@@ -548,15 +590,11 @@ export class ClientAssertion {
                 iat: Math.floor(Date.now() / 1000),
             })}`;
             try {
-                const signature = sign(
-                    null,
-                    Buffer.from(input, "ascii"),
-                    this.mlDsa.key
-                );
+                const signature = this.mlDsa.sign(Buffer.from(input, "ascii"));
                 this.jwt = `${input}.${signature.toString("base64url")}`;
             } catch (cause) {
                 throw new Error(
-                    `Native ${algorithm} assertion signing failed`,
+                    `${this.mlDsa.provider} ${algorithm} assertion signing failed`,
                     { cause }
                 );
             }

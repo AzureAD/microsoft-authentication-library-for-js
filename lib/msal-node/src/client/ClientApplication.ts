@@ -40,6 +40,7 @@ import {
     NodeConfiguration,
 } from "../config/Configuration.js";
 import { CryptoProvider } from "../crypto/CryptoProvider.js";
+import { guardCompanionTransport } from "../crypto/MlDsaCompanion.js";
 import { NodeStorage } from "../cache/NodeStorage.js";
 import { Constants as NodeConstants, ApiId } from "../utils/Constants.js";
 import { TokenCache } from "../cache/TokenCache.js";
@@ -580,6 +581,9 @@ export abstract class ClientApplication {
             discoveredAuthority.regionDiscoveryMetadata
         );
 
+        const clientAssertion = await this.getClientAssertion(
+            discoveredAuthority
+        );
         const clientConfiguration: ClientConfiguration = {
             authOptions: {
                 clientId: this.config.auth.clientId,
@@ -596,14 +600,16 @@ export abstract class ClientApplication {
                 correlationId: requestCorrelationId,
             },
             cryptoInterface: this.cryptoProvider,
-            networkInterface: this.config.system.networkClient,
+            networkInterface: guardCompanionTransport(
+                this.config.system.networkClient,
+                this.clientAssertion,
+                clientAssertion?.assertion
+            ),
             storageInterface: this.storage,
             serverTelemetryManager: serverTelemetryManager,
             clientCredentials: {
                 clientSecret: this.clientSecret,
-                clientAssertion: await this.getClientAssertion(
-                    discoveredAuthority
-                ),
+                clientAssertion,
             },
             libraryInfo: {
                 sku: NodeConstants.MSAL_SKU,
