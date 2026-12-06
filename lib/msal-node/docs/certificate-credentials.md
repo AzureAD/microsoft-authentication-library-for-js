@@ -84,6 +84,45 @@ curve parameters, a mismatched key/certificate, and a mismatched SHA-256
 thumbprint are rejected locally. RSA certificate assertions retain their
 existing RS256/PS256 selection.
 
+### ML-DSA certificates
+
+Use the same `auth.clientCertificate` configuration for ML-DSA-44, ML-DSA-65,
+and ML-DSA-87. Supply the registered leaf's hexadecimal `thumbprintSha256`
+and its matching unencrypted PKCS#8 PEM `privateKey`. MSAL selects the parameter
+set from the native key. If you send `x5c`, put the matching leaf first. MSAL
+checks the leaf's **subject** key and hashes the entire leaf DER; the issuer's
+signature algorithm does not select the JWT algorithm. A legacy `thumbprint`
+is sufficient only when a matching leaf is supplied in `x5c`.
+An ML-DSA leaf may omit KeyUsage. If present, it must contain at least one of
+`digitalSignature`, `contentCommitment`, `keyCertSign`, or `cRLSign` and no other usages.
+
+ML-DSA requires a Node/OpenSSL build that can both load the key and sign with
+that parameter set. Node 24.23.0 with OpenSSL 3.5.9 was tested with unencrypted
+PKCS#8 PEM containing a seed, an expanded key, or both. Provider settings may
+restrict the accepted encodings. The existing public API takes a PEM string, not a PFX,
+OS certificate-store handle, or passphrase. If the provider cannot import your
+key, MSAL reports the failure and does not substitute another algorithm. There
+is no new dependency or change to the SDK's Node 20 baseline for RSA and EC.
+Local signing support does not establish that a given tenant accepts ML-DSA.
+
+**Validation:** The secret-free ML-DSA workflow generates ephemeral credentials,
+captures assertions from ordinary token acquisition, and verifies all three
+parameter sets independently with JDK 25. To check a registered credential,
+use only a trusted, reviewed build on a restricted agent, **never PR CI**.
+Set `MSAL_MLDSA_TENANT_ID`, `MSAL_MLDSA_CLIENT_ID`, `MSAL_MLDSA_CERT_PATH`
+(leaf-first PEM), and `MSAL_MLDSA_KEY_PATH` (protected PEM) using existing secret
+references. Put a trusted JDK 24+ `java` on PATH (or set `MSAL_MLDSA_JAVA`).
+The harness uses thumbprint authentication unless `MSAL_MLDSA_SEND_X5C=1`
+is set for a registration configured to receive the certificate chain.
+After `npm run build:all` in `lib/msal-node`, run
+`node test/integration/ml-dsa-live.cjs ML-DSA-44` (or `ML-DSA-65` / `ML-DSA-87`)
+once per registered key on each server. The harness uses a fresh in-memory
+cache, verifies the internally signed assertion before posting it to the real
+tenant token endpoint, and reports only stage results. It requires Microsoft
+Graph `.default` consent. Do not copy registered keys into the checkout.
+
+### EC integration test
+
 To run the optional registered P-256 integration test, provide all four environment
 variables below to the test process (do not commit their values):
 

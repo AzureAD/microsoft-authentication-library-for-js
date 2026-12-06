@@ -4,6 +4,8 @@
  */
 
 export { SignedHttpRequest, ShrOptions } from "./crypto/SignedHttpRequest.js";
+export { BrowserApiId } from "./telemetry/server/TelemetryApiId.js";
+export { CustomAuthApiId } from "./telemetry/server/CustomAuthApiId.js";
 export { JoseHeader } from "./crypto/JoseHeader.js";
 export { ExternalTokenResponse } from "./response/ExternalTokenResponse.js";
 export {
