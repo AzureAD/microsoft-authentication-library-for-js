@@ -1,6 +1,6 @@
 {
   "type": "minor",
-  "comment": "Sign ML-DSA certificate assertions with native Node.js crypto (PR link pending)",
+  "comment": "Sign ML-DSA certificate assertions with native Node.js crypto [#9038](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9038)",
   "packageName": "@azure/msal-node",
   "email": "90415114+gladjohn@users.noreply.github.com",
   "dependentChangeType": "none"
