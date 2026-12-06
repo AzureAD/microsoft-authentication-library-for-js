@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "Sign ML-DSA certificate assertions with native Node.js crypto (PR link pending)",
+  "packageName": "@azure/msal-node",
+  "email": "90415114+gladjohn@users.noreply.github.com",
+  "dependentChangeType": "none"
+}
