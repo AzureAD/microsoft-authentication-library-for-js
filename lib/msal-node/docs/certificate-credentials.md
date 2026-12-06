@@ -65,6 +65,41 @@ z2HCpDsa7dxOsKIrm7F1AtGBjyB0yVDjlh/FA7jT5sd2ypBh3FVsZGJudQsLRKfE
 -----END ENCRYPTED PRIVATE KEY-----
 ```
 
+MSAL Node also accepts EC certificate private keys without changing the
+`clientCertificate` configuration. Named-curve P-256 (`prime256v1`), P-384
+(`secp384r1`), and P-521 (`secp521r1`) keys automatically produce ES256,
+ES384, and ES512 assertions respectively. Supply the SHA-256 thumbprint of
+the **leaf certificate** in `thumbprintSha256` (hexadecimal), as in the example
+above. If `x5c` is supplied for subject-name/issuer authentication, it must
+contain the matching leaf certificate first, followed by any issuer certificates.
+The leaf may encode its EC public point in compressed or uncompressed form.
+A leaf whose KeyUsage permits key agreement but neither digital signatures nor
+content commitment is rejected. With an EC key
+and `x5c`, an existing SHA-1 `thumbprint` can be used alone: MSAL derives the
+SHA-256 digest from the leaf. When both thumbprints are present,
+`thumbprintSha256` takes precedence and is checked against the leaf. An EC key
+with only a SHA-1 thumbprint and no `x5c` cannot create an assertion: provide
+`thumbprintSha256` or the matching `x5c` chain. Unsupported curves, explicit
+curve parameters, a mismatched key/certificate, and a mismatched SHA-256
+thumbprint are rejected locally. RSA certificate assertions retain their
+existing RS256/PS256 selection.
+
+To run the optional registered P-256 integration test, provide all four environment
+variables below to the test process (do not commit their values):
+
+-   `MSAL_EC_TEST_CLIENT_ID`: registered application client ID.
+-   `MSAL_EC_TEST_TENANT_ID`: tenant ID.
+-   `MSAL_EC_TEST_PRIVATE_KEY`: matching PEM private key.
+-   `MSAL_EC_TEST_THUMBPRINT_SHA256`: hexadecimal SHA-256 leaf certificate thumbprint.
+
+From `lib/msal-node`, run
+`npm test -- --testMatch='**/*.spec.ts' --runInBand --testPathPattern=EcCertificateAssertion.spec.ts`.
+The test obtains a token for `https://graph.microsoft.com/.default` and checks
+assertion signing and cache reuse; the app registration needs the certificate and
+appropriate Graph consent. It skips only when **all** four variables are absent,
+and fails on partial configuration. It requires network access and a live
+registration; it is not needed for offline unit testing.
+
 > :information*source: Alternatively, your private key may begin with `-----BEGIN PRIVATE KEY-----` (unencrypted \_PKCS#8*) or `-----BEGIN RSA PRIVATE KEY-----` (_PKCS#1_). These formats are also permissible. The following can be used to convert any compatible key to the PKCS#8 key type:
 >
 > ```bash
