@@ -15,8 +15,21 @@ export let msalInstance;
 // Retry state tracking
 let retryRequested = false;
 
-function processAuthenticationResult(response) {
+// Applies an MSAL result and exposes its non-token fields for UI and E2E validation.
+function processAuthenticationResult(api, response) {
     msalInstance.setActiveAccount(response.account);
+    const resultElement = document.getElementById("authenticationResult");
+    if (resultElement) {
+        resultElement.dataset.api = api;
+        resultElement.textContent = JSON.stringify({
+            fromPlatformBroker: response.fromPlatformBroker,
+            fromCache: response.fromCache,
+            account: {
+                homeAccountId: response.account.homeAccountId,
+                nativeAccountId: response.account.nativeAccountId,
+            },
+        });
+    }
 }
 
 // Initialize MSAL
@@ -29,7 +42,10 @@ export async function initializeMsal() {
         if (window.location.pathname !== "/playground") {
             await msalInstance.handleRedirectPromise().then((response) => {
                 if (response) {
-                    processAuthenticationResult(response);
+                    processAuthenticationResult(
+                        "handleRedirectPromise",
+                        response
+                    );
                 }
             });
         }
@@ -58,7 +74,7 @@ export async function handleProtectedRouteAuth(path) {
             scopes: loginRequest.scopes,
         })
         .then((response) => {
-            processAuthenticationResult(response);
+            processAuthenticationResult("ssoSilent", response);
             updateUI(response.account);
             return true;
         })
@@ -91,7 +107,7 @@ export async function signInPopup() {
         hidePopupWarning();
         retryRequested = false;
 
-        processAuthenticationResult(response);
+        processAuthenticationResult("loginPopup", response);
         updateUI(response.account);
         showSuccess("Successfully signed in!");
     } catch (error) {
@@ -157,7 +173,7 @@ export async function getAccessToken() {
             ...loginRequest,
         })
         .then((response) => {
-            processAuthenticationResult(response);
+            processAuthenticationResult("acquireTokenSilent", response);
             return response;
         })
         .catch(async (error) => {
@@ -177,7 +193,7 @@ export async function getAccessToken() {
 // Write the outcome of a silent call to #silentStatus. The e2e tests wait on the
 // data-status attribute to synchronize on completion.
 function setSilentStatus(status) {
-    const el = document.getElementById('silentStatus');
+    const el = document.getElementById("silentStatus");
     if (el) {
         el.dataset.status = status;
         el.textContent = status;
@@ -187,22 +203,22 @@ function setSilentStatus(status) {
 // ssoSilent on the main instance (hidden-iframe silent auth). With EAR config
 // this exercises the silent EAR authorize path.
 export async function ssoSilent() {
-    setSilentStatus('ssoSilent:pending');
+    setSilentStatus("ssoSilent:pending");
     try {
         const account = msalInstance.getActiveAccount();
         const response = await msalInstance.ssoSilent({
             ...loginRequest,
             account,
-            loginHint: account && account.username
+            loginHint: account && account.username,
         });
-        processAuthenticationResult(response);
+        processAuthenticationResult("ssoSilent", response);
         updateUI(response.account);
-        setSilentStatus('ssoSilent:success');
-        showSuccess('ssoSilent succeeded');
+        setSilentStatus("ssoSilent:success");
+        showSuccess("ssoSilent succeeded");
     } catch (error) {
-        console.error('ssoSilent failed:', error);
-        setSilentStatus('ssoSilent:error');
-        showError('ssoSilent failed: ' + error.message);
+        console.error("ssoSilent failed:", error);
+        setSilentStatus("ssoSilent:error");
+        showError("ssoSilent failed: " + error.message);
     }
 }
 
@@ -210,20 +226,20 @@ export async function ssoSilent() {
 // RT->AT exchange (/token) so the EAR-issued refresh token is actually used
 // rather than returning a cached access token.
 export async function acquireTokenSilent() {
-    setSilentStatus('acquireTokenSilent:pending');
+    setSilentStatus("acquireTokenSilent:pending");
     try {
         const response = await msalInstance.acquireTokenSilent({
             ...loginRequest,
             account: msalInstance.getActiveAccount(),
-            forceRefresh: true
+            forceRefresh: true,
         });
-        processAuthenticationResult(response);
-        setSilentStatus('acquireTokenSilent:success');
-        showSuccess('acquireTokenSilent succeeded');
+        processAuthenticationResult("acquireTokenSilent", response);
+        setSilentStatus("acquireTokenSilent:success");
+        showSuccess("acquireTokenSilent succeeded");
     } catch (error) {
-        console.error('acquireTokenSilent failed:', error);
-        setSilentStatus('acquireTokenSilent:error');
-        showError('acquireTokenSilent failed: ' + error.message);
+        console.error("acquireTokenSilent failed:", error);
+        setSilentStatus("acquireTokenSilent:error");
+        showError("acquireTokenSilent failed: " + error.message);
     }
 }
 
