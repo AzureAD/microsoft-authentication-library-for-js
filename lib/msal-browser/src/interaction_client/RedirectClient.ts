@@ -385,6 +385,10 @@ export class RedirectClient extends StandardInteractionClient {
                 this.logger,
                 this.performanceClient
             );
+            redirectRequest.expectedIssuer =
+                AuthorizeProtocol.getAuthorizationResponseIssuer(
+                    discoveredAuthority
+                );
             if (
                 !(await isTokenBindingKeyPersistedForRedirect(
                     redirectRequest,

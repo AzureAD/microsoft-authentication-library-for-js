@@ -379,6 +379,29 @@ describe("RedirectClient", () => {
             );
         });
 
+        it("caches the expected issuer for EAR redirect responses", async () => {
+            const cacheAuthorizeRequestSpy = jest.spyOn(
+                browserStorage,
+                "cacheAuthorizeRequest"
+            );
+            const navigationError = new Error("navigation cancelled");
+            jest.spyOn(AuthorizeProtocol, "getEARForm").mockRejectedValue(
+                navigationError
+            );
+
+            await expect(
+                redirectClient.executeEarFlow(testRequest)
+            ).rejects.toBe(navigationError);
+
+            expect(cacheAuthorizeRequestSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    expectedIssuer: expect.any(String),
+                }),
+                TEST_CONFIG.CORRELATION_ID,
+                expect.any(String)
+            );
+        });
+
         it("sets document.title during processing and restores original title when no title is set", (done) => {
             document.title = "";
             browserStorage.setInteractionInProgress(true);
@@ -3814,7 +3837,11 @@ describe("RedirectClient", () => {
                 () => {
                     // Supress navigation
                     pca.handleRedirectPromise({
-                        hash: `#ear_jwe=${validEarJWE}&state=${TEST_STATE_VALUES.TEST_STATE_REDIRECT}`,
+                        hash: `#ear_jwe=${validEarJWE}&state=${
+                            TEST_STATE_VALUES.TEST_STATE_REDIRECT
+                        }&iss=${encodeURIComponent(
+                            TEST_AUTHORIZATION_RESPONSE_ISSUER
+                        )}`,
                     }).then((result) => {
                         expect(result).toEqual(getTestAuthenticationResult());
                         done();

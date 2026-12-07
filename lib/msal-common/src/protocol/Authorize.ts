@@ -12,8 +12,10 @@ import { PromptValue } from "../utils/Constants.js";
 import { AccountInfo } from "../account/AccountInfo.js";
 import { Logger } from "../logger/Logger.js";
 import { buildClientInfoFromHomeAccountId } from "../account/ClientInfo.js";
-import { Authority } from "../authority/Authority.js";
-import { OAUTH21_CLIENT_PROFILE } from "../authority/AuthorityMetadata.js";
+import {
+    Authority,
+    authorityUsesOAuth21Profile,
+} from "../authority/Authority.js";
 import { mapToQueryString } from "../utils/UrlUtils.js";
 import { UrlString } from "../url/UrlString.js";
 import { AuthorizationCodePayload } from "../response/AuthorizationCodePayload.js";
@@ -32,9 +34,7 @@ import { ServerError } from "../error/ServerError.js";
 export function getAuthorizationResponseIssuer(
     authority: Authority
 ): string | undefined {
-    return authority.authorizationEndpoint.includes(
-        `/${OAUTH21_CLIENT_PROFILE}/`
-    )
+    return authorityUsesOAuth21Profile(authority)
         ? authority.selfSignedJwtAudience
         : undefined;
 }

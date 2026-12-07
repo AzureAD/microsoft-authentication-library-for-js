@@ -40,6 +40,14 @@ pca.acquireTokenInteractive(loginRequest).then((response) => {
 
 ```
 
+## Username/password (ROPC)
+
+`acquireTokenByUsernamePassword` is deprecated because the resource owner password credentials (ROPC) grant directly handles a user's password and cannot satisfy authentication requirements such as multifactor authentication. For trusted Microsoft Entra authorities using MSAL's default AAD protocol mode, MSAL Node rejects this request locally with `unsupported_grant_type`. It does not send the password grant or silently retry against an OAuth 2.0 endpoint.
+
+Use `acquireTokenInteractive` for public-client applications. If the device cannot open a browser, use `acquireTokenByDeviceCode`. Confidential-client web applications should use the authorization code flow through `getAuthCodeUrl` and `acquireTokenByCode`. Use `acquireTokenSilent` after a supported flow has established an account and token cache.
+
+Custom OIDC and ADFS authorities retain their existing behavior when their authorization server supports the password grant. Do not change a Microsoft Entra authority or protocol mode to bypass this restriction. Applications upgrading to MSAL Node v7 should follow the [v7 migration guide](./v7-migration.md#migrate-from-usernamepassword-authentication).
+
 ## getAuthCodeUrl
 
 [getAuthCodeUrl()](https://azuread.github.io/microsoft-authentication-library-for-js/ref/interfaces/_azure_msal_node.IConfidentialClientApplication.html#getAuthCodeUrl): This API performs the first leg of the authorization code flow. The request is of the type [AuthorizationUrlRequest](https://azuread.github.io/microsoft-authentication-library-for-js/ref/types/_azure_msal_node.AuthorizationUrlRequest.html).
@@ -371,8 +379,8 @@ A User Federated Identity Credential (FIC) enables an agent application to acqui
 - `scopes`: Array of scopes the application is requesting access to
 - `assertion`: The federated identity credential (instance token from Leg 2)
 - Exactly one user identifier:
-  - `userObjectId`: The user's Azure AD Object ID (GUID)
-  - `username`: The user's UPN (e.g., `user@contoso.com`)
+    - `userObjectId`: The user's Azure AD Object ID (GUID)
+    - `username`: The user's UPN (e.g., `user@contoso.com`)
 
 **Behavior:**
 - Sends `grant_type=user_fic` in the POST body

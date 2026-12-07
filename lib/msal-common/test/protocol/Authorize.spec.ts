@@ -51,6 +51,13 @@ describe("Authorize Protocol Tests", () => {
     afterEach(() => {
         jest.restoreAllMocks();
     });
+
+    it("returns the response issuer for OAuth 2.1 profile authorities", () => {
+        expect(
+            AuthorizeProtocol.getAuthorizationResponseIssuer(authority)
+        ).toBe(authority.selfSignedJwtAudience);
+    });
+
     describe("Authorization url creation", () => {
         const basePocdRequest = (): CommonAuthorizationUrlRequest => ({
             authority: TEST_CONFIG.validAuthority,

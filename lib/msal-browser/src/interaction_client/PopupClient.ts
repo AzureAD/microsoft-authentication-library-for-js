@@ -571,6 +571,10 @@ export class PopupClient extends StandardInteractionClient {
                 this.logger,
                 this.performanceClient
             );
+            popupRequest.expectedIssuer =
+                AuthorizeProtocol.getAuthorizationResponseIssuer(
+                    discoveredAuthority
+                );
             const popupWindow = await this.openPostFormPopup(
                 popupRequest,
                 discoveredAuthority,

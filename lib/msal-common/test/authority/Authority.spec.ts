@@ -1313,111 +1313,164 @@ describe("Authority.ts Class Unit Tests", () => {
                 jest.restoreAllMocks();
             });
 
-            it("Gets endpoints from config", async () => {
-                const options = {
-                    protocolMode: ProtocolMode.AAD,
-                    knownAuthorities: [Constants.DEFAULT_AUTHORITY_HOST],
-                    cloudDiscoveryMetadata: "",
-                    authorityMetadata: JSON.stringify(PROFILE_OPENID_CONFIG),
-                };
-                authority = new Authority(
-                    Constants.DEFAULT_AUTHORITY,
-                    networkInterface,
-                    mockStorage,
-                    options,
-                    logger,
-                    TEST_CONFIG.CORRELATION_ID,
-                    new StubPerformanceClient()
-                );
-                await authority.resolveEndpointsAsync();
-
-                expect(authority.discoveryComplete()).toBe(true);
-                expect(authority.authorizationEndpoint).toBe(
-                    PROFILE_OPENID_CONFIG.authorization_endpoint.replace(
-                        "{tenant}",
-                        "common"
-                    )
-                );
-                expect(authority.tokenEndpoint).toBe(
-                    PROFILE_OPENID_CONFIG.token_endpoint.replace(
-                        "{tenant}",
-                        "common"
-                    )
-                );
-                expect(authority.deviceCodeEndpoint).toBe(
-                    authority.tokenEndpoint.replace("/token", "/devicecode")
-                );
-                expect(authority.endSessionEndpoint).toBe(
-                    PROFILE_OPENID_CONFIG.end_session_endpoint?.replace(
-                        "{tenant}",
-                        "common"
-                    )
-                );
-                expect(authority.selfSignedJwtAudience).toBe(
-                    PROFILE_OPENID_CONFIG.issuer.replace("{tenant}", "common")
-                );
-
-                // Test that the metadata is cached
-                const key = `authority-metadata-${TEST_CONFIG.MSAL_CLIENT_ID}-${Constants.DEFAULT_AUTHORITY_HOST}`;
-                const cachedAuthorityMetadata =
-                    mockStorage.getAuthorityMetadata(key);
-                if (!cachedAuthorityMetadata) {
-                    throw Error("Cached AuthorityMetadata should not be null!");
-                } else {
-                    expect(cachedAuthorityMetadata.authorization_endpoint).toBe(
-                        PROFILE_OPENID_CONFIG.authorization_endpoint
-                    );
-                    expect(cachedAuthorityMetadata.token_endpoint).toBe(
-                        PROFILE_OPENID_CONFIG.token_endpoint
-                    );
-                    expect(cachedAuthorityMetadata.end_session_endpoint).toBe(
-                        PROFILE_OPENID_CONFIG.end_session_endpoint
-                    );
-                    expect(cachedAuthorityMetadata.issuer).toBe(
-                        PROFILE_OPENID_CONFIG.issuer
-                    );
-                    expect(cachedAuthorityMetadata.jwks_uri).toBe(
-                        PROFILE_OPENID_CONFIG.jwks_uri
-                    );
-                    expect(cachedAuthorityMetadata.endpointsFromNetwork).toBe(
-                        false
-                    );
-                }
-
-                expect(getEndpointMetadataFromConfigSpy).toHaveBeenCalled();
-                expect(
-                    getEndpointMetadataFromHarcodedValuesSpy
-                ).not.toHaveBeenCalled();
-                expect(
-                    getEndpointMetadataFromNetworkSpy
-                ).not.toHaveBeenCalled();
-            });
-
-            it("Rejects OAuth 2.0 endpoint metadata from config for trusted authorities", async () => {
-                authority = new Authority(
-                    Constants.DEFAULT_AUTHORITY,
-                    networkInterface,
-                    mockStorage,
-                    {
-                        ...authorityOptions,
+            it.each([ProtocolMode.AAD, ProtocolMode.EAR])(
+                "Gets endpoints from config in %s protocol mode",
+                async (protocolMode) => {
+                    const options = {
+                        protocolMode,
+                        knownAuthorities: [Constants.DEFAULT_AUTHORITY_HOST],
+                        cloudDiscoveryMetadata: "",
                         authorityMetadata: JSON.stringify(
-                            DEFAULT_OPENID_CONFIG_RESPONSE.body
+                            PROFILE_OPENID_CONFIG
                         ),
-                    },
-                    logger,
-                    TEST_CONFIG.CORRELATION_ID,
-                    new StubPerformanceClient()
-                );
+                    };
+                    authority = new Authority(
+                        Constants.DEFAULT_AUTHORITY,
+                        networkInterface,
+                        mockStorage,
+                        options,
+                        logger,
+                        TEST_CONFIG.CORRELATION_ID,
+                        new StubPerformanceClient()
+                    );
+                    await authority.resolveEndpointsAsync();
 
-                await expect(
-                    authority.resolveEndpointsAsync()
-                ).rejects.toMatchObject({
-                    errorCode: ClientAuthErrorCodes.openIdConfigError,
-                });
-                expect(
-                    getEndpointMetadataFromNetworkSpy
-                ).not.toHaveBeenCalled();
-            });
+                    expect(authority.discoveryComplete()).toBe(true);
+                    expect(authority.authorizationEndpoint).toBe(
+                        PROFILE_OPENID_CONFIG.authorization_endpoint.replace(
+                            "{tenant}",
+                            "common"
+                        )
+                    );
+                    expect(authority.tokenEndpoint).toBe(
+                        PROFILE_OPENID_CONFIG.token_endpoint.replace(
+                            "{tenant}",
+                            "common"
+                        )
+                    );
+                    expect(authority.deviceCodeEndpoint).toBe(
+                        authority.tokenEndpoint.replace("/token", "/devicecode")
+                    );
+                    expect(authority.endSessionEndpoint).toBe(
+                        PROFILE_OPENID_CONFIG.end_session_endpoint?.replace(
+                            "{tenant}",
+                            "common"
+                        )
+                    );
+                    expect(authority.selfSignedJwtAudience).toBe(
+                        PROFILE_OPENID_CONFIG.issuer.replace(
+                            "{tenant}",
+                            "common"
+                        )
+                    );
+
+                    // Test that the metadata is cached
+                    const key = `authority-metadata-${TEST_CONFIG.MSAL_CLIENT_ID}-${Constants.DEFAULT_AUTHORITY_HOST}`;
+                    const cachedAuthorityMetadata =
+                        mockStorage.getAuthorityMetadata(key);
+                    if (!cachedAuthorityMetadata) {
+                        throw Error(
+                            "Cached AuthorityMetadata should not be null!"
+                        );
+                    } else {
+                        expect(
+                            cachedAuthorityMetadata.authorization_endpoint
+                        ).toBe(PROFILE_OPENID_CONFIG.authorization_endpoint);
+                        expect(cachedAuthorityMetadata.token_endpoint).toBe(
+                            PROFILE_OPENID_CONFIG.token_endpoint
+                        );
+                        expect(
+                            cachedAuthorityMetadata.end_session_endpoint
+                        ).toBe(PROFILE_OPENID_CONFIG.end_session_endpoint);
+                        expect(cachedAuthorityMetadata.issuer).toBe(
+                            PROFILE_OPENID_CONFIG.issuer
+                        );
+                        expect(cachedAuthorityMetadata.jwks_uri).toBe(
+                            PROFILE_OPENID_CONFIG.jwks_uri
+                        );
+                        expect(
+                            cachedAuthorityMetadata.endpointsFromNetwork
+                        ).toBe(false);
+                    }
+
+                    expect(getEndpointMetadataFromConfigSpy).toHaveBeenCalled();
+                    expect(
+                        getEndpointMetadataFromHarcodedValuesSpy
+                    ).not.toHaveBeenCalled();
+                    expect(
+                        getEndpointMetadataFromNetworkSpy
+                    ).not.toHaveBeenCalled();
+                }
+            );
+
+            it.each([ProtocolMode.AAD, ProtocolMode.EAR])(
+                "Rejects OAuth 2.0 endpoint metadata from config for trusted authorities in %s protocol mode",
+                async (protocolMode) => {
+                    authority = new Authority(
+                        Constants.DEFAULT_AUTHORITY,
+                        networkInterface,
+                        mockStorage,
+                        {
+                            ...authorityOptions,
+                            protocolMode,
+                            authorityMetadata: JSON.stringify(
+                                DEFAULT_OPENID_CONFIG_RESPONSE.body
+                            ),
+                        },
+                        logger,
+                        TEST_CONFIG.CORRELATION_ID,
+                        new StubPerformanceClient()
+                    );
+
+                    await expect(
+                        authority.resolveEndpointsAsync()
+                    ).rejects.toMatchObject({
+                        errorCode: ClientAuthErrorCodes.openIdConfigError,
+                    });
+                    expect(
+                        getEndpointMetadataFromNetworkSpy
+                    ).not.toHaveBeenCalled();
+                }
+            );
+
+            it.each([ProtocolMode.AAD, ProtocolMode.EAR])(
+                "Rejects metadata with the OAuth 2.1 profile only in query parameters in %s protocol mode",
+                async (protocolMode) => {
+                    const profileQuery = `?profile=/${authorityMetadata.OAUTH21_CLIENT_PROFILE}`;
+                    const legacyMetadata = DEFAULT_OPENID_CONFIG_RESPONSE.body;
+                    const querySpoofedMetadata = {
+                        ...legacyMetadata,
+                        authorization_endpoint: `${legacyMetadata.authorization_endpoint}${profileQuery}`,
+                        token_endpoint: `${legacyMetadata.token_endpoint}${profileQuery}`,
+                        issuer: `${legacyMetadata.issuer}${profileQuery}`,
+                        jwks_uri: `${legacyMetadata.jwks_uri}${profileQuery}`,
+                        end_session_endpoint: `${legacyMetadata.end_session_endpoint}${profileQuery}`,
+                    };
+                    authority = new Authority(
+                        Constants.DEFAULT_AUTHORITY,
+                        networkInterface,
+                        mockStorage,
+                        {
+                            ...authorityOptions,
+                            protocolMode,
+                            authorityMetadata:
+                                JSON.stringify(querySpoofedMetadata),
+                        },
+                        logger,
+                        TEST_CONFIG.CORRELATION_ID,
+                        new StubPerformanceClient()
+                    );
+
+                    await expect(
+                        authority.resolveEndpointsAsync()
+                    ).rejects.toMatchObject({
+                        errorCode: ClientAuthErrorCodes.openIdConfigError,
+                    });
+                    expect(
+                        getEndpointMetadataFromNetworkSpy
+                    ).not.toHaveBeenCalled();
+                }
+            );
 
             it("Throws error if authorityMetadata cannot be parsed to json", (done) => {
                 const options = {
@@ -1815,7 +1868,7 @@ describe("Authority.ts Class Unit Tests", () => {
                 ).not.toHaveBeenCalled();
             });
 
-            it("Rejects cached OAuth 2.0 endpoint metadata for trusted authorities", async () => {
+            it("Refreshes cached OAuth 2.0 endpoint metadata when the OAuth 2.1 profile is required", async () => {
                 const key = `authority-metadata-${TEST_CONFIG.MSAL_CLIENT_ID}-${Constants.DEFAULT_AUTHORITY_HOST}`;
                 mockStorage.setAuthorityMetadata(key, {
                     ...authorityMetadataCacheValue,
@@ -1831,6 +1884,8 @@ describe("Authority.ts Class Unit Tests", () => {
                     jwks_uri: DEFAULT_OPENID_CONFIG_RESPONSE.body.jwks_uri,
                 });
                 getEndpointMetadataFromHarcodedValuesSpy.mockReturnValue(null);
+                networkInterface.sendGetRequestAsync = (): any =>
+                    PROFILE_OPENID_CONFIG_RESPONSE;
 
                 authority = new Authority(
                     Constants.DEFAULT_AUTHORITY,
@@ -1842,14 +1897,59 @@ describe("Authority.ts Class Unit Tests", () => {
                     new StubPerformanceClient()
                 );
 
-                await expect(
-                    authority.resolveEndpointsAsync()
-                ).rejects.toMatchObject({
-                    errorCode: ClientAuthErrorCodes.openIdConfigError,
-                });
+                await authority.resolveEndpointsAsync();
+
+                expect(authority.authorizationEndpoint).toBe(
+                    PROFILE_OPENID_CONFIG.authorization_endpoint.replace(
+                        "{tenant}",
+                        "common"
+                    )
+                );
+                expect(getEndpointMetadataFromNetworkSpy).toHaveBeenCalled();
                 expect(
-                    getEndpointMetadataFromNetworkSpy
-                ).not.toHaveBeenCalled();
+                    mockStorage.getAuthorityMetadata(key)
+                        ?.authorization_endpoint
+                ).toBe(PROFILE_OPENID_CONFIG.authorization_endpoint);
+            });
+
+            it("Refreshes cached OAuth 2.1 endpoint metadata when the legacy endpoint family is required", async () => {
+                const key = `authority-metadata-${TEST_CONFIG.MSAL_CLIENT_ID}-${Constants.DEFAULT_AUTHORITY_HOST}`;
+                mockStorage.setAuthorityMetadata(
+                    key,
+                    authorityMetadataCacheValue
+                );
+                getEndpointMetadataFromHarcodedValuesSpy.mockReturnValue(null);
+                networkInterface.sendGetRequestAsync = (): any =>
+                    DEFAULT_OPENID_CONFIG_RESPONSE;
+
+                authority = new Authority(
+                    Constants.DEFAULT_AUTHORITY,
+                    networkInterface,
+                    mockStorage,
+                    {
+                        ...authorityOptions,
+                        protocolMode: ProtocolMode.OIDC,
+                    },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await authority.resolveEndpointsAsync();
+
+                expect(authority.authorizationEndpoint).toBe(
+                    DEFAULT_OPENID_CONFIG_RESPONSE.body.authorization_endpoint.replace(
+                        "{tenant}",
+                        "common"
+                    )
+                );
+                expect(getEndpointMetadataFromNetworkSpy).toHaveBeenCalled();
+                expect(
+                    mockStorage.getAuthorityMetadata(key)
+                        ?.authorization_endpoint
+                ).toBe(
+                    DEFAULT_OPENID_CONFIG_RESPONSE.body.authorization_endpoint
+                );
             });
 
             it("Gets endpoints from network if cached metadata is expired and metadata was not included in configuration or hardcoded values", async () => {
@@ -2037,6 +2137,10 @@ describe("Authority.ts Class Unit Tests", () => {
                     authority.resolveEndpointsAsync()
                 ).rejects.toMatchObject({
                     errorCode: ClientAuthErrorCodes.openIdConfigError,
+                    correlationId: TEST_CONFIG.CORRELATION_ID,
+                    errorMessage: expect.stringContaining(
+                        `${authorityMetadata.OAUTH21_CLIENT_PROFILE}/.well-known/openid-configuration`
+                    ),
                 });
             });
 
@@ -2063,6 +2167,10 @@ describe("Authority.ts Class Unit Tests", () => {
                     expect(e).toBeInstanceOf(ClientAuthError);
                     expect(e.errorCode).toBe(
                         ClientAuthErrorCodes.openIdConfigError
+                    );
+                    expect(e.correlationId).toBe(TEST_CONFIG.CORRELATION_ID);
+                    expect(e.errorMessage).toContain(
+                        `${authorityMetadata.OAUTH21_CLIENT_PROFILE}/.well-known/openid-configuration`
                     );
                     done();
                 });
@@ -3320,6 +3428,26 @@ describe("Authority.ts Class Unit Tests", () => {
             // @ts-ignore
             expect(authority.defaultOpenIdConfigurationEndpoint).toBe(
                 `${authorityUrl}.well-known/openid-configuration`
+            );
+        });
+
+        it("EAR uses the OAuth 2.1 well-known endpoint for a known Microsoft authority", () => {
+            authority = new Authority(
+                Constants.DEFAULT_AUTHORITY,
+                networkInterface,
+                mockStorage,
+                {
+                    ...authorityOptions,
+                    protocolMode: ProtocolMode.EAR,
+                },
+                logger,
+                TEST_CONFIG.CORRELATION_ID,
+                new StubPerformanceClient()
+            );
+
+            // @ts-ignore
+            expect(authority.defaultOpenIdConfigurationEndpoint).toBe(
+                `${Constants.DEFAULT_AUTHORITY}${authorityMetadata.OAUTH21_CLIENT_PROFILE}/.well-known/openid-configuration`
             );
         });
 
