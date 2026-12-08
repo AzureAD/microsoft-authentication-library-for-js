@@ -71,6 +71,9 @@ async function initMsalConfig() {
         customAuth: {
             challengeTypes: getChallengeTypes(),
             authApiProxyUrl: `http://localhost:${proxyPort}/api`,
+            customAuthApiQueryParams: {
+                dc: "ESTS-PUB-SEASLR1-FD000-TEST1-100",
+            },
             capabilities: getCapabilities(),
         },
         auth: {
