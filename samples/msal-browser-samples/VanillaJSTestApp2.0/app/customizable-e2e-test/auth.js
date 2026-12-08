@@ -5,12 +5,13 @@ let myMSALObj, requestConfig, tenantConfig, signInType;
 initializeMsal();
 
 async function initializeMsal() {
-    return fetch("testConfig.json").then(response => {
+    return fetch("testConfig.json", { cache: "no-store" }).then(response => {
         return response.json();
     }).then((authConfig) => {
         myMSALObj = new msal.PublicClientApplication(authConfig.msalConfig);
         window.msalApp = myMSALObj;
         requestConfig = authConfig.request;
+        window.msalRequestConfig = requestConfig;
         tenantConfig = authConfig.tenants;
         myMSALObj.initialize().then(() => {
             setInitializedFlagTrue(); // Used as a flag in the test to ensure that MSAL has been initialized
