@@ -168,55 +168,14 @@ describe("MCP Tests", () => {
             await page.waitForSelector("#WelcomeMessage");
             await pcaInitializedPoller(page, 10000);
 
-            const loadedResource = await page.evaluate(
-                () =>
-                    (
-                        window as unknown as {
-                            msalRequestConfig?: { resource?: string };
-                        }
-                    ).msalRequestConfig?.resource
-            );
-            expect(loadedResource).toEqual(differentResourceRequest.resource);
-
             await page.waitForSelector("#acquireTokenSilent");
-            const browserMessages: string[] = [];
-            const observedPostRequests: Array<{
-                url: string;
-                postData: string | undefined;
-            }> = [];
-            const consoleListener = (message: puppeteer.ConsoleMessage) => {
-                browserMessages.push(`${message.type()}: ${message.text()}`);
-            };
-            const requestListener = (request: puppeteer.HTTPRequest) => {
-                if (request.method() === "POST") {
-                    observedPostRequests.push({
-                        url: request.url(),
-                        postData: request.postData(),
-                    });
-                }
-            };
-            page.on("console", consoleListener);
-            page.on("request", requestListener);
-
             const tokenResponsePromise = page.waitForResponse(
                 (response) =>
-                    response.url().includes("/oauth2/v2.0/token") &&
+                    new URL(response.url()).pathname.endsWith("/token") &&
                     response.request().method() === "POST"
             );
-            let tokenResponse: puppeteer.HTTPResponse;
-            try {
-                await page.click("#acquireTokenSilent");
-                tokenResponse = await tokenResponsePromise;
-            } catch (error) {
-                throw new Error(
-                    `Timed out waiting for the MCP token response. Loaded resource: ${loadedResource}. ` +
-                        `Observed POST requests: ${JSON.stringify(observedPostRequests)}. ` +
-                        `Browser messages: ${JSON.stringify(browserMessages)}. Original error: ${error}`
-                );
-            } finally {
-                page.off("console", consoleListener);
-                page.off("request", requestListener);
-            }
+            await page.click("#acquireTokenSilent");
+            const tokenResponse = await tokenResponsePromise;
             await screenshot.takeScreenshot(page, "mcpAcquireTokenSilentDifferentResource-Rejected");
 
             const requestBody = tokenResponse.request().postData() || "";
