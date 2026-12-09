@@ -19,11 +19,6 @@ import { ResponseHandler } from "../response/ResponseHandler.js";
 import { CacheRecord } from "../cache/entities/CacheRecord.js";
 import { AuthenticationScheme, CacheOutcome } from "../utils/Constants.js";
 import { IPerformanceClient } from "../telemetry/performance/IPerformanceClient.js";
-import {
-    hasAdditionalClaims,
-    mergeClientCapabilities,
-    shouldSkipBrokerClaims,
-} from "../request/ClaimsUtils.js";
 import { extractTokenClaims } from "../account/AuthToken.js";
 import { TokenClaims } from "../account/TokenClaims.js";
 import * as PerformanceEvents from "../telemetry/performance/PerformanceEvents.js";
@@ -99,23 +94,12 @@ export class SilentFlowClient {
      * @param request
      */
     async acquireCachedToken(
-        baseRequest: CommonSilentFlowRequest
+        request: CommonSilentFlowRequest
     ): Promise<[AuthenticationResult, CacheOutcome]> {
         let lastCacheOutcome: CacheOutcome = CacheOutcome.NOT_APPLICABLE;
-        const request = {
-            ...baseRequest,
-            claims: mergeClientCapabilities(
-                baseRequest.claims,
-                shouldSkipBrokerClaims(baseRequest)
-                    ? undefined
-                    : this.config.authOptions.clientCapabilities,
-                baseRequest.correlationId
-            ),
-        };
-
         if (
             request.forceRefresh ||
-            hasAdditionalClaims(request.claims, request.correlationId)
+            this.cacheManager.hasAdditionalClaims(request)
         ) {
             // Must refresh due to present force_refresh flag.
             this.setCacheOutcome(

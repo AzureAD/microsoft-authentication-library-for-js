@@ -4,7 +4,6 @@
  */
 
 import {
-    ClaimsUtils,
     AuthError,
     Authority,
     ClientAuthErrorCodes,
@@ -331,14 +330,7 @@ export abstract class BaseManagedIdentitySource {
             serverTokenResponse,
             fakeAuthority,
             reqTimestamp,
-            {
-                ...managedIdentityRequest,
-                claims: ClaimsUtils.mergeClientCapabilities(
-                    undefined,
-                    managedIdentityRequest.clientCapabilities,
-                    managedIdentityRequest.correlationId
-                ),
-            },
+            managedIdentityRequest,
             ApiId.acquireTokenWithManagedIdentity
         );
     }

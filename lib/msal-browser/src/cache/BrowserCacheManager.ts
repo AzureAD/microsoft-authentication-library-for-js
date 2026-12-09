@@ -16,6 +16,8 @@ import {
     CacheHelpers,
     CacheManager,
     CacheRecord,
+    BaseAuthRequest,
+    ClaimsUtils,
     CommonAuthorizationUrlRequest,
     Constants,
     createCacheError,
@@ -541,20 +543,9 @@ export class BrowserCacheManager
             const currentAccountKey = currentAccountKeys.find((key) =>
                 key.includes(oldSchemaData.homeAccountId)
             );
-            let previousAccountKey = previousAccountKeys.find((key) =>
+            const previousAccountKey = previousAccountKeys.find((key) =>
                 key.includes(oldSchemaData.homeAccountId)
             );
-            // Earlier caches can have a newer credential schema than their account.
-            for (
-                let schema = accountSchema - 1;
-                !currentAccountKey && !previousAccountKey && schema >= 0;
-                schema--
-            ) {
-                previousAccountKey = getAccountKeys(
-                    this.browserStorage,
-                    schema
-                ).find((key) => key.includes(oldSchemaData.homeAccountId));
-            }
 
             let account: AccountEntity | null = null;
             if (currentAccountKey) {
@@ -1558,6 +1549,30 @@ export class BrowserCacheManager
             correlationId
         );
         return parsedAccessToken as AccessTokenEntity;
+    }
+
+    /** Includes effective capabilities only in browser access-token partitions. */
+    getAccessTokenCacheKeyComponents(
+        request: Pick<
+            BaseAuthRequest,
+            "claims" | "attributeTokens" | "correlationId"
+        >,
+        additionalCacheKeyComponents?: Record<string, string>
+    ): Record<string, string> {
+        return CacheHelpers.getAccessTokenCacheKeyComponents(
+            request,
+            additionalCacheKeyComponents
+        );
+    }
+
+    /** Browser caches can reuse tokens for capability-only claims. */
+    hasAdditionalClaims(
+        request: Pick<BaseAuthRequest, "claims" | "correlationId">
+    ): boolean {
+        return ClaimsUtils.hasAdditionalClaims(
+            request.claims,
+            request.correlationId
+        );
     }
 
     /** Keeps non-browser NAA memory keys independent of cryptographic APIs. */

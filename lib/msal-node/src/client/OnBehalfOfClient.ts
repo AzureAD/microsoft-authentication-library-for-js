@@ -11,8 +11,6 @@ import {
     AuthenticationResult,
     Authority,
     AuthToken,
-    CacheHelpers,
-    ClaimsUtils,
     ClientAuthErrorCodes,
     ClientConfiguration,
     createClientAuthError,
@@ -53,21 +51,8 @@ export class OnBehalfOfClient extends BaseClient {
      * @param request - developer provided CommonOnBehalfOfRequest
      */
     public async acquireToken(
-        baseRequest: CommonOnBehalfOfRequest
+        request: CommonOnBehalfOfRequest
     ): Promise<AuthenticationResult | null> {
-        const hasAdditionalClaims = ClaimsUtils.hasAdditionalClaims(
-            baseRequest.claims,
-            baseRequest.correlationId
-        );
-        const request = {
-            ...baseRequest,
-            claims: ClaimsUtils.mergeClientCapabilities(
-                baseRequest.claims,
-                this.config.authOptions.clientCapabilities,
-                baseRequest.correlationId,
-                baseRequest.claimsFromClient
-            ),
-        };
         this.scopeSet = new ScopeSet(
             request.scopes || [],
             request.correlationId
@@ -95,13 +80,7 @@ export class OnBehalfOfClient extends BaseClient {
             };
         }
 
-        additionalCacheKeyComponents =
-            CacheHelpers.getAccessTokenCacheKeyComponents(
-                request,
-                additionalCacheKeyComponents
-            );
-
-        if (request.skipCache || hasAdditionalClaims) {
+        if (request.skipCache || !StringUtils.isEmptyObj(request.claims)) {
             return this.executeTokenRequest(
                 request,
                 this.authority,

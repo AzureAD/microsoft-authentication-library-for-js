@@ -27,6 +27,7 @@ import { ScopeSet } from "../request/ScopeSet.js";
 import { StoreInCache } from "../request/StoreInCache.js";
 import { IPerformanceClient } from "../telemetry/performance/IPerformanceClient.js";
 import * as Constants from "../utils/Constants.js";
+import { StringUtils } from "../utils/StringUtils.js";
 import { AccessTokenEntity } from "./entities/AccessTokenEntity.js";
 import { AccountEntity } from "./entities/AccountEntity.js";
 import { AppMetadataEntity } from "./entities/AppMetadataEntity.js";
@@ -773,6 +774,32 @@ export abstract class CacheManager implements ICacheManager {
         return this.cryptoImpl.hashString(JSON.stringify(components));
     }
 
+    /** Builds the access-token dimensions supported by this cache. */
+    getAccessTokenCacheKeyComponents(
+        request: Pick<
+            BaseAuthRequest,
+            "claims" | "attributeTokens" | "correlationId"
+        >,
+        additionalCacheKeyComponents?: Record<string, string>
+    ): Record<string, string> | undefined {
+        const attributeTokens = CacheHelpers.serializeAttributeTokens(
+            request.attributeTokens
+        );
+        return (
+            additionalCacheKeyComponents ??
+            (attributeTokens
+                ? { attribute_tokens: attributeTokens }
+                : undefined)
+        );
+    }
+
+    /** Whether a claims request requires renewal instead of a cache lookup. */
+    hasAdditionalClaims(
+        request: Pick<BaseAuthRequest, "claims" | "correlationId">
+    ): boolean {
+        return !StringUtils.isEmptyObj(request.claims);
+    }
+
     /**
      * Retrieve account entities matching all provided tenant-agnostic filters; if no filter is set, get all account entities in the cache
      * Not checking for casing as keys are all generated in lower case, remember to convert to lower case if object properties are compared
@@ -1450,7 +1477,7 @@ export abstract class CacheManager implements ICacheManager {
                 : Constants.CredentialType.ACCESS_TOKEN;
 
         const additionalCacheKeyComponents =
-            CacheHelpers.getAccessTokenCacheKeyComponents(request);
+            this.getAccessTokenCacheKeyComponents(request);
         const accessTokenFilter: CredentialFilter = {
             homeAccountId: account.homeAccountId,
             environment: account.environment,

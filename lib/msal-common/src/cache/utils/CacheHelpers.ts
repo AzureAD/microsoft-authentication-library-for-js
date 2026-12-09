@@ -422,13 +422,15 @@ export function serializeAttributeTokens(
 
 /** Builds the same access-token dimensions for lookup, storage and replacement. */
 export function getAccessTokenCacheKeyComponents(
-    request: Pick<
-        BaseAuthRequest,
-        "claims" | "attributeTokens" | "correlationId"
-    >,
+    request: Pick<BaseAuthRequest, "claims" | "correlationId"> & {
+        attributeTokens?: string[] | string;
+    },
     additionalCacheKeyComponents?: Record<string, string>
 ): Record<string, string> {
-    const attributeTokens = serializeAttributeTokens(request.attributeTokens);
+    const attributeTokens =
+        typeof request.attributeTokens === "string"
+            ? request.attributeTokens
+            : serializeAttributeTokens(request.attributeTokens);
     return {
         ...(attributeTokens ? { attribute_tokens: attributeTokens } : {}),
         ...additionalCacheKeyComponents,

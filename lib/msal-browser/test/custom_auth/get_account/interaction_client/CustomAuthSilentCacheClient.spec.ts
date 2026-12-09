@@ -231,6 +231,32 @@ describe("CustomAuthSilentCacheClient", () => {
             expect(refreshToken?.secret).toEqual("renewed-refresh-token");
         });
 
+        it("keeps configured CP1 refresh and reuse separate from an ordinary cached token", async () => {
+            await saveTokensIntoCache(
+                "test-correlation-id",
+                mockCacheManager,
+                accountEntityToCache,
+                accessTokenEntityToCache,
+                refreshTokenEntityToCache
+            );
+            mockBrowserConfig.auth.clientCapabilities = ["CP1"];
+            const post = jest.spyOn(mockNetworkModule, "sendPostRequestAsync");
+            const request = {
+                ...commonSilentFlowRequest,
+                scopes: TestServerTokenResponse.scope.split(" "),
+            };
+            const result = await client.acquireToken(request);
+            expect(result.accessToken).toBe(RenewedTokens.ACCESS_TOKEN);
+            const body = new URLSearchParams(post.mock.calls[0][1]?.body);
+            expect(
+                JSON.parse(body.get("claims")!).access_token.xms_cc.values
+            ).toEqual(["CP1"]);
+            expect((await client.acquireToken(request)).fromCache).toBe(true);
+            expect(post).toHaveBeenCalledTimes(1);
+            expect(mockCacheManager.getTokenKeys().accessToken).toHaveLength(2);
+            expect(request.claims).toBeUndefined();
+        });
+
         it("should renew token when no cached access token found (by giving unmatched scopes)", async () => {
             // result in error when fetching access token because given scopes should be subset of cached access token scopes
             const unmatchedScope = ["Mail.Read"];

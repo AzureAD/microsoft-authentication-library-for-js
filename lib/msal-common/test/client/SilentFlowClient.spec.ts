@@ -324,7 +324,7 @@ describe("SilentFlowClient unit tests", () => {
             );
         });
 
-        it("acquireCachedToken permits reuse for a CP1-only declaration", async () => {
+        it("acquireCachedToken throws when given valid claims with default configuration", async () => {
             const testScopes = [
                 OPENID_SCOPE,
                 PROFILE_SCOPE,
@@ -364,8 +364,14 @@ describe("SilentFlowClient unit tests", () => {
                 claims: `{ "access_token": { "xms_cc":{"values":["cp1"] } }}`,
             };
 
-            const [result] = await client.acquireCachedToken(silentFlowRequest);
-            expect(result.fromCache).toBe(true);
+            await expect(
+                client.acquireCachedToken(silentFlowRequest)
+            ).rejects.toMatchObject(
+                createClientAuthError(
+                    ClientAuthErrorCodes.tokenRefreshRequired,
+                    ""
+                )
+            );
         });
 
         it("acquireCachedToken returns cached token when isMcp is true and resource matches", async () => {

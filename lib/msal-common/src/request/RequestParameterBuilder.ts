@@ -557,10 +557,13 @@ export function buildMergedClaims(
         }
     }
 
-    return mergeClientCapabilities(
-        JSON.stringify(mergedClaims),
-        clientCapabilities,
-        correlationId
+    const serializedClaims = JSON.stringify(mergedClaims);
+    return (
+        mergeClientCapabilities(
+            serializedClaims,
+            clientCapabilities,
+            correlationId
+        ) ?? serializedClaims
     );
 }
 

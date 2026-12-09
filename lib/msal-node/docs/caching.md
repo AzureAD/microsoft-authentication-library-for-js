@@ -61,16 +61,6 @@ Note that the in-memory cache is not scalable for server-side applications and p
 
 > :warning: We recommend **persisting** the cache with **encryption** for all production applications both for security and desired cache longevity. If you choose not to persist the cache, the [TokenCache](https://azuread.github.io/microsoft-authentication-library-for-js/ref/classes/_azure_msal_node.tokencache.html) interface is still available to access the cached entities.
 
-## CAE-aware access-token caching
-
-The cache separates tokens by the complete advertised capability set, alongside existing account, scope, attribute-token, FMI and client-claims dimensions. Capability names are normalized for casing, order and duplicates; empty, CP1, CP2 and combined sets remain distinct. Declaring capabilities alone permits cache reuse. For mixed callers, leave global `auth.clientCapabilities` unset and supply CP1 through the capable caller's request `claims`.
-
-OAuth tokens are classified from the effective outgoing claims, including configured capabilities and client-originated claims. Managed identity uses the capabilities sent in its `xms_cc` parameter; its `claims` input remains a refresh/revocation directive.
-
-Library-added optional ID-token claims do not force renewal. Additional caller requirements, including `essential: true` or a requested value on those same claims, still require a new token.
-
-Previously serialized access tokens without capability metadata are left intact but are not eligible for new lookups. Calls acquire marked tokens as needed, using shared authentication state where available. Renewal can require interaction or fail normally. Node serialization does not use the browser's schema-version migration; older SDKs retain their own cache-matching behavior on downgrade.
-
 ## Persistent cache
 
 MSAL Node fires events when the in-memory cache is accessed and apps can choose whether to persist the cache (see: [TokenCacheContext](https://azuread.github.io/microsoft-authentication-library-for-js/ref/classes/_azure_msal_common.tokencachecontext.html)) (e.g. to a file, a SQL database and etc.). This constitutes two actions:

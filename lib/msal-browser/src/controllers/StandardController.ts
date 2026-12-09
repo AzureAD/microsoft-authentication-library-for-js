@@ -1826,10 +1826,9 @@ export class StandardController implements IController {
             ...baseRequest,
             claims: ClaimsUtils.mergeClientCapabilities(
                 baseRequest.claims,
-                ClaimsUtils.shouldSkipBrokerClaims(baseRequest)
-                    ? undefined
-                    : this.config.auth.clientCapabilities,
-                result.correlationId
+                this.config.auth.clientCapabilities,
+                result.correlationId,
+                baseRequest
             ),
         };
 
@@ -2468,10 +2467,9 @@ export class StandardController implements IController {
                     ...request,
                     claims: ClaimsUtils.mergeClientCapabilities(
                         request.claims,
-                        ClaimsUtils.shouldSkipBrokerClaims(request)
-                            ? undefined
-                            : this.config.auth.clientCapabilities,
-                        correlationId
+                        this.config.auth.clientCapabilities,
+                        correlationId,
+                        request
                     ),
                 },
                 account,

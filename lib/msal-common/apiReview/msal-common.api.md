@@ -584,7 +584,7 @@ const AUTHORIZATION_PENDING = "authorization_pending";
 // @internal
 export class AuthorizationCodeClient {
     constructor(configuration: ClientConfiguration, performanceClient: IPerformanceClient);
-    acquireToken(baseRequest: CommonAuthorizationCodeRequest, apiId: number, authCodePayload?: AuthorizationCodePayload): Promise<AuthenticationResult>;
+    acquireToken(request: CommonAuthorizationCodeRequest, apiId: number, authCodePayload?: AuthorizationCodePayload): Promise<AuthenticationResult>;
     // (undocumented)
     authority: Authority;
     // (undocumented)
@@ -826,6 +826,7 @@ export abstract class CacheManager implements ICacheManager {
     generateAuthorityMetadataCacheKey(authority: string): string;
     abstract generateCredentialKey(credential: CredentialEntity, additionalCacheKeyHash?: string): string;
     getAccessToken(account: AccountInfo, request: BaseAuthRequest, tokenKeys?: TokenKeys, targetRealm?: string): AccessTokenEntity | null;
+    getAccessTokenCacheKeyComponents(request: Pick<BaseAuthRequest, "claims" | "attributeTokens" | "correlationId">, additionalCacheKeyComponents?: Record<string, string>): Record<string, string> | undefined;
     abstract getAccessTokenCredential(accessTokenKey: string, correlationId: string): AccessTokenEntity | null;
     getAccessTokensByFilter(filter: CredentialFilter, correlationId: string): AccessTokenEntity[];
     abstract getAccount(accountKey: string, correlationId: string): AccountEntity | null;
@@ -850,6 +851,7 @@ export abstract class CacheManager implements ICacheManager {
     abstract getServerTelemetry(serverTelemetryKey: string, correlationId: string): ServerTelemetryEntity | null;
     abstract getThrottlingCache(throttlingCacheKey: string, correlationId: string): ThrottlingEntity | null;
     abstract getTokenKeys(): TokenKeys;
+    hasAdditionalClaims(request: Pick<BaseAuthRequest, "claims" | "correlationId">): boolean;
     idTokenKeyMatchesFilter(inputKey: string, filter: CredentialFilter): boolean;
     isAppMetadataFOCI(environment: string, correlationId: string): boolean;
     protected isAuthorityMetadata(key: string): boolean;
@@ -986,7 +988,6 @@ declare namespace ClaimsUtils {
         mergeClientCapabilities,
         deepMergeClaims,
         getClientCapabilities,
-        supportsCae,
         hasAdditionalClaims,
         DEFAULT_ID_TOKEN_CLAIMS
     }
@@ -1695,7 +1696,9 @@ function generateHomeAccountId(serverClientInfo: string, authType: AuthorityType
 function generateLibraryState(cryptoObj: ICrypto, correlationId: string, meta?: Record<string, string>): string;
 
 // @public
-function getAccessTokenCacheKeyComponents(request: Pick<BaseAuthRequest, "claims" | "attributeTokens" | "correlationId">, additionalCacheKeyComponents?: Record<string, string>): Record<string, string>;
+function getAccessTokenCacheKeyComponents(request: Pick<BaseAuthRequest, "claims" | "correlationId"> & {
+    attributeTokens?: string[] | string;
+}, additionalCacheKeyComponents?: Record<string, string>): Record<string, string>;
 
 // @internal
 function getAccountInfo(accountEntity: AccountEntity): AccountInfo;
@@ -2267,10 +2270,7 @@ const logoutRequestEmpty = "logout_request_empty";
 function mapToQueryString(parameters: Map<string, string>): string;
 
 // @public
-function mergeClientCapabilities(claims: string, clientCapabilities?: string[], correlationId?: string, claimsToMerge?: string): string;
-
-// @public (undocumented)
-function mergeClientCapabilities(claims?: string, clientCapabilities?: string[], correlationId?: string, claimsToMerge?: string): string | undefined;
+function mergeClientCapabilities(claims?: string, clientCapabilities?: string[], correlationId?: string, request?: Pick<BaseAuthRequest, "skipBrokerClaims" | "embeddedClientId" | "extraParameters">): string | undefined;
 
 // @public (undocumented)
 const methodNotImplemented = "method_not_implemented";
@@ -2832,7 +2832,7 @@ export type RefreshTokenCache = Record<string, RefreshTokenEntity>;
 export class RefreshTokenClient {
     constructor(configuration: ClientConfiguration, performanceClient: IPerformanceClient);
     // (undocumented)
-    acquireToken(baseRequest: CommonRefreshTokenRequest, apiId: number): Promise<AuthenticationResult>;
+    acquireToken(request: CommonRefreshTokenRequest, apiId: number): Promise<AuthenticationResult>;
     acquireTokenByRefreshToken(request: CommonSilentFlowRequest, apiId: number): Promise<AuthenticationResult>;
     // (undocumented)
     authority: Authority;
@@ -3227,7 +3227,7 @@ export type SignedHttpRequestParameters = Pick<BaseAuthRequest, "resourceRequest
 // @internal (undocumented)
 export class SilentFlowClient {
     constructor(configuration: ClientConfiguration, performanceClient: IPerformanceClient);
-    acquireCachedToken(baseRequest: CommonSilentFlowRequest): Promise<[AuthenticationResult, CacheOutcome]>;
+    acquireCachedToken(request: CommonSilentFlowRequest): Promise<[AuthenticationResult, CacheOutcome]>;
     // (undocumented)
     authority: Authority;
     // (undocumented)
@@ -3356,9 +3356,6 @@ export type SubMeasurement = {
     name: string;
     startTimeMs: number;
 };
-
-// @public
-function supportsCae(claims?: string, correlationId?: string): boolean;
 
 // @public
 export type SystemOptions = {

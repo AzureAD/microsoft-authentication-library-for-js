@@ -335,7 +335,7 @@ export class ResponseHandler {
         }
 
         const cacheKeyComponents =
-            CacheHelpers.getAccessTokenCacheKeyComponents(
+            this.cacheStorage.getAccessTokenCacheKeyComponents(
                 request,
                 additionalCacheKeyComponents
             );

@@ -129,12 +129,11 @@ describe("ClientCredentialClient claimsFromClient tests", () => {
                 );
             expect(cachedToken).not.toBeNull();
             expect(cachedToken!.additionalCacheKeyComponents).toEqual({
-                clientCapabilities: "[]",
                 client_claims: NSP_CLAIMS,
             });
         });
 
-        it("stores only the capability component when claimsFromClient is not set", async () => {
+        it("does not store additionalCacheKeyComponents when claimsFromClient is not set", async () => {
             const client = new ClientCredentialClient(config);
 
             const request: CommonClientCredentialRequest = {
@@ -154,12 +153,10 @@ describe("ClientCredentialClient claimsFromClient tests", () => {
                     TEST_CONFIG.CORRELATION_ID
                 );
             expect(cachedToken).not.toBeNull();
-            expect(cachedToken!.additionalCacheKeyComponents).toEqual({
-                clientCapabilities: "[]",
-            });
+            expect(cachedToken!.additionalCacheKeyComponents).toBeUndefined();
         });
 
-        it("treats whitespace-only claimsFromClient as absent", async () => {
+        it("treats whitespace-only claimsFromClient as absent (no additionalCacheKeyComponents)", async () => {
             const client = new ClientCredentialClient(config);
 
             const request: CommonClientCredentialRequest = {
@@ -180,12 +177,10 @@ describe("ClientCredentialClient claimsFromClient tests", () => {
                     TEST_CONFIG.CORRELATION_ID
                 );
             expect(cachedToken).not.toBeNull();
-            expect(cachedToken!.additionalCacheKeyComponents).toEqual({
-                clientCapabilities: "[]",
-            });
+            expect(cachedToken!.additionalCacheKeyComponents).toBeUndefined();
         });
 
-        it("treats an empty-object claimsFromClient (`{}`) as absent", async () => {
+        it("treats an empty-object claimsFromClient (`{}`) as absent (no additionalCacheKeyComponents)", async () => {
             const client = new ClientCredentialClient(config);
 
             const request: CommonClientCredentialRequest = {
@@ -208,9 +203,7 @@ describe("ClientCredentialClient claimsFromClient tests", () => {
             expect(cachedToken).not.toBeNull();
             // `{}` contributes nothing to the request body, so it must not fragment
             // the cache from an omitted claimsFromClient.
-            expect(cachedToken!.additionalCacheKeyComponents).toEqual({
-                clientCapabilities: "[]",
-            });
+            expect(cachedToken!.additionalCacheKeyComponents).toBeUndefined();
         });
 
         it("returns from network (not cache) on the first call", async () => {

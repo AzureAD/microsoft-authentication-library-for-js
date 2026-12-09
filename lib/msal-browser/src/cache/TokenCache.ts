@@ -79,10 +79,9 @@ export async function loadExternalTokens(
         ...baseRequest,
         claims: ClaimsUtils.mergeClientCapabilities(
             baseRequest.claims,
-            ClaimsUtils.shouldSkipBrokerClaims(baseRequest)
-                ? undefined
-                : browserConfig.auth.clientCapabilities,
-            correlationId
+            browserConfig.auth.clientCapabilities,
+            correlationId,
+            baseRequest
         ),
     };
 

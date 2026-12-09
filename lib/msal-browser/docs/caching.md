@@ -77,7 +77,7 @@ To faciliate efficient token acquisition while maintaining a good UX, MSAL cache
 
 The existing cache keeps ordinary and CP1 access tokens separately using a
 `clientCapabilities` component. It stores the complete advertised capability set
-as a JSON array string, normalized for casing, order and duplicates. Empty,
+as a JSON array string, preserving case and normalizing order and duplicates. Empty,
 CP1, CP2 and combined sets remain distinct, alongside existing dimensions such
 as account, scopes and attribute tokens. All sets share account, ID-token and
 refresh-token state.
@@ -111,7 +111,7 @@ claims requirements and `forceRefresh` retain their existing renewal behavior.
 When importing or hydrating tokens, supply the claims of the acquisition that
 produced them; MSAL does not inspect opaque access tokens to infer capabilities.
 
-Account and credential schema6 use the existing versioned cache and migration framework.
+Account and credential schema4 use the existing versioned cache and migration framework.
 Account, ID-token and refresh-token state migrate normally. Access tokens from
 older schemas are not copied into the new schema: today's PCA configuration
 cannot establish how an earlier token was requested. MSAL renews
@@ -120,12 +120,13 @@ entries remain subject to the normal expiry, retention and quota rules below.
 Rolling back lets the older SDK use its own schema, without granting that SDK
 mixed-capability isolation it did not already support.
 
-Account and credential versions stay aligned. When migrating older entries,
-the ID-token migration can find an account stored under an earlier schema,
-preserving sign-in state from prior prototypes with mismatched versions.
+Account and credential versions stay aligned. Unreleased prototype schemas are
+not supported migration sources.
 
-Library-added optional ID-token claims do not force renewal. Caller requirements
-on those claims, such as `essential: true` or a requested value, still do.
+The known ID-token claims `signin_state`, `login_hint` and
+`tenant_region_sub_scope`, and the access-token capability claim `xms_cc`,
+do not force renewal based on their values. Other claim keys still require
+renewal. Use `forceRefresh` when a fresh response is required.
 
 Persistent caches use the normal hashing implementation. Non-browser NAA's
 memory-only cache instead encodes the complete component map into its key, so

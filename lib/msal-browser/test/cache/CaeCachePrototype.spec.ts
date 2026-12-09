@@ -153,7 +153,7 @@ describe("Ordinary/CP1 token partitioning", () => {
     it("keeps complete capability sets separate and reuses equivalent sets", async () => {
         const post = jest.spyOn(FetchClient.prototype, "sendPostRequestAsync");
         const { pca, cache } = await application();
-        const sets = [[], ["CP1"], ["CP2"], ["CP1", "CP2"]];
+        const sets = [[], ["CP1"], ["CP2"], ["CP1", "CP2"], ["cp1"], ["cp2"]];
         for (const [index, values] of sets.entries()) {
             post.mockResolvedValueOnce(response(`token-${index}`));
             const claims = JSON.stringify({
@@ -168,9 +168,7 @@ describe("Ordinary/CP1 token partitioning", () => {
             const claims = JSON.stringify({
                 access_token: {
                     xms_cc: {
-                        values: [...values, ...values]
-                            .reverse()
-                            .map((value) => value.toLowerCase()),
+                        values: [...values, ...values].reverse(),
                     },
                 },
             });
@@ -179,8 +177,8 @@ describe("Ordinary/CP1 token partitioning", () => {
                     .accessToken
             ).toBe(`token-${index}`);
         }
-        expect(post).toHaveBeenCalledTimes(4);
-        expect(cache.getTokenKeys().accessToken).toHaveLength(4);
+        expect(post).toHaveBeenCalledTimes(6);
+        expect(cache.getTokenKeys().accessToken).toHaveLength(6);
     });
 
     it.each([{ capabilities: ["CP1"] }, { capabilities: ["CP1", "CP2"] }])(
@@ -261,8 +259,13 @@ describe("Ordinary/CP1 token partitioning", () => {
         expect(
             (await pca.acquireTokenSilent({ ...request, claims: required }))
                 .accessToken
-        ).toBe("challenged");
-        expect(post).toHaveBeenCalledTimes(2);
+        ).toBe("configured");
+        expect(post).toHaveBeenCalledTimes(1);
+        await pca.acquireTokenSilent({
+            ...request,
+            claims: required,
+            forceRefresh: true,
+        });
         const body = new URLSearchParams(post.mock.calls[1][1]?.body);
         expect(JSON.parse(body.get("claims")!).access_token.xms_cc).toEqual({
             values: ["CP1"],
@@ -439,7 +442,7 @@ describe("Ordinary/CP1 token partitioning", () => {
             pca.acquireTokenSilent({
                 ...nativeRequest,
                 claims: JSON.stringify({
-                    id_token: { login_hint: { essential: true } },
+                    id_token: { auth_time: { essential: true } },
                 }),
             })
         ).rejects.toThrow("Broker called");

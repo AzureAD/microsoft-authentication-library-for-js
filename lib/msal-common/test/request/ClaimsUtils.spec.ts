@@ -6,7 +6,6 @@
 import {
     hasAdditionalClaims,
     mergeClientCapabilities,
-    supportsCae,
     shouldSkipBrokerClaims,
     getClientCapabilities,
 } from "../../src/request/ClaimsUtils.js";
@@ -22,7 +21,7 @@ describe("Capability claims", () => {
     });
 
     it.each(["signin_state", "login_hint", "tenant_region_sub_scope"])(
-        "preserves caller requirements on the optional %s claim",
+        "allows reuse for the known %s claim regardless of its value",
         (claim) => {
             for (const requirement of [
                 { essential: true },
@@ -38,20 +37,20 @@ describe("Capability claims", () => {
                             ["CP1"]
                         )
                     )
-                ).toBe(true);
+                ).toBe(false);
             }
         }
     );
 
-    it("preserves future capabilities and normalizes order, casing and duplicates", () => {
+    it("preserves capability case and normalizes order and duplicates", () => {
         const claims = JSON.stringify({
             access_token: { xms_cc: { values: ["cp2", "CP1", "cp2"] } },
         });
-        expect(getClientCapabilities(claims)).toEqual(["CP1", "CP2"]);
+        expect(getClientCapabilities(claims)).toEqual(["CP1", "cp2"]);
         expect(
             getAccessTokenCacheKeyComponents({ claims, correlationId: "test" })
         ).toEqual({
-            clientCapabilities: '["CP1","CP2"]',
+            clientCapabilities: '["CP1","cp2"]',
         });
         expect(
             getAccessTokenCacheKeyComponents({ correlationId: "test" })
@@ -82,6 +81,11 @@ describe("Capability claims", () => {
         [{ skipBrokerClaims: true }, false],
     ])("matches the outgoing broker skip policy: %j", (request, skipped) => {
         expect(shouldSkipBrokerClaims(request)).toBe(skipped);
+        expect(
+            getClientCapabilities(
+                mergeClientCapabilities(undefined, ["CP1"], "test", request)
+            )
+        ).toEqual(skipped ? [] : ["CP1"]);
     });
     const cp1 = JSON.stringify({
         access_token: { xms_cc: { values: ["CP1"] } },
@@ -90,6 +94,10 @@ describe("Capability claims", () => {
     it.each([
         [undefined, false],
         ["{}", false],
+        ['{"id_token":{}}', false],
+        ['{"userinfo":{}}', true],
+        ['{"access_token":null}', true],
+        ['{"id_token":[]}', true],
         [cp1, false],
         [
             JSON.stringify({ access_token: { xms_cc: { values: ["cp1"] } } }),
@@ -105,7 +113,7 @@ describe("Capability claims", () => {
             JSON.stringify({
                 access_token: { xms_cc: { values: ["CP1"], essential: true } },
             }),
-            true,
+            false,
         ],
         [
             JSON.stringify({
@@ -135,7 +143,7 @@ describe("Capability claims", () => {
         });
 
         const merged = mergeClientCapabilities(requestClaims, ["CP1"]);
-        expect(supportsCae(merged)).toBe(true);
+        expect(getClientCapabilities(merged)).toEqual(["CP1"]);
         expect(hasAdditionalClaims(merged)).toBe(true);
         expect(JSON.parse(merged!).access_token.auth_time).toEqual({
             essential: true,
@@ -149,7 +157,7 @@ describe("Capability claims", () => {
         const claims =
             '{"access_token":{"xms_cc":{"values":["CP1"],"essential":true}}}';
         const merged = mergeClientCapabilities(claims, ["CP1"]);
-        expect(hasAdditionalClaims(merged)).toBe(true);
+        expect(hasAdditionalClaims(merged)).toBe(false);
         expect(JSON.parse(merged!).access_token.xms_cc.essential).toBe(true);
         expect(() =>
             mergeClientCapabilities(
@@ -170,11 +178,13 @@ describe("Capability claims", () => {
             access_token: { xms_cc: { values: ["other"] } },
         });
         expect(
-            supportsCae(mergeClientCapabilities(cp1, [], "", clientClaims))
-        ).toBe(false);
+            getClientCapabilities(buildMergedClaims(cp1, [], "", clientClaims))
+        ).toEqual(["other"]);
         expect(
-            supportsCae(mergeClientCapabilities(cp1, ["CP1"], "", clientClaims))
-        ).toBe(true);
+            getClientCapabilities(
+                buildMergedClaims(cp1, ["CP1"], "", clientClaims)
+            )
+        ).toEqual(["CP1"]);
     });
 
     it("preserves independent components and prevents an explicit marker from overriding claims", () => {
@@ -204,7 +214,7 @@ describe("Capability claims", () => {
     it.each(["secret-not-json", "null", "[]"])(
         "rejects malformed claims without disclosing them",
         (claims) => {
-            expect(() => supportsCae(claims, "test")).toThrow(
+            expect(() => getClientCapabilities(claims, "test")).toThrow(
                 expect.objectContaining({
                     errorCode: "invalid_claims",
                     correlationId: "test",

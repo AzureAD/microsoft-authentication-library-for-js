@@ -1188,9 +1188,6 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
             response.scope,
             request.scope
         );
-        const additionalCacheKeyComponents = request.attributeTokens
-            ? { attribute_tokens: request.attributeTokens }
-            : undefined;
         const cachedAccessToken = CacheHelpers.createAccessTokenEntity(
             homeAccountIdentifier,
             environment,
@@ -1208,13 +1205,7 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
                 : (request.tokenType as Constants.AuthenticationScheme),
             undefined,
             request.keyId,
-            CacheHelpers.getAccessTokenCacheKeyComponents(
-                {
-                    claims: request.claims,
-                    correlationId: request.correlationId,
-                },
-                additionalCacheKeyComponents
-            )
+            CacheHelpers.getAccessTokenCacheKeyComponents(request)
         );
         if (request.extraParameters?.resource) {
             cachedAccessToken.resource = request.extraParameters.resource;

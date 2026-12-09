@@ -206,10 +206,9 @@ export async function initializeBaseRequest(
         ...request,
         claims: ClaimsUtils.mergeClientCapabilities(
             request.claims,
-            ClaimsUtils.shouldSkipBrokerClaims(request)
-                ? undefined
-                : config.auth.clientCapabilities,
-            correlationId
+            config.auth.clientCapabilities,
+            correlationId,
+            request
         ),
         correlationId: request.correlationId,
         authority,

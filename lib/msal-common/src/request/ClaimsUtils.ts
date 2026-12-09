@@ -64,36 +64,21 @@ export function isPlainObject(
 
 /** Applies configured capabilities before both cache lookup and token acquisition. */
 export function mergeClientCapabilities(
-    claims: string,
-    clientCapabilities?: string[],
-    correlationId?: string,
-    claimsToMerge?: string
-): string;
-export function mergeClientCapabilities(
-    claims?: string,
-    clientCapabilities?: string[],
-    correlationId?: string,
-    claimsToMerge?: string
-): string | undefined;
-export function mergeClientCapabilities(
     claims?: string,
     clientCapabilities?: string[],
     correlationId: string = "",
-    claimsToMerge?: string
+    request?: Pick<
+        BaseAuthRequest,
+        "skipBrokerClaims" | "embeddedClientId" | "extraParameters"
+    >
 ): string | undefined {
-    if (!clientCapabilities?.length && !claimsToMerge?.trim()) {
+    if (
+        !clientCapabilities?.length ||
+        (request && shouldSkipBrokerClaims(request))
+    ) {
         return claims;
     }
-    let parsed = claims ? parseClaims(claims, correlationId) : {};
-    if (claimsToMerge?.trim()) {
-        parsed = deepMergeClaims(
-            parsed,
-            parseClaims(claimsToMerge, correlationId)
-        );
-    }
-    if (!clientCapabilities?.length) {
-        return JSON.stringify(parsed);
-    }
+    const parsed = claims ? parseClaims(claims, correlationId) : {};
     const access = parsed.access_token;
     const capability = isPlainObject(access) ? access.xms_cc : undefined;
     if (
@@ -158,17 +143,7 @@ export function getClientCapabilities(
             correlationId
         );
     }
-    return [
-        ...new Set(values.map((value: string) => value.toUpperCase())),
-    ].sort();
-}
-
-/** Whether the outgoing claims declare CAE support. */
-export function supportsCae(
-    claims?: string,
-    correlationId: string = ""
-): boolean {
-    return getClientCapabilities(claims, correlationId).includes("CP1");
+    return [...new Set<string>(values)].sort();
 }
 
 /** Whether claims contain requirements beyond library-added optional claims and capabilities. */
@@ -180,37 +155,24 @@ export function hasAdditionalClaims(
         return false;
     }
     const parsed = parseClaims(claims, correlationId);
-    return Object.entries(parsed).some(([section, contents]) => {
-        if (!isPlainObject(contents)) {
-            return true;
+    const allowedSections = ["id_token", "access_token"];
+    if (Object.keys(parsed).some((key) => !allowedSections.includes(key))) {
+        return true;
+    }
+
+    const allowedAccessTokenKeys = ["xms_cc"];
+    const allowedIdTokenKeys = Object.keys(DEFAULT_ID_TOKEN_CLAIMS);
+    const sections: [unknown, string[]][] = [
+        [parsed.access_token, allowedAccessTokenKeys],
+        [parsed.id_token, allowedIdTokenKeys],
+    ];
+    return sections.some(([section, allowedKeys]) => {
+        if (section === undefined) {
+            return false;
         }
-        return Object.entries(contents).some(([key, value]) => {
-            if (
-                section === "id_token" &&
-                Object.prototype.hasOwnProperty.call(
-                    DEFAULT_ID_TOKEN_CLAIMS,
-                    key
-                ) &&
-                isPlainObject(value) &&
-                Object.keys(value).length === 1 &&
-                value.essential === false
-            ) {
-                return false;
-            }
-            if (
-                section !== "access_token" ||
-                key !== "xms_cc" ||
-                !isPlainObject(value)
-            ) {
-                return true;
-            }
-            return (
-                Object.keys(value).some((field) => field !== "values") ||
-                !Array.isArray(value.values) ||
-                value.values.some(
-                    (capability) => typeof capability !== "string"
-                )
-            );
-        });
+        return (
+            !isPlainObject(section) ||
+            Object.keys(section).some((key) => !allowedKeys.includes(key))
+        );
     });
 }
