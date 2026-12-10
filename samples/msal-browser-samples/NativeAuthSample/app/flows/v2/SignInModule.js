@@ -7,6 +7,7 @@ import { formManager } from "../../ui/FormManager.js";
 import { codeVerificationManager } from "../../ui/CodeVerificationManager.js";
 import { getClaimsForAuth } from "../../configParser.js";
 import { authMethodManagerV2 } from "./AuthMethodManager.js";
+import { operationManagerV2 } from "./OperationManager.js";
 
 export class SignInModuleV2 {
     constructor(msalInstance, uiManager) {
@@ -14,7 +15,6 @@ export class SignInModuleV2 {
         this.uiManager = uiManager;
         this.state = null;
         this.operationId = 0;
-        this.busy = false;
     }
 
     /**
@@ -26,7 +26,7 @@ export class SignInModuleV2 {
             .getElementById("signInForm")
             .addEventListener("submit", (event) => {
                 event.preventDefault();
-                if (this.busy) return;
+                if (operationManagerV2.busy) return;
                 this.state = null;
                 const username = new FormData(event.currentTarget).get(
                     "username"
@@ -43,7 +43,7 @@ export class SignInModuleV2 {
             .getElementById("passwordInputForm")
             .addEventListener("submit", (event) => {
                 event.preventDefault();
-                if (this.busy) return;
+                if (operationManagerV2.busy) return;
                 const password = new FormData(event.currentTarget).get(
                     "password"
                 );
@@ -62,13 +62,13 @@ export class SignInModuleV2 {
     }
 
     /**
-     * Clears the pending local flow and ignores any outstanding result.
-     * It does not cancel an already-sent server request.
+     * Clears the pending local flow between SDK requests.
+     * Already-sent requests must finish before the flow can be abandoned.
      */
     clearPendingOperation() {
+        if (operationManagerV2.busy) return;
         this.operationId++;
         this.state = null;
-        this.busy = false;
         formManager.clearFormInputs("passwordInputCard");
         formManager.clearFormInputs("codeVerificationCard");
         codeVerificationManager.removeHandlers();
@@ -87,6 +87,7 @@ export class SignInModuleV2 {
     }
 
     #cancel() {
+        if (operationManagerV2.busy) return;
         this.clearPendingOperation();
         formManager.showForm("signInCard", {
             clearInputs: true,
@@ -95,10 +96,10 @@ export class SignInModuleV2 {
     }
 
     async #runOperation(buttonId, loadingText, action) {
+        if (!operationManagerV2.begin()) return;
         const operationId = ++this.operationId;
         const button = document.getElementById(buttonId);
         const label = button.textContent;
-        this.busy = true;
         button.disabled = true;
         button.textContent = loadingText;
         this.uiManager.hideErrorBanner();
@@ -113,8 +114,8 @@ export class SignInModuleV2 {
                 );
             }
         } finally {
+            operationManagerV2.end();
             if (operationId === this.operationId) {
-                this.busy = false;
                 button.disabled = false;
                 button.textContent = label;
                 formManager.clearFormInputs("passwordInputCard");
@@ -152,7 +153,7 @@ export class SignInModuleV2 {
             authMethodManagerV2.show(
                 this.state,
                 (buttonId, loadingText, action) => {
-                    if (this.busy) return;
+                    if (operationManagerV2.busy) return;
                     void this.#runOperation(buttonId, loadingText, action);
                 },
                 () => this.#cancel()
@@ -183,7 +184,7 @@ export class SignInModuleV2 {
                 "signin-v2",
                 (event) => {
                     event.preventDefault();
-                    if (this.busy) return;
+                    if (operationManagerV2.busy) return;
                     const code = new FormData(event.currentTarget).get("code");
                     this.#runOperation("submitCodeBtn", "Verifying...", () => {
                         if (this.state?.stateType !== "codeRequired") {
@@ -195,7 +196,7 @@ export class SignInModuleV2 {
                     });
                 },
                 () => {
-                    if (this.busy) return;
+                    if (operationManagerV2.busy) return;
                     this.#runOperation("resendCodeBtn", "Sending...", () => {
                         if (this.state?.stateType !== "codeRequired") {
                             throw new Error(

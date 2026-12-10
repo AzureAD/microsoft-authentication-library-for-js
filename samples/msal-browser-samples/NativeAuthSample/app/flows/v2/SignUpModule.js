@@ -7,6 +7,7 @@ import { formManager } from "../../ui/FormManager.js";
 import { codeVerificationManager } from "../../ui/CodeVerificationManager.js";
 import { getClaimsForAuth } from "../../configParser.js";
 import { authMethodManagerV2 } from "./AuthMethodManager.js";
+import { operationManagerV2 } from "./OperationManager.js";
 
 export class SignUpModuleV2 {
     constructor(msalInstance, uiManager) {
@@ -14,7 +15,6 @@ export class SignUpModuleV2 {
         this.uiManager = uiManager;
         this.state = null;
         this.operationId = 0;
-        this.busy = false;
     }
 
     /**
@@ -26,7 +26,7 @@ export class SignUpModuleV2 {
             .getElementById("signUpForm")
             .addEventListener("submit", (event) => {
                 event.preventDefault();
-                if (this.busy) return;
+                if (operationManagerV2.busy) return;
                 this.state = null;
                 const data = new FormData(event.currentTarget);
                 const attributes = Object.fromEntries(
@@ -55,7 +55,7 @@ export class SignUpModuleV2 {
             .getElementById("signUpPasswordForm")
             .addEventListener("submit", (event) => {
                 event.preventDefault();
-                if (this.busy) return;
+                if (operationManagerV2.busy) return;
                 const password = new FormData(event.currentTarget).get(
                     "password"
                 );
@@ -80,7 +80,7 @@ export class SignUpModuleV2 {
             .getElementById("signUpAttributesForm")
             .addEventListener("submit", (event) => {
                 event.preventDefault();
-                if (this.busy) return;
+                if (operationManagerV2.busy) return;
                 const data = new FormData(event.currentTarget);
                 void this.#runOperation(
                     "submitSignUpAttributesBtn",
@@ -114,13 +114,13 @@ export class SignUpModuleV2 {
     }
 
     /**
-     * Clears pending local sign-up state and ignores late operation results.
-     * Already-sent service requests cannot be cancelled by this method.
+     * Clears pending local sign-up state between SDK requests.
+     * Already-sent requests must finish before the flow can be abandoned.
      */
     clearPendingOperation() {
+        if (operationManagerV2.busy) return;
         this.operationId++;
         this.state = null;
-        this.busy = false;
         codeVerificationManager.removeHandlers();
         authMethodManagerV2.removeHandlers();
         formManager.clearFormInputs("signUpCard");
@@ -144,6 +144,7 @@ export class SignUpModuleV2 {
     }
 
     #cancel() {
+        if (operationManagerV2.busy) return;
         this.clearPendingOperation();
         formManager.showForm("signUpCard", {
             focusInputId: "signUpUsername",
@@ -151,10 +152,10 @@ export class SignUpModuleV2 {
     }
 
     async #runOperation(buttonId, loadingText, action) {
+        if (!operationManagerV2.begin()) return;
         const operationId = ++this.operationId;
         const button = document.getElementById(buttonId);
         const label = button.textContent;
-        this.busy = true;
         button.disabled = true;
         button.textContent = loadingText;
         this.uiManager.hideErrorBanner();
@@ -168,8 +169,8 @@ export class SignUpModuleV2 {
                 );
             }
         } finally {
+            operationManagerV2.end();
             if (operationId === this.operationId) {
-                this.busy = false;
                 button.disabled = false;
                 button.textContent = label;
                 formManager.clearFormInputs("codeVerificationCard");
@@ -220,7 +221,7 @@ export class SignUpModuleV2 {
             authMethodManagerV2.show(
                 this.state,
                 (buttonId, loadingText, action) => {
-                    if (this.busy) return;
+                    if (operationManagerV2.busy) return;
                     void this.#runOperation(buttonId, loadingText, action);
                 },
                 () => this.#cancel()
@@ -317,7 +318,7 @@ export class SignUpModuleV2 {
             "signup-v2",
             (event) => {
                 event.preventDefault();
-                if (this.busy) return;
+                if (operationManagerV2.busy) return;
                 const code = new FormData(event.currentTarget).get("code");
                 void this.#runOperation("submitCodeBtn", "Verifying...", () => {
                     if (
@@ -330,7 +331,7 @@ export class SignUpModuleV2 {
                 });
             },
             () => {
-                if (this.busy) return;
+                if (operationManagerV2.busy) return;
                 void this.#runOperation("resendCodeBtn", "Sending...", () => {
                     if (
                         this.state?.stateType !== "codeRequired" &&

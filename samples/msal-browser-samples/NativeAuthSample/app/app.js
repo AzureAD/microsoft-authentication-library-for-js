@@ -9,6 +9,7 @@ import { ResetPasswordModule } from "./flows/resetPassword/index.js";
 import { SignInModuleV2 } from "./flows/v2/SignInModule.js";
 import { SignUpModuleV2 } from "./flows/v2/SignUpModule.js";
 import { ResetPasswordModuleV2 } from "./flows/v2/ResetPasswordModule.js";
+import { operationManagerV2 } from "./flows/v2/OperationManager.js";
 import { initMsalConfig } from "./authConfig.js";
 import uiManager from "./ui/ui.js";
 
@@ -227,6 +228,11 @@ class NativeAuthApp {
             versionSwitch.textContent = "Open V2 mode";
         }
         versionSwitch.href = versionUrl.href;
+        if (this.apiVersion === "v2") {
+            versionSwitch.addEventListener("click", (event) => {
+                if (operationManagerV2.busy) event.preventDefault();
+            });
+        }
 
         const showSignInBtn = document.getElementById("showSignInBtn");
         const showSignUpBtn = document.getElementById("showSignUpBtn");
@@ -263,6 +269,7 @@ class NativeAuthApp {
      */
     showSignInForm() {
         if (this.apiVersion === "v2") {
+            if (operationManagerV2.busy) return;
             this.signInModule.clearPendingOperation();
             this.signUpModule.clearPendingOperation();
             this.resetPasswordModule.clearPendingOperation();
@@ -320,6 +327,7 @@ class NativeAuthApp {
      */
     showSignUpForm() {
         if (this.apiVersion === "v2") {
+            if (operationManagerV2.busy) return;
             this.signInModule.clearPendingOperation();
             this.signUpModule.clearPendingOperation();
             this.resetPasswordModule.clearPendingOperation();
@@ -377,6 +385,7 @@ class NativeAuthApp {
      */
     showResetPasswordForm() {
         if (this.apiVersion === "v2") {
+            if (operationManagerV2.busy) return;
             this.signInModule.clearPendingOperation();
             this.signUpModule.clearPendingOperation();
             this.resetPasswordModule.clearPendingOperation();
