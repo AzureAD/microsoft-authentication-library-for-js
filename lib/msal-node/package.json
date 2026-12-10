@@ -24,6 +24,12 @@
   "type": "module",
   "main": "lib/msal-node.cjs",
   "module": "dist/index.mjs",
+  "imports": {
+    "#symcrypt-loader": {
+      "types": "./symcrypt-loader.d.cts",
+      "default": "./symcrypt-loader.cjs"
+    }
+  },
   "types": "types/index.d.ts",
   "exports": {
     ".": {
@@ -39,6 +45,8 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "symcrypt-loader.cjs",
+    "symcrypt-loader.d.cts",
     "dist",
     "types",
     "lib",
@@ -80,6 +88,7 @@
     "yargs": "^17.3.1"
   },
   "dependencies": {
+    "asn1js": "3.0.10",
     "@azure/msal-common": "16.18.0",
     "jsonwebtoken": "^9.0.0"
   },

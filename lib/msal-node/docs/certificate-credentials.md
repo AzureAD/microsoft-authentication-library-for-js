@@ -89,21 +89,30 @@ existing RS256/PS256 selection.
 Use the same `auth.clientCertificate` configuration for ML-DSA-44, ML-DSA-65,
 and ML-DSA-87. Supply the registered leaf's hexadecimal `thumbprintSha256`
 and its matching unencrypted PKCS#8 PEM `privateKey`. MSAL selects the parameter
-set from the native key. If you send `x5c`, put the matching leaf first. MSAL
+set from the private key. If you send `x5c`, put the matching leaf first. MSAL
 checks the leaf's **subject** key and hashes the entire leaf DER; the issuer's
 signature algorithm does not select the JWT algorithm. A legacy `thumbprint`
 is sufficient only when a matching leaf is supplied in `x5c`.
 An ML-DSA leaf may omit KeyUsage. If present, it must contain at least one of
 `digitalSignature`, `contentCommitment`, `keyCertSign`, or `cRLSign` and no other usages.
 
-ML-DSA requires a Node/OpenSSL build that can both load the key and sign with
+By default, ML-DSA requires a Node/OpenSSL build that can both load the key and sign with
 that parameter set. Node 24.23.0 with OpenSSL 3.5.9 was tested with unencrypted
 PKCS#8 PEM containing a seed, an expanded key, or both. Provider settings may
 restrict the accepted encodings. The existing public API takes a PEM string, not a PFX,
 OS certificate-store handle, or passphrase. If the provider cannot import your
 key, MSAL reports the failure and does not substitute another algorithm. There
-is no new dependency or change to the SDK's Node 20 baseline for RSA and EC.
+is no change to the SDK's Node 20 baseline for RSA and EC.
 Local signing support does not establish that a given tenant accepts ML-DSA.
+
+On Node 20 and 22, a [private SymCrypt companion](../../../extensions/msal-node-symcrypt/README.md)
+can be built and installed separately **for validation only**. It accepts only the RFC 9881
+seed-only form. MSAL considers it only when the runtime rejects the algorithm itself, before
+importing a caller's key. It is not a retry for a bad key, certificate mismatch, provider
+policy rejection, or failed signature. Enabling Node FIPS mode after credential
+construction also blocks companion signing, cached assertion reuse, and handing a
+companion assertion to token transport. Native-provider policy remains Node's responsibility.
+Neither MSAL nor npm automatically installs or downloads it.
 
 **Validation:** The secret-free ML-DSA workflow generates ephemeral credentials,
 captures assertions from ordinary token acquisition, and verifies all three

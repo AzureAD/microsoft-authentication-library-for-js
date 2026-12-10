@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { ClientAssertion } from "../../src/client/ClientAssertion.js";
 import { ConfidentialClientApplication } from "../../src/client/ConfidentialClientApplication.js";
 import { CryptoProvider } from "../../src/crypto/CryptoProvider.js";
+import { needsCompanion } from "../../src/crypto/MlDsaCompanion.js";
 import { fixture, rsaIssuedCertificate } from "./EcCertificateFixtures.js";
 import { mockNetworkClient } from "../utils/MockNetworkClient.js";
 import { DEFAULT_OPENID_CONFIG_RESPONSE } from "../utils/TestConstants.js";
@@ -40,6 +41,38 @@ function capable(): boolean {
     }
 }
 const describeNative = required || capable() ? describe : describe.skip;
+
+(/^(20|22)\./.test(process.versions.node) ? test : test.skip)(
+    "does not route provider errors or FIPS mode to the companion",
+    () => {
+        const denied = Object.assign(new Error("provider policy"), {
+            code: "ERR_OSSL_EVP_UNSUPPORTED",
+        });
+        const generate = jest
+            .spyOn(crypto, "generateKeyPairSync")
+            .mockImplementation(() => {
+                throw denied;
+            });
+        const fips = jest.spyOn(crypto, "getFips").mockReturnValue(0);
+        try {
+            expect(() => needsCompanion("ML-DSA-44")).toThrow(denied);
+            const invalidOption = Object.assign(
+                new TypeError("Invalid provider option"),
+                { code: "ERR_INVALID_ARG_VALUE" }
+            );
+            generate.mockImplementationOnce(() => {
+                throw invalidOption;
+            });
+            expect(() => needsCompanion("ML-DSA-44")).toThrow(invalidOption);
+            fips.mockReturnValue(1);
+            expect(needsCompanion("ML-DSA-44")).toBe(false);
+            expect(generate).toHaveBeenCalledTimes(2);
+        } finally {
+            generate.mockRestore();
+            fips.mockRestore();
+        }
+    }
+);
 
 test("reports the native key import failure for an unimportable ML-DSA PKCS#8", () => {
     // Valid ML-DSA-44 AlgorithmIdentifier, but missing private material.

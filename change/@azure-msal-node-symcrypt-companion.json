@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "Support separately installed validation-only SymCrypt signing for ML-DSA certificate assertions on algorithm-incapable Node 20 and 22 runtimes [#9040](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9040)",
+  "packageName": "@azure/msal-node",
+  "email": "90415114+gladjohn@users.noreply.github.com",
+  "dependentChangeType": "none"
+}
