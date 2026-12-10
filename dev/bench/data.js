@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796844135250,
+  "lastUpdate": 1796923971298,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25747,6 +25747,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.61%",
             "unit": "ops/sec",
             "extra": "235 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "shylasummers@users.noreply.github.com",
+            "name": "shylasummers",
+            "username": "shylasummers"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "43550e0cc5fe1d478227af6d63c9945dbef39c56",
+          "message": "Address CVEs (#9044)\n\n## Summary\n\nRefresh compatible security fixes in package-lock.json only. No package\nmanifests, dependency ranges, source code, APIs, or existing overrides\nare changed. No new pins or overrides are introduced.\n\n- cross-spawn: 7.0.6 -> 7.1.2 and 6.0.6 -> 6.0.10. Addresses\nCVE-2026-137197, CVE-2026-137198, and CVE-2026-137199.\n- react-router/react-router-dom: compatible v7 copies 7.18.4 -> 7.18.7.\nAddresses CVE-2026-139995 and CVE-2026-139996; legacy v6 samples are\ndeliberately unchanged.\n- Refresh the range-compatible Angular minimizer's nested Terser to\n5.51.4. This is partial remediation only: Angular's exact 5.51.2\ndependency remains.\n- set-cookie-parser 2.7.3 and the nested Terser/commander entries are\ndependency resolution changes needed by those updates.\n\nGenerated using npm update with the existing ranges, not npm overrides\nor explicit manifest version pins.\n\n## Remaining upstream/compatibility blockers\n\nThis is not a claim that the repository is free of CVEs.\n\n- **http-proxy-middleware:** CVE-2026-140102 and CVE-2026-140103 remain\nin Angular's exact 4.2.0 pin. A compatible webpack-dev-server copy was\nalready updated separately. Angular's latest available release still\npins 4.2.1, below the complete 4.2.2 fix.\n- **Terser:** CVE-2026-140012 remains where Angular pins 5.51.2. Its\nlatest available release retains that pin.\n- **websocket-driver:** CVE-2026-140000 through CVE-2026-140005,\nCVE-2026-144302, and CVE-2026-144303. SockJS constrains the dependency\nto ^0.7.4; complete fix 0.8.3 is not yet available through the approved\nfeed.\n- **React Router v6:** CVE-2026-139997 and CVE-2026-139998 remain in the\nReact 16/17 samples. Router v7 requires React >=18; those compatibility\nsamples must not be silently upgraded.\n- **glob:** CVE-2026-137196 and CVE-2026-144291 need glob 14.0.6,\noutside existing consumers' major-version ranges.\n- **minimatch:** CVE-2026-140006 needs 11.0.8. API Extractor still pins\n10.2.3, and other consumers constrain older majors.\n- **tar:** leave 7.5.21 unchanged. The 19 existing CVEs\n(CVE-2026-140118, 140119, 140229, 140230, 140231, 140234, 140235,\n140236, 140237, 140238, 140239, 140240, 140242, 140244, 140245, 140246,\n140247, 140249, and 140250) need v8 for full remediation (8.0.2 for full\ncoverage). node-gyp/node-pre-gyp constrain tar to v7; tar v8 also\nrequires Node >=22, while node-extensions supports Node >=20. Rejected\nthe superficially compatible 7.5.24 update: it fixes 140242 but\nintroduces four additional affected-range matches (140241, 140248,\n140251, 140252), whose ranges begin at 7.5.22.\n\n## Related work\n\nOverlaps the cross-spawn updates in #9034; no existing PR is closed by\nthis draft. Builds on the already merged tooling updates in #9036.\n\n## Validation\n\n- Clean npm install, lockfile formatting, diff checks, unchanged\nmanifests, and all 21 incoming dependency ranges passed. Runtime smoke\nchecks passed for cross-spawn argument handling, Router matching, tar,\nand nested Terser. Recent-advisory comparison removes five IDs and\nintroduces none; this is not exhaustive scanner clearance.\n- Common/browser/node/React builds passed. Angular build, lint,\nformatting, and all 126 headless-Chrome tests passed. All five other\npackages' lint and format checks passed (existing lint warnings).\n- Unit tests passed for common (1,611), browser (3,437), node (530), and\nReact (68), in addition to Angular (126). Node-extensions: 4 suites\npassed/7 failed (55 tests passed/1 failed); failures include missing\nkeytar.node after lifecycle-disabled install and the performance\nworkload failing to create its output file.\n- API Extractor passed common/React, but browser/node hit internal\nSourceFile-declaration errors. Native node-extensions JS/types built,\nbut its binary build failed downloading the Node 24 ia32 node.lib (404).\nThese are not claimed as passing.\n\nKeep draft until remaining checks and scanner reconciliation are\ncomplete.\n\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: security\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n\nCopilot-Session: a89f58f8-410c-4efb-a0bb-4a2ab078864f",
+          "timestamp": "2026-12-10T09:22:57-08:00",
+          "tree_id": "dc48435d39862d5bb55fe9a55099208db296b39e",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/43550e0cc5fe1d478227af6d63c9945dbef39c56"
+        },
+        "date": 1796923967593,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 576079,
+            "range": "±1.31%",
+            "unit": "ops/sec",
+            "extra": "216 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 552510,
+            "range": "±1.26%",
+            "unit": "ops/sec",
+            "extra": "227 samples"
           }
         ]
       }
