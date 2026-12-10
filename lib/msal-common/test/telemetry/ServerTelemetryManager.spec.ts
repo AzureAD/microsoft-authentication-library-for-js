@@ -9,7 +9,10 @@ import { ServerTelemetryRequest } from "../../src/telemetry/server/ServerTelemet
 import { ServerTelemetryManager } from "../../src/telemetry/server/ServerTelemetryManager.js";
 import { AuthError } from "../../src/error/AuthError.js";
 import { ServerTelemetryEntity } from "../../src/cache/entities/ServerTelemetryEntity.js";
-import { CacheOutcome } from "../../src/utils/Constants.js";
+import {
+    CacheOutcome,
+    SERVER_TELEM_MAX_CACHED_ERRORS,
+} from "../../src/utils/Constants.js";
 import { Logger } from "../../src/logger/Logger.js";
 import { StubPerformanceClient } from "../../src/telemetry/performance/StubPerformanceClient.js";
 
@@ -19,9 +22,9 @@ const testCacheManager = new MockStorageClass(
     new Logger({}),
     new StubPerformanceClient()
 );
-const testApiCode = 9999999;
+const testApiCode = 862;
 const testError = "interaction_required";
-const testCorrelationId = "this-is-a-test-correlationId";
+const testCorrelationId = "01974ca1-6fd5-72eb-b647-32bd6b8f26be";
 const cacheKey = `server-telemetry-${TEST_CONFIG.MSAL_CLIENT_ID}`;
 
 const testTelemetryPayload: ServerTelemetryRequest = {
@@ -93,12 +96,12 @@ describe("ServerTelemetryManager.ts", () => {
                 testCacheManager
             );
             telemetryManager.cacheFailedRequest(
-                new AuthError(testError, "", testError, "sub_error")
+                new AuthError(testError, "", testError, "basic_action")
             );
 
             const failures = {
                 failedRequests: [testApiCode, testCorrelationId],
-                errors: ["sub_error"],
+                errors: ["basic_action"],
                 cacheHits: 0,
             };
 
@@ -108,7 +111,7 @@ describe("ServerTelemetryManager.ts", () => {
             expect(cacheValue).toEqual(failures);
         });
 
-        it("Adds stringified error if not an AuthError", () => {
+        it("Counts generic errors without stringifying them", () => {
             const telemetryManager = new ServerTelemetryManager(
                 testTelemetryPayload,
                 testCacheManager
@@ -121,7 +124,7 @@ describe("ServerTelemetryManager.ts", () => {
 
             const failures = {
                 failedRequests: [testApiCode, testCorrelationId],
-                errors: ["Error: test_error"],
+                errors: ["unknown_error"],
                 cacheHits: 0,
             };
 
@@ -129,6 +132,45 @@ describe("ServerTelemetryManager.ts", () => {
                 cacheKey
             ) as ServerTelemetryEntity;
             expect(cacheValue).toEqual(failures);
+        });
+
+        it("Evicts the oldest pair without dropping or re-persisting unrecognized errors", () => {
+            const count = SERVER_TELEM_MAX_CACHED_ERRORS;
+            const errors = Array<string>(count).fill("unrecognized_diagnostic");
+            const failedRequests = errors.flatMap((_, i) => [
+                testApiCode,
+                `01974ca1-6fd5-72eb-b647-${String(i).padStart(12, "0")}`,
+            ]);
+            testCacheManager.setServerTelemetry(cacheKey, {
+                failedRequests,
+                errors,
+                cacheHits: 3,
+            });
+            new ServerTelemetryManager(
+                { ...testTelemetryPayload, apiId: 9999999 },
+                testCacheManager
+            ).cacheFailedRequest(new Error("not a reportable pair"));
+            expect(
+                testCacheManager.getServerTelemetry(cacheKey)?.failedRequests
+            ).toEqual(failedRequests);
+            const manager = new ServerTelemetryManager(
+                testTelemetryPayload,
+                testCacheManager
+            );
+            manager.cacheFailedRequest(
+                new AuthError("invalid_grant", testCorrelationId)
+            );
+            const persisted = testCacheManager.getServerTelemetry(cacheKey)!;
+            expect(persisted.failedRequests).toEqual([
+                ...failedRequests.slice(2),
+                testApiCode,
+                testCorrelationId,
+            ]);
+            expect(persisted.errors).toEqual([
+                ...Array(count - 1).fill("unknown_error"),
+                "invalid_grant",
+            ]);
+            expect(persisted.cacheHits).toBe(3);
         });
 
         it("Adds unknown error if error is empty or cannot be identified", () => {
@@ -156,6 +198,48 @@ describe("ServerTelemetryManager.ts", () => {
     });
 
     describe("generate header values", () => {
+        it("accepts supported browser, Node and historical IDs without a platform", () => {
+            const ids = [
+                0,
+                "0",
+                62,
+                "061",
+                "100223",
+                "100083",
+                9999999,
+                "9999999",
+                -1,
+                0.5,
+                Number.MAX_SAFE_INTEGER + 1,
+                "",
+                " 61",
+                "0x3d",
+                "61.5",
+            ];
+            testCacheManager.setServerTelemetry(cacheKey, {
+                failedRequests: ids.flatMap((id) => [id, testCorrelationId]),
+                errors: ids.map(() => testError),
+                cacheHits: 0,
+            });
+            const manager = new ServerTelemetryManager(
+                testTelemetryPayload,
+                testCacheManager
+            );
+            expect(manager.getLastRequests()).toMatchObject({
+                failedRequests: [
+                    62,
+                    testCorrelationId,
+                    61,
+                    testCorrelationId,
+                    100223,
+                    testCorrelationId,
+                    100083,
+                    testCorrelationId,
+                ],
+                errors: [testError, testError, testError, testError],
+            });
+        });
+
         it("Adds telemetry headers with current request", () => {
             const telemetryManager = new ServerTelemetryManager(
                 testTelemetryPayload,
@@ -261,11 +345,11 @@ describe("ServerTelemetryManager.ts", () => {
                 testTelemetryPayload,
                 testCacheManager
             );
-            telemetryManager.setNativeBrokerErrorCode("native_dummy_error");
+            telemetryManager.setNativeBrokerErrorCode("platform_broker_error");
             const currHeaderVal =
                 telemetryManager.generateCurrentRequestHeaderValue();
             expect(currHeaderVal).toEqual(
-                `5|${testApiCode},0,,,|,,broker_error=native_dummy_error`
+                `5|${testApiCode},0,,,|,,broker_error=platform_broker_error`
             );
         });
 
@@ -320,7 +404,7 @@ describe("ServerTelemetryManager.ts", () => {
                     testApiCode,
                     testCorrelationId,
                 ],
-                errors: [testError, testError, testError],
+                errors: [testError, "legacy_error_text", testError],
                 cacheHits: 3,
             };
             testCacheManager.setServerTelemetry(cacheKey, failures);
@@ -332,7 +416,7 @@ describe("ServerTelemetryManager.ts", () => {
                     testApiCode,
                     testCorrelationId,
                 ],
-                errors: [testError, testError],
+                errors: ["unknown_error", testError],
                 cacheHits: 0,
             };
 
@@ -393,25 +477,39 @@ describe("ServerTelemetryManager.ts", () => {
         });
     });
 
-    it("incrementCacheHits", () => {
-        const initialCacheValue: ServerTelemetryEntity = {
-            failedRequests: [],
-            errors: [],
-            cacheHits: 0,
-        };
-        initialCacheValue.cacheHits = 1;
-        testCacheManager.setServerTelemetry(cacheKey, initialCacheValue);
-        const telemetryManager = new ServerTelemetryManager(
-            testTelemetryPayload,
-            testCacheManager
-        );
-        telemetryManager.incrementCacheHits();
-
-        const cacheValue = testCacheManager.getServerTelemetry(
-            cacheKey
-        ) as ServerTelemetryEntity;
-        expect(cacheValue.cacheHits).toBe(2);
-    });
+    it.each([
+        [1, 1, 2],
+        [-1, 0, 1],
+        [1.5, 0, 1],
+        [NaN, 0, 1],
+        [Infinity, 0, 1],
+        [Number.MAX_SAFE_INTEGER + 1, 0, 1],
+        [
+            Number.MAX_SAFE_INTEGER,
+            Number.MAX_SAFE_INTEGER,
+            Number.MAX_SAFE_INTEGER,
+        ],
+    ])(
+        "normalizes the cached count %p before sending or incrementing",
+        (cacheHits, normalized, incremented) => {
+            testCacheManager.setServerTelemetry(cacheKey, {
+                failedRequests: [],
+                errors: [],
+                cacheHits,
+            });
+            const manager = new ServerTelemetryManager(
+                testTelemetryPayload,
+                testCacheManager
+            );
+            expect(manager.generateLastRequestHeaderValue()).toBe(
+                `5|${normalized}|||0,0`
+            );
+            expect(manager.incrementCacheHits()).toBe(incremented);
+            expect(
+                testCacheManager.getServerTelemetry(cacheKey)?.cacheHits
+            ).toBe(incremented);
+        }
+    );
 
     describe("makeExtraSkuString", () => {
         it("Creates empty string from scratch", () => {

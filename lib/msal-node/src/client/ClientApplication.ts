@@ -51,13 +51,21 @@ import { SilentFlowRequest } from "../request/SilentFlowRequest.js";
 import { version, name } from "../packageMetadata.js";
 import { UsernamePasswordRequest } from "../request/UsernamePasswordRequest.js";
 import { CommonUsernamePasswordRequest } from "../request/CommonUsernamePasswordRequest.js";
-import { NodeAuthError } from "../error/NodeAuthError.js";
+import { NodeAuthError, NodeAuthErrorMessage } from "../error/NodeAuthError.js";
+import * as NodeClientAuthErrorCodes from "../error/ClientAuthErrorCodes.js";
+import { ManagedIdentityErrorMessages } from "../error/ManagedIdentityError.js";
 import { UsernamePasswordClient } from "./UsernamePasswordClient.js";
 import { getAuthCodeRequestUrl } from "../protocol/Authorize.js";
 import {
     acquireTokenSilentDeduped,
     getSilentRequestKey,
 } from "./SilentRequestCoalescer.js";
+
+const nodeDiagnosticCodes = [
+    ...Object.values(NodeClientAuthErrorCodes),
+    ...Object.values(NodeAuthErrorMessage).map(({ code }) => code),
+    ...Object.keys(ManagedIdentityErrorMessages),
+];
 
 /**
  * Base abstract class for all ClientApplications - public and confidential
@@ -690,7 +698,12 @@ export abstract class ClientApplication {
             forceRefresh: forceRefresh || false,
         };
 
-        return new ServerTelemetryManager(telemetryPayload, this.storage);
+        return new ServerTelemetryManager(
+            telemetryPayload,
+            this.storage,
+            nodeDiagnosticCodes,
+            "node"
+        );
     }
 
     /**

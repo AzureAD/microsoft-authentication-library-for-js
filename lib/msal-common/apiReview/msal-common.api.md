@@ -735,6 +735,21 @@ const BROKER_CLIENT_ID = "brk_client_id";
 // @public (undocumented)
 const BROKER_REDIRECT_URI = "brk_redirect_uri";
 
+// @internal
+export const BrowserApiId: {
+    readonly acquireTokenRedirect: 861;
+    readonly acquireTokenPopup: 862;
+    readonly ssoSilent: 863;
+    readonly acquireTokenSilent_authCode: 864;
+    readonly handleRedirectPromise: 865;
+    readonly acquireTokenByCode: 866;
+    readonly acquireTokenSilent_silentFlow: 61;
+    readonly logout: 961;
+    readonly logoutPopup: 962;
+    readonly hydrateCache: 963;
+    readonly loadExternalTokens: 964;
+};
+
 // @internal (undocumented)
 export function buildAccountToCache(cacheStorage: CacheManager, authority: Authority, homeAccountId: string, base64Decode: (input: string) => string, correlationId: string, idTokenClaims?: TokenClaims, clientInfo?: string, environment?: string, claimsTenantId?: string | null, authCodePayload?: AuthorizationCodePayload, nativeAccountId?: string, logger?: Logger, performanceClient?: IPerformanceClient): AccountEntity;
 
@@ -1456,6 +1471,57 @@ const CredentialType: {
 
 // @public (undocumented)
 type CredentialType = (typeof CredentialType)[keyof typeof CredentialType];
+
+// @internal
+export const CustomAuthApiId: {
+    readonly SIGN_IN_WITH_CODE_START: 100001;
+    readonly SIGN_IN_WITH_PASSWORD_START: 100002;
+    readonly SIGN_IN_SUBMIT_CODE: 100003;
+    readonly SIGN_IN_SUBMIT_PASSWORD: 100004;
+    readonly SIGN_IN_RESEND_CODE: 100005;
+    readonly SIGN_IN_AFTER_SIGN_UP: 100006;
+    readonly SIGN_IN_AFTER_PASSWORD_RESET: 100007;
+    readonly SIGN_UP_WITH_PASSWORD_START: 100021;
+    readonly SIGN_UP_START: 100022;
+    readonly SIGN_UP_SUBMIT_CODE: 100023;
+    readonly SIGN_UP_SUBMIT_PASSWORD: 100024;
+    readonly SIGN_UP_SUBMIT_ATTRIBUTES: 100025;
+    readonly SIGN_UP_RESEND_CODE: 100026;
+    readonly PASSWORD_RESET_START: 100041;
+    readonly PASSWORD_RESET_SUBMIT_CODE: 100042;
+    readonly PASSWORD_RESET_SUBMIT_PASSWORD: 100043;
+    readonly PASSWORD_RESET_RESEND_CODE: 100044;
+    readonly ACCOUNT_GET_ACCOUNT: 100061;
+    readonly ACCOUNT_SIGN_OUT: 100062;
+    readonly ACCOUNT_GET_ACCESS_TOKEN: 100063;
+    readonly JIT_CHALLENGE_AUTH_METHOD: 100081;
+    readonly JIT_SUBMIT_CHALLENGE: 100082;
+    readonly MFA_REQUEST_CHALLENGE: 100101;
+    readonly MFA_SUBMIT_CHALLENGE: 100102;
+    readonly RESET_PASSWORD_V2_START: 100201;
+    readonly RESET_PASSWORD_V2_SUBMIT_CODE: 100202;
+    readonly RESET_PASSWORD_V2_RESEND_CODE: 100203;
+    readonly RESET_PASSWORD_V2_SUBMIT: 100204;
+    readonly RESET_PASSWORD_V2_CHALLENGE: 100205;
+    readonly SIGN_IN_V2_START: 100206;
+    readonly SIGN_IN_V2_CHALLENGE: 100207;
+    readonly SIGN_IN_V2_SUBMIT_PASSWORD: 100208;
+    readonly SIGN_IN_V2_COMPLETE: 100209;
+    readonly SIGN_IN_V2_SUBMIT_CODE: 100210;
+    readonly SIGN_UP_V2_START: 100211;
+    readonly SIGN_UP_V2_CHALLENGE: 100212;
+    readonly SIGN_UP_V2_SUBMIT_PASSWORD: 100223;
+    readonly SIGN_UP_V2_SUBMIT_CODE: 100213;
+    readonly SIGN_UP_V2_SUBMIT_ATTRIBUTES: 100214;
+    readonly SIGN_UP_V2_RESEND_CODE: 100215;
+    readonly SIGN_UP_V2_COMPLETE: 100216;
+    readonly JIT_V2_ENROLL_AUTH_METHOD: 100217;
+    readonly JIT_V2_SUBMIT_CHALLENGE: 100218;
+    readonly JIT_V2_RESEND_CHALLENGE: 100219;
+    readonly MFA_V2_SELECT_AUTH_METHOD: 100220;
+    readonly MFA_V2_SUBMIT_CHALLENGE: 100221;
+    readonly MFA_V2_RESEND_CHALLENGE: 100222;
+};
 
 // @public (undocumented)
 const DEFAULT_AUTHORITY = "https://login.microsoftonline.com/common/";
@@ -2329,6 +2395,19 @@ const noAccountInSilentRequest = "no_account_in_silent_request";
 // @public (undocumented)
 const noCryptoObject = "no_crypto_object";
 
+// @internal
+export const NodeApiId: {
+    acquireTokenSilent: number;
+    acquireTokenByUsernamePassword: number;
+    acquireTokenByDeviceCode: number;
+    acquireTokenByClientCredential: number;
+    acquireTokenByOBO: number;
+    acquireTokenWithManagedIdentity: number;
+    acquireTokenByUserFederatedIdentityCredential: number;
+    acquireTokenByCode: number;
+    acquireTokenByRefreshToken: number;
+};
+
 // @public (undocumented)
 const NONCE = "nonce";
 
@@ -3107,7 +3186,7 @@ export type ServerTelemetryEntity = {
 
 // @internal (undocumented)
 export class ServerTelemetryManager {
-    constructor(telemetryRequest: ServerTelemetryRequest, cacheManager: CacheManager);
+    constructor(telemetryRequest: ServerTelemetryRequest, cacheManager: CacheManager, platformDiagnosticCodes?: readonly string[], platform?: "browser" | "node" | undefined);
     cacheFailedRequest(error: unknown): void;
     // (undocumented)
     clearNativeBrokerErrorCode(): void;

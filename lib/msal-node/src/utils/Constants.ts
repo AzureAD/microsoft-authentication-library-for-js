@@ -3,7 +3,7 @@
  * Licensed under the MIT License.
  */
 
-import { AADServerParamKeys } from "@azure/msal-common/node";
+import { AADServerParamKeys, NodeApiId } from "@azure/msal-common/node";
 import { DefaultManagedIdentityRetryPolicy } from "../retry/DefaultManagedIdentityRetryPolicy.js";
 import { ImdsRetryPolicy } from "../retry/ImdsRetryPolicy.js";
 
@@ -150,17 +150,7 @@ export const Constants = {
  * 600-699 Device Code Flow
  * 800-899 Auth Code Flow
  */
-export const ApiId = {
-    acquireTokenSilent: 62,
-    acquireTokenByUsernamePassword: 371,
-    acquireTokenByDeviceCode: 671,
-    acquireTokenByClientCredential: 771,
-    acquireTokenByOBO: 772,
-    acquireTokenWithManagedIdentity: 773,
-    acquireTokenByUserFederatedIdentityCredential: 774,
-    acquireTokenByCode: 871,
-    acquireTokenByRefreshToken: 872,
-};
+export const ApiId = NodeApiId;
 export type ApiId = (typeof ApiId)[keyof typeof ApiId];
 
 /**

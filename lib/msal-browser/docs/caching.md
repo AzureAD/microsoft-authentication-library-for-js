@@ -4,6 +4,10 @@ When MSAL acquires a token, it caches it for future usage. MSAL manages token li
 
 ## Cache storage
 
+When server telemetry is enabled, MSAL records recognized diagnostic codes for failed requests. It uses `unknown_error` in the telemetry cache and request headers for unrecognized codes or exception text, including when reusing older cache entries. This does not change the exception your application receives.
+
+Each failed-request record pairs a recognized browser API ID and a correlation ID with one error. MSAL accepts supported IDs stored as numbers or decimal strings. If no dashed GUID is available, MSAL leaves the correlation field empty and still counts the failure. It omits records with an unrecognized API ID or an incomplete cached pair, along with their corresponding errors. This does not change the correlation ID used by the authentication request.
+
 You can configure the cache storage location via the configuration object that is used to instantiate MSAL:
 
 ```typescript
