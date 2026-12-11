@@ -81,7 +81,7 @@
   },
   "dependencies": {
     "@azure/msal-common": "16.18.0",
-    "jsonwebtoken": "^9.0.0"
+    "jsonwebtoken": "^9.0.3"
   },
   "engines": {
     "node": ">=20"
