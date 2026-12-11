@@ -1,8 +1,16 @@
 # Change Log - @azure/msal-browser
 
-<!-- This log was last generated on Mon, 07 Dec 2026 19:36:26 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 11 Dec 2026 16:33:59 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.31.2
+
+Fri, 11 Dec 2026 16:33:59 GMT
+
+### Patches
+
+- Bump @azure/msal-browser to match @azure/msal-browser-1p (msaljsbuilds@microsoft.com)
 
 ## 5.31.1
 
