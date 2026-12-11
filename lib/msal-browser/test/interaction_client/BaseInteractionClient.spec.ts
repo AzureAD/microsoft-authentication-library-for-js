@@ -273,6 +273,84 @@ describe("BaseInteractionClient", () => {
             window.sessionStorage.clear();
         });
 
+        it.each([
+            {
+                name: "preserves the request tenant when enabled in config",
+                instanceAware: true,
+                extraQueryParameters: undefined,
+                requestAuthority:
+                    "https://login.microsoftonline.com/request-tenant",
+                expectedAuthority:
+                    "https://login.microsoftonline.us/request-tenant/",
+            },
+            {
+                name: "preserves the request tenant when enabled on the request",
+                instanceAware: false,
+                extraQueryParameters: { instance_aware: "true" },
+                requestAuthority:
+                    "https://login.microsoftonline.com/request-tenant",
+                expectedAuthority:
+                    "https://login.microsoftonline.us/request-tenant/",
+            },
+            {
+                name: "preserves a request authority already in the account cloud",
+                instanceAware: true,
+                extraQueryParameters: undefined,
+                requestAuthority:
+                    "https://login.microsoftonline.us/request-tenant",
+                expectedAuthority:
+                    "https://login.microsoftonline.us/request-tenant/",
+            },
+            {
+                name: "uses the configured tenant when no request authority is provided",
+                instanceAware: true,
+                extraQueryParameters: undefined,
+                requestAuthority: undefined,
+                expectedAuthority:
+                    "https://login.microsoftonline.us/config-tenant/",
+            },
+        ])(
+            "$name",
+            async ({
+                instanceAware,
+                extraQueryParameters,
+                requestAuthority,
+                expectedAuthority,
+            }) => {
+                const testAccount: AccountInfo = {
+                    homeAccountId: TEST_DATA_CLIENT_INFO.TEST_HOME_ACCOUNT_ID,
+                    localAccountId: TEST_DATA_CLIENT_INFO.TEST_UID,
+                    environment: "login.microsoftonline.us",
+                    tenantId: "3338040d-6c67-4c5b-b112-36a304b66dad",
+                    username: "AbeLi@microsoft.com",
+                };
+                const clientInst = testClient as any;
+                const config = {
+                    ...clientInst.config,
+                    auth: {
+                        ...clientInst.config.auth,
+                        authority:
+                            "https://login.microsoftonline.com/config-tenant",
+                        instanceAware,
+                    },
+                };
+
+                const authority = await getDiscoveredAuthority(
+                    config,
+                    clientInst.correlationId,
+                    clientInst.performanceClient,
+                    clientInst.browserStorage,
+                    clientInst.logger,
+                    requestAuthority,
+                    undefined,
+                    extraQueryParameters,
+                    testAccount
+                );
+
+                expect(authority.canonicalAuthority).toBe(expectedAuthority);
+            }
+        );
+
         it("Throw error when authority in request or MSAL config does not match with environment set for account", async () => {
             const testAccount = {
                 homeAccountId: TEST_DATA_CLIENT_INFO.TEST_HOME_ACCOUNT_ID,
