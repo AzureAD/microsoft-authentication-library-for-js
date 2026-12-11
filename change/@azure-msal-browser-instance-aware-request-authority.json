@@ -1,6 +1,6 @@
 {
   "type": "patch",
-  "comment": "Preserve the request authority tenant when resolving an existing account's cloud.",
+  "comment": "Preserve the request authority tenant when resolving an existing account's cloud [#9052](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9052)",
   "packageName": "@azure/msal-browser",
   "email": "shylasummers@microsoft.com",
   "dependentChangeType": "patch"
