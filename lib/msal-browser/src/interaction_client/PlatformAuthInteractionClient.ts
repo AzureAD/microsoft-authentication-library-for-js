@@ -13,7 +13,6 @@ import {
     AuthToken,
     AuthorityType,
     CacheHelpers,
-    ClaimsUtils,
     ClientAuthErrorCodes,
     ClientConfigurationErrorCodes,
     CommonSilentFlowRequest,
@@ -1321,11 +1320,6 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
 
         const canonicalAuthority = await this.getCanonicalAuthority(request);
 
-        // ignore config claims if skipBrokerClaims is set to true and this is a brokered authentication flow
-        const configClaims = ClaimsUtils.shouldSkipBrokerClaims(request)
-            ? undefined
-            : this.config.auth.clientCapabilities;
-
         const { scopes, claims } = request;
         const dpopNonce =
             request.authenticationScheme ===
@@ -1343,7 +1337,10 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
 
         const mergedClaims = RequestParameterBuilder.buildMergedClaims(
             claims,
-            configClaims?.length ? configClaims : undefined
+            this.config.auth.clientCapabilities,
+            this.correlationId,
+            undefined,
+            request
         );
 
         const hasAttributeTokens = !!request.attributeTokens?.length;

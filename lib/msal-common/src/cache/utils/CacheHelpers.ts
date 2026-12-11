@@ -424,8 +424,7 @@ export function serializeAttributeTokens(
 export function getAccessTokenCacheKeyComponents(
     request: Pick<BaseAuthRequest, "claims" | "correlationId"> & {
         attributeTokens?: string[] | string;
-    },
-    additionalCacheKeyComponents?: Record<string, string>
+    }
 ): Record<string, string> {
     const attributeTokens =
         typeof request.attributeTokens === "string"
@@ -433,7 +432,6 @@ export function getAccessTokenCacheKeyComponents(
             : serializeAttributeTokens(request.attributeTokens);
     return {
         ...(attributeTokens ? { attribute_tokens: attributeTokens } : {}),
-        ...additionalCacheKeyComponents,
         clientCapabilities: JSON.stringify(
             getClientCapabilities(request.claims, request.correlationId)
         ),

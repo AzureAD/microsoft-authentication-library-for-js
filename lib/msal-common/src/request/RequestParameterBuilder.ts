@@ -18,6 +18,7 @@ import {
 } from "../config/ClientConfiguration.js";
 import { ServerTelemetryManager } from "../telemetry/server/ServerTelemetryManager.js";
 import { ClientInfo } from "../account/ClientInfo.js";
+import { BaseAuthRequest } from "./BaseAuthRequest.js";
 import { IPerformanceClient } from "../telemetry/performance/IPerformanceClient.js";
 import {
     parseClaims,
@@ -226,17 +227,17 @@ export function addClaims(
     skipBrokerClaims?: boolean,
     claimsToMerge?: string
 ): void {
-    // Skip clientCapabilities if skipBrokerClaims is set to true and this is a brokered authentication flow
-    const configClaims =
-        skipBrokerClaims && parameters.has(AADServerParamKeys.BROKER_CLIENT_ID)
-            ? undefined
-            : clientCapabilities;
-
     const mergedClaims = buildMergedClaims(
         claims,
-        configClaims,
+        clientCapabilities,
         correlationId,
-        claimsToMerge
+        claimsToMerge,
+        {
+            skipBrokerClaims,
+            embeddedClientId: parameters.get(
+                AADServerParamKeys.BROKER_CLIENT_ID
+            ),
+        }
     );
     parameters.set(AADServerParamKeys.CLAIMS, mergedClaims);
 }
@@ -522,13 +523,18 @@ export function addExtraParameters(
  * @param claimsToMerge - Optional second claims JSON string (e.g. client-originated `claimsFromClient`)
  * deep-merged into `claims` with precedence on conflicts; parsed and validated when present. Nested
  * objects are merged recursively; arrays and scalar values are replaced.
+ * @param brokerRequest - Broker fields used to apply the shared capability policy
  * @returns Merged claims JSON string
  */
 export function buildMergedClaims(
     claims?: string,
     clientCapabilities?: Array<string>,
     correlationId: string = "",
-    claimsToMerge?: string
+    claimsToMerge?: string,
+    brokerRequest?: Pick<
+        BaseAuthRequest,
+        "skipBrokerClaims" | "embeddedClientId" | "extraParameters"
+    >
 ): string {
     // Parse provided claims into JSON object or initialize empty object
     let mergedClaims: object = claims ? parseClaims(claims, correlationId) : {};
@@ -562,7 +568,8 @@ export function buildMergedClaims(
         mergeClientCapabilities(
             serializedClaims,
             clientCapabilities,
-            correlationId
+            correlationId,
+            brokerRequest
         ) ?? serializedClaims
     );
 }

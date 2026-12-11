@@ -748,7 +748,7 @@ export function buildClientInfo(rawClientInfo: string, base64Decode: (input: str
 export function buildClientInfoFromHomeAccountId(homeAccountId: string): ClientInfo;
 
 // @public
-function buildMergedClaims(claims?: string, clientCapabilities?: Array<string>, correlationId?: string, claimsToMerge?: string): string;
+function buildMergedClaims(claims?: string, clientCapabilities?: Array<string>, correlationId?: string, claimsToMerge?: string, brokerRequest?: Pick<BaseAuthRequest, "skipBrokerClaims" | "embeddedClientId" | "extraParameters">): string;
 
 // @public (undocumented)
 export function buildStaticAuthorityOptions(authOptions: Partial<AuthorityOptions>): StaticAuthorityOptions;
@@ -1698,7 +1698,7 @@ function generateLibraryState(cryptoObj: ICrypto, correlationId: string, meta?: 
 // @public
 function getAccessTokenCacheKeyComponents(request: Pick<BaseAuthRequest, "claims" | "correlationId"> & {
     attributeTokens?: string[] | string;
-}, additionalCacheKeyComponents?: Record<string, string>): Record<string, string>;
+}): Record<string, string>;
 
 // @internal
 function getAccountInfo(accountEntity: AccountEntity): AccountInfo;

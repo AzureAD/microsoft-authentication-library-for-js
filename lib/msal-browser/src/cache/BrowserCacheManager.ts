@@ -669,6 +669,9 @@ export class BrowserCacheManager
 
     /**
      * Cleans expired old-schema access tokens, retaining valid entries only for older readers.
+     * Migration to schema4 deliberately renews access tokens because their original
+     * capabilities cannot be recovered safely. Future schema upgrades may migrate
+     * access tokens when their changes permit it.
      * @param credentialSchema
      * @param correlationId
      * @returns
@@ -1556,13 +1559,9 @@ export class BrowserCacheManager
         request: Pick<
             BaseAuthRequest,
             "claims" | "attributeTokens" | "correlationId"
-        >,
-        additionalCacheKeyComponents?: Record<string, string>
+        >
     ): Record<string, string> {
-        return CacheHelpers.getAccessTokenCacheKeyComponents(
-            request,
-            additionalCacheKeyComponents
-        );
+        return CacheHelpers.getAccessTokenCacheKeyComponents(request);
     }
 
     /** Browser caches can reuse tokens for capability-only claims. */

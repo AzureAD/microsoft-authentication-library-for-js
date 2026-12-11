@@ -4,7 +4,6 @@
  */
 
 import { CommonAuthorizationUrlRequest } from "../request/CommonAuthorizationUrlRequest.js";
-import { shouldSkipBrokerClaims } from "../request/ClaimsUtils.js";
 import * as RequestParameterBuilder from "../request/RequestParameterBuilder.js";
 import { IPerformanceClient } from "../telemetry/performance/IPerformanceClient.js";
 import * as AADServerParamKeys from "../constants/AADServerParamKeys.js";
@@ -247,15 +246,19 @@ export function getStandardAuthorizeRequestParameters(
             authOptions.clientId,
             authOptions.redirectUri
         );
+    } else if (request.extraParameters?.[AADServerParamKeys.BROKER_CLIENT_ID]) {
+        // Claims must see raw broker parameters before remaining extras are added.
+        parameters.set(
+            AADServerParamKeys.BROKER_CLIENT_ID,
+            request.extraParameters[AADServerParamKeys.BROKER_CLIENT_ID]
+        );
     }
 
     RequestParameterBuilder.addClaims(
         parameters,
         request.correlationId,
         request.claims,
-        shouldSkipBrokerClaims(request)
-            ? undefined
-            : authOptions.clientCapabilities,
+        authOptions.clientCapabilities,
         request.skipBrokerClaims
     );
 

@@ -187,29 +187,24 @@ describe("Capability claims", () => {
         ).toEqual(["CP1"]);
     });
 
-    it("preserves independent components and prevents an explicit marker from overriding claims", () => {
-        const components = {
-            fmi_path: "agent-a",
-            client_claims: "client-claims",
-            clientCapabilities: "[]",
-        };
-        expect(
-            getAccessTokenCacheKeyComponents(
-                {
+    it.each([
+        { attributeTokens: ["zeta", "alpha"] },
+        { attributeTokens: "alpha zeta" },
+    ])(
+        "builds attribute and capability components from request inputs: %j",
+        ({ attributeTokens }) => {
+            expect(
+                getAccessTokenCacheKeyComponents({
                     claims: cp1,
                     correlationId: "test",
-                    attributeTokens: ["zeta", "alpha"],
-                },
-                components
-            )
-        ).toEqual({
-            attribute_tokens: "alpha zeta",
-            fmi_path: "agent-a",
-            client_claims: "client-claims",
-            clientCapabilities: '["CP1"]',
-        });
-        expect(components.clientCapabilities).toBe("[]");
-    });
+                    attributeTokens,
+                })
+            ).toEqual({
+                attribute_tokens: "alpha zeta",
+                clientCapabilities: '["CP1"]',
+            });
+        }
+    );
 
     it.each(["secret-not-json", "null", "[]"])(
         "rejects malformed claims without disclosing them",
