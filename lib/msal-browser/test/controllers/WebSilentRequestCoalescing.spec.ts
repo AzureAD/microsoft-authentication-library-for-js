@@ -17,6 +17,10 @@ import {
     TEST_DATA_CLIENT_INFO,
     TEST_TOKENS,
 } from "../utils/StringConstants.js";
+import {
+    getAuthorizationResponseMetadata,
+    setAuthorizationResponseMetadata,
+} from "../../src/webBrokerBridge/AuthorizationResponseMetadata.js";
 
 const account: AccountInfo = {
     homeAccountId: TEST_DATA_CLIENT_INFO.TEST_HOME_ACCOUNT_ID,
@@ -40,6 +44,41 @@ const result: AuthenticationResult = {
     account,
     tokenType: Constants.AuthenticationScheme.BEARER,
 };
+
+describe("web silent authorization response metadata", () => {
+    afterEach(() => {
+        jest.restoreAllMocks();
+        sessionStorage.clear();
+        localStorage.clear();
+    });
+
+    it("preserves authorization response metadata on silent iframe results", async () => {
+        const application = new PublicClientApplication({
+            auth: { clientId: TEST_CONFIG.MSAL_CLIENT_ID },
+            system: { allowPlatformBroker: false },
+        });
+        await application.initialize();
+        const iframeResult = { ...result };
+        const issuer =
+            "https://login.microsoftonline.com/common/oauth21/2026-08";
+        setAuthorizationResponseMetadata(iframeResult, issuer, issuer);
+        jest.spyOn(
+            SilentIframeClient.prototype,
+            "acquireToken"
+        ).mockResolvedValue(iframeResult);
+
+        const silentResult = await application.acquireTokenSilent({
+            scopes: ["User.Read"],
+            account,
+            cacheLookupPolicy: CacheLookupPolicy.Skip,
+        });
+
+        expect(getAuthorizationResponseMetadata(silentResult)).toEqual({
+            issuer,
+            expectedIssuer: issuer,
+        });
+    });
+});
 
 describe.each([false, true])(
     "web silent request coalescing (reverse order: %s)",

@@ -21,6 +21,7 @@ import {
     getCloudDiscoveryMetadataFromHardcodedValues,
     getCloudDiscoveryMetadataFromNetworkResponse,
     InstanceDiscoveryMetadataAliases,
+    OAUTH21_CLIENT_PROFILE,
 } from "./AuthorityMetadata.js";
 import {
     createClientConfigurationError,
@@ -53,6 +54,41 @@ import { IPerformanceClient } from "../telemetry/performance/IPerformanceClient.
 import * as PerformanceEvents from "../telemetry/performance/PerformanceEvents.js";
 import { invokeAsync } from "../utils/FunctionWrappers.js";
 import * as CacheHelpers from "../cache/utils/CacheHelpers.js";
+
+function hasOAuth21ProfilePath(endpoint: string, suffix: string): boolean {
+    try {
+        const path = new URL(endpoint).pathname.replace(/\/+$/, "");
+        return path.endsWith(`/${OAUTH21_CLIENT_PROFILE}${suffix}`);
+    } catch {
+        return false;
+    }
+}
+
+function hasOAuth21ProfileEndpoints(metadata: OpenIdConfigResponse): boolean {
+    const requiredEndpoints: Array<[string, string]> = [
+        [metadata.authorization_endpoint, "/authorize"],
+        [metadata.token_endpoint, "/token"],
+        [metadata.issuer, ""],
+        [metadata.jwks_uri, "/keys"],
+    ];
+    const hasProfileEndpoints = requiredEndpoints.every(([endpoint, suffix]) =>
+        hasOAuth21ProfilePath(endpoint, suffix)
+    );
+    const hasProfileLogoutEndpoint =
+        !metadata.end_session_endpoint ||
+        hasOAuth21ProfilePath(metadata.end_session_endpoint, "/logout");
+
+    return hasProfileEndpoints && hasProfileLogoutEndpoint;
+}
+
+export function authorityUsesOAuth21Profile(authority: Authority): boolean {
+    return (
+        (authority.protocolMode === ProtocolMode.AAD ||
+            authority.protocolMode === ProtocolMode.EAR) &&
+        authority.authorityType === AuthorityType.Default &&
+        authority.isAliasOfKnownMicrosoftAuthority(authority.hostnameAndPort)
+    );
+}
 
 /**
  * The authority class validates the authority URIs used by the user, and retrieves the OpenID Configuration Data from the
@@ -386,6 +422,11 @@ export class Authority {
         ) {
             return `${this.canonicalAuthority}.well-known/openid-configuration`;
         }
+
+        if (authorityUsesOAuth21Profile(this)) {
+            return `${this.canonicalAuthority}${OAUTH21_CLIENT_PROFILE}/.well-known/openid-configuration`;
+        }
+
         return `${this.canonicalAuthority}v2.0/.well-known/openid-configuration`;
     }
 
@@ -428,6 +469,11 @@ export class Authority {
             {
                 cloudDiscoverySource: cloudDiscoverySource,
                 authorityEndpointSource: endpointSource,
+                clientProfile: this.authorizationEndpoint.includes(
+                    `/${OAUTH21_CLIENT_PROFILE}/`
+                )
+                    ? OAUTH21_CLIENT_PROFILE
+                    : undefined,
             },
             this.correlationId
         );
@@ -554,6 +600,8 @@ export class Authority {
             this.correlationId
         )();
         if (metadata) {
+            this.validateEndpointProfile(metadata);
+
             // Validate the issuer returned by the OIDC discovery document.
             this.validateIssuer(metadata.issuer);
 
@@ -578,8 +626,8 @@ export class Authority {
             // Metadata could not be obtained from the config, cache, network or hardcoded values
             throw createClientAuthError(
                 ClientAuthErrorCodes.openIdConfigError,
-                this.defaultOpenIdConfigurationEndpoint,
-                this.correlationId
+                this.correlationId,
+                this.defaultOpenIdConfigurationEndpoint
             );
         }
     }
@@ -602,6 +650,7 @@ export class Authority {
         );
         const configMetadata = this.getEndpointMetadataFromConfig();
         if (configMetadata) {
+            this.validateEndpointProfile(configMetadata);
             this.logger.verbose(
                 "Found endpoint metadata in authority configuration",
                 this.correlationId
@@ -623,6 +672,7 @@ export class Authority {
 
         const hardcodedMetadata = this.getEndpointMetadataFromHardcodedValues();
         if (hardcodedMetadata) {
+            this.validateEndpointProfile(hardcodedMetadata);
             CacheHelpers.updateAuthorityEndpointMetadata(
                 metadataEntity,
                 hardcodedMetadata,
@@ -647,14 +697,53 @@ export class Authority {
             metadataEntity.endpointsFromNetwork &&
             !metadataEntityExpired
         ) {
-            // No need to update
-            this.logger.verbose("Found endpoint metadata in the cache.", "");
-            return { source: Constants.AuthorityMetadataSource.CACHE };
+            if (this.isCachedEndpointProfileCompatible(metadataEntity)) {
+                // No need to update
+                this.logger.verbose(
+                    "Found endpoint metadata in the cache.",
+                    ""
+                );
+                return { source: Constants.AuthorityMetadataSource.CACHE };
+            }
+            this.logger.verbose(
+                "Cached endpoint metadata does not match the requested client profile. Treating it as a cache miss.",
+                this.correlationId
+            );
         } else if (metadataEntityExpired) {
             this.logger.verbose("The metadata entity is expired.", "");
         }
 
         return null;
+    }
+
+    private validateEndpointProfile(metadata: OpenIdConfigResponse): void {
+        if (!authorityUsesOAuth21Profile(this)) {
+            return;
+        }
+
+        if (!hasOAuth21ProfileEndpoints(metadata)) {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.openIdConfigError,
+                this.correlationId,
+                this.defaultOpenIdConfigurationEndpoint
+            );
+        }
+    }
+
+    private isCachedEndpointProfileCompatible(
+        metadata: OpenIdConfigResponse
+    ): boolean {
+        if (
+            this.authorityType !== AuthorityType.Default ||
+            !this.isAliasOfKnownMicrosoftAuthority(this.hostnameAndPort)
+        ) {
+            return true;
+        }
+
+        return (
+            hasOAuth21ProfileEndpoints(metadata) ===
+            authorityUsesOAuth21Profile(this)
+        );
     }
 
     /**
@@ -1017,7 +1106,12 @@ export class Authority {
      * @param hasHardcodedMetadata boolean
      */
     private async getCloudDiscoveryMetadataFromNetwork(): Promise<CloudDiscoveryMetadata | null> {
-        const instanceDiscoveryEndpoint = `${Constants.AAD_INSTANCE_DISCOVERY_ENDPT}${this.canonicalAuthority}oauth2/v2.0/authorize`;
+        const authorizePath = this.isAliasOfKnownMicrosoftAuthority(
+            this.hostnameAndPort
+        )
+            ? `${OAUTH21_CLIENT_PROFILE}/authorize`
+            : "oauth2/v2.0/authorize";
+        const instanceDiscoveryEndpoint = `${Constants.AAD_INSTANCE_DISCOVERY_ENDPT}${this.canonicalAuthority}${authorizePath}`;
         const options: ImdsOptions = {};
 
         /*
