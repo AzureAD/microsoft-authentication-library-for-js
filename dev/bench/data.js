@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796951169147,
+  "lastUpdate": 1797017388704,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25823,6 +25823,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.74%",
             "unit": "ops/sec",
             "extra": "237 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "amarnathcsdeveloper@gmail.com",
+            "name": "amarnathdevcode",
+            "username": "amarnathdevcode"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "e1cb827741ece626bffeb391ad9fc0b2f429bea4",
+          "message": "Fix MSAL Node startup when SlowBuffer is unavailable (#9047)\n\n## Summary\n\nFixes #9014.\n\n- Raise MSAL Node's published `jsonwebtoken` dependency floor from\n`^9.0.0` to `^9.0.3` and synchronize the workspace lockfile declaration.\n- Add isolated CommonJS and ESM loading tests with `buffer.SlowBuffer`\nunavailable.\n- Exercise RS256 and PS256 client assertion signing against the\ninstalled JWT dependency, including claims, certificate headers,\nsignature verification, and assertion reuse.\n- Include a patch changefile for the supported MSAL Node release line.\nConsumers with older locked or bundled dependencies must refresh their\ndependency graph and rebuild their bundles; this does not modify\nexisting published packages or promise a v2 backport.\n\n## Validation\n\n- Full MSAL Node suite: 34 suites passed, 534 tests passed, 2 skipped.\n- Focused loading and signing regression suite: 4 tests passed, rerun\nafter rebasing onto current `dev`.\n- `build:all`, lint, formatting, and API Extractor passed before the\nrebase.\n- Built CommonJS and ESM entry points load and construct\n`ConfidentialClientApplication` on Node.js 26.13.0 with `SlowBuffer`\nunavailable.\n- `npm run beachball:check` passed.\n\n\n## Release Metadata\n\nThe changefile will be updated with this PR's link after creation, as\nrequired by the contribution guide.\n\n```text\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-ide\ntype: bug\nagent-tool: copilot-chat\nagent-model: n/a\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n```",
+          "timestamp": "2026-12-11T11:20:45-08:00",
+          "tree_id": "904347ec11264bd3e3a7628792cb9f1ff74a0e3c",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/e1cb827741ece626bffeb391ad9fc0b2f429bea4"
+        },
+        "date": 1797017384075,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 476638,
+            "range": "±0.68%",
+            "unit": "ops/sec",
+            "extra": "232 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 469774,
+            "range": "±0.62%",
+            "unit": "ops/sec",
+            "extra": "234 samples"
           }
         ]
       }
