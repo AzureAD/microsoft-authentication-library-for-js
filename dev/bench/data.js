@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796923971298,
+  "lastUpdate": 1796951169147,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25785,6 +25785,44 @@ window.BENCHMARK_DATA = {
             "range": "±1.26%",
             "unit": "ops/sec",
             "extra": "227 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "ydi.w127@gmail.com",
+            "name": "Yongdi Wang",
+            "username": "yongdiw"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "abe732a36286096078337d210b5ec90b19aca28c",
+          "message": "Add Native Auth V2 sample flows and end-to-end coverage (#8998)\n\n## Summary\n\nAdd opt-in Native Auth V2 sample flows and 25 end-to-end cases covering\nsign-in, signup, password reset, JIT registration, MFA and sign-out,\npreserving V1 mode and aligning retries with V1.\n\n- Add a V1/V2 mode switch, V2 flow modules, dynamic signup attributes,\nand shared JIT/MFA form handling.\n- Update the sample to MSAL Browser `^5.29.0`, including redirect-bridge\nhandling and removal of obsolete configuration options.\n- Update sample test tooling to TypeScript 5.9.3 / ES2021 and include\nonly the relevant workspace lockfile changes.\n- Keep V1 retry counts and default mailbox polling; improve mailbox\npolling diagnostics without logging OTP contents.\n\n## Coverage\n\n25 V2 cases: 6 sign-in, 10 signup, 5 password reset, 2 JIT registration,\n1 MFA, and 1 sign-out. Five additional redirect-bridge cases cover\nresponse handling, normal initialization, and real popup response\ndelivery.\n\n## Validation\n\n- The user confirmed that all 25 V2 live-authentication cases pass.\n- Sample TypeScript checks, changed JavaScript syntax checks, new-file\nESLint/Prettier checks, and discovery of all seven test suites pass.\n- All five redirect-bridge browser checks pass against an isolated local\nserver, with configuration requests intercepted and no live\nauthentication.\n- Forced linting of pre-existing sample files still reports baseline\nfindings; comparison against HEAD confirms no new findings were\nintroduced.\n\n## How to validate\n\nConfigure the existing Native Auth test fixtures and start the sample\nusing its README instructions. Run the V2 suites individually with `npm\nrun test:e2e -- --runTestsByPath test\\<flow>-v2.spec.ts`; run redirect\nchecks with `npm run test:e2e -- --runTestsByPath\ntest\\redirect.spec.ts`.\n\nOpen the sample with `?apiVersion=v2&usePwdConfig=true` for password\nflows, or use the UI mode switch. Use the existing OTP/attributes/MFA\nquery parameters for the other scenarios.\n\n## Notes\n\nNo SDK source changes or generated/private test configuration are\nincluded.\n\n```text\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: test\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n```\n\n---------\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>\nCo-authored-by: Yongdi Wang <yongdiwang@microsoft.com>\nCopilot-Session: a6336b82-5def-4c15-824a-c9b269482d73\nCopilot-Session: 6953e107-7874-45ef-9a3e-70de8e1f265b\nCopilot-Session: 221cb19a-a652-4097-83f1-f393f643f039\nCopilot-Session: 47f44dc6-d484-4b8f-b8b5-89aa44d67ed4\nCopilot-Session: 96a63e7a-7a44-4ef8-a01c-48a46882f2ad",
+          "timestamp": "2026-12-10T16:56:49-08:00",
+          "tree_id": "85d148e4f23431278286561fb2ec2c405a3a9414",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/abe732a36286096078337d210b5ec90b19aca28c"
+        },
+        "date": 1796951166341,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 656048,
+            "range": "±1.89%",
+            "unit": "ops/sec",
+            "extra": "219 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 707975,
+            "range": "±0.74%",
+            "unit": "ops/sec",
+            "extra": "237 samples"
           }
         ]
       }
