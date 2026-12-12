@@ -203,7 +203,7 @@ export async function getDiscoveredAuthority(
 
     const userAuthority =
         account && resolvedInstanceAware
-            ? config.auth.authority.replace(
+            ? resolvedAuthority.replace(
                   UrlString.getDomainFromUrl(resolvedAuthority, correlationId),
                   account.environment
               )
