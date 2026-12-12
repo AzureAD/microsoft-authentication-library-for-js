@@ -1,0 +1,7 @@
+{
+    "type": "minor",
+    "comment": "Add portable MSAL Bridge package for Nested App Authentication in WKWebView and WebView2 hosts. [#8929](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8929)",
+    "packageName": "@azure/msal-bridge",
+    "email": "spingale@microsoft.com",
+    "dependentChangeType": "patch"
+}

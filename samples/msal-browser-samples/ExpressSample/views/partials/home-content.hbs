@@ -1,6 +1,7 @@
 <div class="page-header">
     <h1 class="page-title">Welcome to MSAL Express Sample</h1>
-    <p class="page-subtitle">Single-Page Application with server-side authentication</p>
+    <p class="page-subtitle">Single-Page Application with server-side
+        authentication</p>
 </div>
 
 <!-- Content for authenticated users -->
@@ -11,17 +12,22 @@
             <p class="card-description">You are successfully signed in</p>
         </div>
 
-        <p>Hello <strong data-user-name></strong>! You are now authenticated and can access protected resources.</p>
+        <p>Hello
+            <strong data-user-name></strong>! You are now authenticated and can
+            access protected resources.</p>
 
         <div class="btn-group">
-            <a href="/profile" id="viewProfileButton" class="btn spa-link">View Your Profile</a>
+            <a href="/profile" id="viewProfileButton" class="btn spa-link">View
+                Your Profile</a>
             <button id="ssoSilentButton" class="btn">Silent Sign-In</button>
-            <button id="acquireTokenSilentButton" class="btn">Refresh Access Token</button>
+            <button id="acquireTokenSilentButton" class="btn">Refresh Access
+                Token</button>
         </div>
 
         <!-- Result of the last silent call. data-status is read by the e2e tests
              (e.g. ssoSilent:success, acquireTokenSilent:error). -->
         <div id="silentStatus" data-status="" style="display: none;"></div>
+        <pre id="authenticationResult" data-api="" style="display: none;"></pre>
     </div>
 </div>
 
@@ -30,10 +36,12 @@
     <div class="card">
         <div class="card-header">
             <h2 class="card-title">Authentication Demo</h2>
-            <p class="card-description">Sign in to access your Microsoft 365 profile</p>
+            <p class="card-description">Sign in to access your Microsoft 365
+                profile</p>
         </div>
 
-        <p>This sample demonstrates how to use MSAL.js with Express.js in a Single-Page Application architecture.</p>
+        <p>This sample demonstrates how to use MSAL.js with Express.js in a
+            Single-Page Application architecture.</p>
 
         <h3>Features:</h3>
         <ul>

@@ -56,6 +56,7 @@
         "shared-configs/eslint-config-msal",
         "shared-configs/rollup-msal",
         "lib/msal-common",
+        "lib/msal-bridge",
         "lib/msal-browser",
         "lib/msal-node",
         "lib/msal-angular",
@@ -69,5 +70,10 @@
         "samples/msal-react-samples/*",
         "samples/msal-node-samples/*",
         "regression-tests/msal-node/client-credential"
-    ]
+    ],
+    "allowScripts": {
+        "@azure/msal-node-runtime": true,
+        "keytar": true,
+        "unrs-resolver": true
+    }
 }

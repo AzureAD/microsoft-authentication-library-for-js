@@ -27,25 +27,30 @@ The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/t
     > **Terminology:** In the codebase, the term "Custom Auth" is used instead of "Native Auth". You will find classes, interfaces, and configuration options prefixed with `CustomAuth` (e.g., `CustomAuthPublicClientApplication`, `CustomAuthConfiguration`). Please refer to these when implementing or exploring the native authentication feature in the code.
 
 -   [Microsoft Authentication Library for React](lib/msal-react/): A wrapper of the msal-browser library for apps using React.
+-   [MSAL Bridge](lib/msal-bridge/): An unpublished portable Nested App Authentication bridge release candidate for WKWebView and WebView2 hosts.
 -   [Microsoft Authentication Library for Angular](lib/msal-angular/): A wrapper of the msal-browser library for apps using Angular framework.
 -   [Microsoft Authentication Extensions for Node](extensions/msal-node-extensions/): The Microsoft Authentication Extensions for Node offers secure mechanisms for client applications to perform cross-platform token cache serialization and persistence. It gives additional support to the Microsoft Authentication Library for Node (MSAL).
 
 ### Library Version Support Status
 
 
-| Package Name | Current Version | LTS Version |
-|--------------|-----------------|-------------|
-| @azure/msal-browser | v5 | v4 |
-| @azure/msal-node | v7 | v6 |
-| @azure/msal-react | v5 | v3 |
-| @azure/msal-angular | v6 | v5 |
-| @azure/msal-node-extensions | v5 | v1 |
-| ~~@azure/msal (msal-core)~~|  | Fully Deprecated |
-| ~~@azure/msal-angularjs~~ |  | Fully Deprecated |
+**We support the latest major version of each MSAL.js library.** Fixes, including security fixes, are provided for supported major versions and will not be backported to unsupported versions.
+
+We recommend that developers update and patch to the latest release of the latest major version as soon as they are able to stay current with security updates. Unsupported versions and their dependencies can contain security vulnerabilities. Older documentation, samples, migration guides, and branches with `lts` in their names are historical references, not commitments to continued support.
+
+| Package Name | Supported Major Versions |
+|--------------|---------------------------------------------------|
+| @azure/msal-browser | v5 |
+| @azure/msal-node | v7 |
+| @azure/msal-react | v5 |
+| @azure/msal-angular | v6 (current), v5 (in maintenance) |
+| @azure/msal-node-extensions | v5 |
+| ~~@azure/msal (msal-core)~~| Fully Deprecated |
+| ~~@azure/msal-angularjs~~ | Fully Deprecated |
 
 **Disambiguation:**
-- The MSAL team provides full support to the current version for each package in the table above.
-- LTS (long-term support) versions will still receive some support and critical bug-fixes but will not ship new features. Our recommendation if you encounter any issues will always be to upgrade to the latest version of the library.
+- Support applies to the major versions in the table above. Updating to the latest release is our recommendation.
+- Framework and runtime support schedules (such as Node.js LTS) do not automatically extend support for older MSAL.js library versions.
 - Most supported packages were brought up to version parity at `v5`. Packages may release later major versions independently when package-specific breaking changes are required.
 
 #### MSAL Browser CDN Deprecation
