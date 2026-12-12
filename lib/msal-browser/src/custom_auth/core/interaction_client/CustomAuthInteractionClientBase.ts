@@ -99,13 +99,15 @@ export abstract class CustomAuthInteractionClientBase extends StandardInteractio
      * @param tokenResponse The token response from the API
      * @param requestScopes Scopes for the token request
      * @param correlationId Correlation ID for logging
+     * @param claims Claims sent when acquiring this token
      * @returns Authentication result from the token response
      */
     protected async handleTokenResponse(
         tokenResponse: SignInTokenResponse,
         requestScopes: string[],
         correlationId: string,
-        apiId: number
+        apiId: number,
+        claims?: string
     ): Promise<AuthenticationResult> {
         this.logger.verbose("Processing token response.", correlationId);
 
@@ -122,6 +124,7 @@ export abstract class CustomAuthInteractionClientBase extends StandardInteractio
                     correlationId:
                         tokenResponse.correlation_id ?? correlationId,
                     scopes: requestScopes,
+                    claims,
                 },
                 apiId
             );

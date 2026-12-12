@@ -111,6 +111,7 @@ describe("SignInContinuationState", () => {
 
     it("should handle JIT required scenario during continuation token sign-in", async () => {
         const jitContinuationToken = "jit-continuation-token";
+        const claims = '{"access_token":{"xms_cc":{"values":["CP1"]}}}';
 
         mockSignInClient.signInWithContinuationToken.mockResolvedValue({
             type: "SignInJitRequiredResult",
@@ -119,7 +120,10 @@ describe("SignInContinuationState", () => {
             authMethods: ["email", "sms"],
         } as any);
 
-        const result = await state.signIn({ scopes: ["scope1", "scope2"] });
+        const result = await state.signIn({
+            scopes: ["scope1", "scope2"],
+            claims,
+        });
 
         expect(result).toBeDefined();
         expect(result).toBeInstanceOf(SignInResult);
@@ -129,6 +133,7 @@ describe("SignInContinuationState", () => {
         expect(result.state?.constructor.name).toBe(
             "AuthMethodRegistrationRequiredState"
         );
+        expect(result.state).toMatchObject({ stateParameters: { claims } });
     });
 
     it("should handle unexpected result type during continuation token sign-in", async () => {
@@ -238,6 +243,7 @@ describe("SignInContinuationState", () => {
         expect(result.error).toBeUndefined();
         expect(result.state).toBeDefined();
         expect(result.state?.constructor.name).toBe("MfaAwaitingState");
+        expect(result.state).toMatchObject({ stateParameters: { claims } });
         expect(
             mockSignInClient.signInWithContinuationToken
         ).toHaveBeenCalledWith({

@@ -58,7 +58,8 @@ export class SignInPasswordRequiredState extends SignInState<SignInPasswordRequi
 
             const nextState = this.handleSignInResult(
                 submitPasswordResult,
-                this.stateParameters.scopes
+                this.stateParameters.scopes,
+                this.stateParameters.claims
             );
 
             if (nextState.error) {

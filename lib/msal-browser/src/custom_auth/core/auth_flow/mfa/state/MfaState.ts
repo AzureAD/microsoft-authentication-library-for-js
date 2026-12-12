@@ -74,6 +74,7 @@ abstract class MfaState<
                     codeLength: result.codeLength,
                     selectedAuthMethodId: authMethodId,
                     scopes: this.stateParameters.scopes ?? [],
+                    claims: this.stateParameters.claims,
                 })
             );
         } catch (error) {
@@ -161,6 +162,7 @@ export class MfaVerificationRequiredState extends MfaState<MfaVerificationRequir
                 continuationToken: this.stateParameters.continuationToken ?? "",
                 scopes: this.stateParameters.scopes ?? [],
                 challenge: challenge,
+                claims: this.stateParameters.claims,
             };
 
             const result = await this.stateParameters.mfaClient.submitChallenge(

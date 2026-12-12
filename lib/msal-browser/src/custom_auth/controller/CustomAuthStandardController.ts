@@ -431,6 +431,7 @@ export class CustomAuthStandardController
                             cacheClient: this.cacheClient,
                             scopes: signInInputs.scopes ?? [],
                             authMethods: submitPasswordResult.authMethods ?? [],
+                            claims: signInInputs.claims,
                         })
                     );
                 } else {
