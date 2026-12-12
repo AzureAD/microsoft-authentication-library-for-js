@@ -211,6 +211,9 @@ describe("Reset password V2 (SSPR)", () => {
         };
 
     it("completes password reset after automatically challenging the only Email method", async () => {
+        const claims = JSON.stringify({
+            access_token: { xms_cc: { values: ["CP1"] } },
+        });
         apiClient.authorizeChallengeStart.mockResolvedValueOnce(ENTRY_RESPONSE);
         apiClient.resetPasswordStart.mockResolvedValueOnce(
             EMAIL_ONLY_START_RESPONSE
@@ -227,6 +230,7 @@ describe("Reset password V2 (SSPR)", () => {
 
         const startResult = await app.resetPasswordV2({
             username: "user@contoso.com",
+            claims,
         });
         if (!startResult.isState("codeRequired")) {
             throw new Error("Expected a reset verification code.");
@@ -237,6 +241,20 @@ describe("Reset password V2 (SSPR)", () => {
         expect(codeState.channel).toBe("email");
 
         await completePasswordReset(startResult);
+        const controller = app[
+            "customAuthController"
+        ] as CustomAuthStandardController;
+        const cache = controller["browserStorage"];
+        const account = app.getAllAccounts()[0];
+        const request = {
+            authority: customAuthConfig.auth.authority!,
+            correlationId: "capability-cache",
+            scopes: TestServerTokenResponse.scope.split(" "),
+        };
+        expect(cache.getAccessToken(account, request)).toBeNull();
+        expect(
+            cache.getAccessToken(account, { ...request, claims })?.secret
+        ).toBe(TestServerTokenResponse.access_token);
 
         expect(apiClient.requestChallenge).toHaveBeenCalledTimes(1);
     });

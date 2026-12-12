@@ -748,7 +748,7 @@ export function buildClientInfo(rawClientInfo: string, base64Decode: (input: str
 export function buildClientInfoFromHomeAccountId(homeAccountId: string): ClientInfo;
 
 // @public
-function buildMergedClaims(claims?: string, clientCapabilities?: Array<string>, correlationId?: string, claimsToMerge?: string): string;
+function buildMergedClaims(claims?: string, clientCapabilities?: Array<string>, correlationId?: string, claimsToMerge?: string, brokerRequest?: Pick<BaseAuthRequest, "skipBrokerClaims" | "embeddedClientId" | "extraParameters">): string;
 
 // @public (undocumented)
 export function buildStaticAuthorityOptions(authOptions: Partial<AuthorityOptions>): StaticAuthorityOptions;
@@ -807,7 +807,8 @@ declare namespace CacheHelpers {
         updateAuthorityEndpointMetadata,
         updateCloudDiscoveryMetadata,
         isAuthorityMetadataExpired,
-        serializeAttributeTokens
+        serializeAttributeTokens,
+        getAccessTokenCacheKeyComponents
     }
 }
 export { CacheHelpers }
@@ -825,6 +826,7 @@ export abstract class CacheManager implements ICacheManager {
     generateAuthorityMetadataCacheKey(authority: string): string;
     abstract generateCredentialKey(credential: CredentialEntity, additionalCacheKeyHash?: string): string;
     getAccessToken(account: AccountInfo, request: BaseAuthRequest, tokenKeys?: TokenKeys, targetRealm?: string): AccessTokenEntity | null;
+    getAccessTokenCacheKeyComponents(request: Pick<BaseAuthRequest, "claims" | "attributeTokens" | "correlationId">, additionalCacheKeyComponents?: Record<string, string>): Record<string, string> | undefined;
     abstract getAccessTokenCredential(accessTokenKey: string, correlationId: string): AccessTokenEntity | null;
     getAccessTokensByFilter(filter: CredentialFilter, correlationId: string): AccessTokenEntity[];
     abstract getAccount(accountKey: string, correlationId: string): AccountEntity | null;
@@ -839,6 +841,7 @@ export abstract class CacheManager implements ICacheManager {
     // (undocumented)
     abstract getAuthorityMetadataKeys(): Array<string>;
     getBaseAccountInfo(accountFilter: AccountFilter, correlationId: string): AccountInfo | null;
+    protected getCacheKeySuffix(components: Record<string, string>): Promise<string>;
     getIdToken(account: AccountInfo, correlationId: string, tokenKeys?: TokenKeys, targetRealm?: string): IdTokenEntity | null;
     abstract getIdTokenCredential(idTokenKey: string, correlationId: string): IdTokenEntity | null;
     getIdTokensByFilter(filter: CredentialFilter, correlationId: string, tokenKeys?: TokenKeys): Map<string, IdTokenEntity>;
@@ -848,6 +851,7 @@ export abstract class CacheManager implements ICacheManager {
     abstract getServerTelemetry(serverTelemetryKey: string, correlationId: string): ServerTelemetryEntity | null;
     abstract getThrottlingCache(throttlingCacheKey: string, correlationId: string): ThrottlingEntity | null;
     abstract getTokenKeys(): TokenKeys;
+    hasAdditionalClaims(request: Pick<BaseAuthRequest, "claims" | "correlationId">): boolean;
     idTokenKeyMatchesFilter(inputKey: string, filter: CredentialFilter): boolean;
     isAppMetadataFOCI(environment: string, correlationId: string): boolean;
     protected isAuthorityMetadata(key: string): boolean;
@@ -975,6 +979,19 @@ type ClaimsRequestKeys = (typeof ClaimsRequestKeys)[keyof typeof ClaimsRequestKe
 
 // @public (undocumented)
 const claimsRequestParsingError = "claims_request_parsing_error";
+
+declare namespace ClaimsUtils {
+    export {
+        shouldSkipBrokerClaims,
+        parseClaims,
+        isPlainObject,
+        mergeClientCapabilities,
+        deepMergeClaims,
+        getClientCapabilities,
+        hasAdditionalClaims,
+        DEFAULT_ID_TOKEN_CLAIMS
+    }
+}
 
 // @public (undocumented)
 const CLI_DATA = "clidata";
@@ -1457,6 +1474,9 @@ const CredentialType: {
 // @public (undocumented)
 type CredentialType = (typeof CredentialType)[keyof typeof CredentialType];
 
+// @public
+function deepMergeClaims(baseClaims: Record<string, unknown>, claimsToMerge: Record<string, unknown>): Record<string, unknown>;
+
 // @public (undocumented)
 const DEFAULT_AUTHORITY = "https://login.microsoftonline.com/common/";
 
@@ -1468,6 +1488,11 @@ const DEFAULT_COMMON_TENANT = "common";
 
 // @public
 export const DEFAULT_CRYPTO_IMPLEMENTATION: ICrypto;
+
+// @public
+const DEFAULT_ID_TOKEN_CLAIMS: Record<string, {
+    essential: false;
+}>;
 
 // @public (undocumented)
 const DEFAULT_MAX_THROTTLE_TIME_SECONDS: number;
@@ -1670,6 +1695,11 @@ function generateHomeAccountId(serverClientInfo: string, authType: AuthorityType
 // @public
 function generateLibraryState(cryptoObj: ICrypto, correlationId: string, meta?: Record<string, string>): string;
 
+// @public
+function getAccessTokenCacheKeyComponents(request: Pick<BaseAuthRequest, "claims" | "correlationId"> & {
+    attributeTokens?: string[] | string;
+}): Record<string, string>;
+
 // @internal
 function getAccountInfo(accountEntity: AccountEntity): AccountInfo;
 
@@ -1684,6 +1714,9 @@ function getAuthorizeUrl(authority: Authority, requestParameters: Map<string, st
 
 // @public (undocumented)
 export function getClientAssertion(clientAssertion: string | ClientAssertionCallback, clientId: string, tokenEndpoint?: string, fmiPath?: string): Promise<string>;
+
+// @public
+function getClientCapabilities(claims?: string, correlationId?: string): string[];
 
 // @public
 function getDeserializedResponse(responseString: string): AuthorizeResponse | null;
@@ -1723,6 +1756,9 @@ const HandleCodeResponseFromServer = "handleCodeResponseFromServer";
 
 // @public
 const HandleServerTokenResponse = "handleServerTokenResponse";
+
+// @public
+function hasAdditionalClaims(claims?: string, correlationId?: string): boolean;
 
 // @public (undocumented)
 const hashNotDeserialized = "hash_not_deserialized";
@@ -2085,6 +2121,9 @@ function isIdTokenEntity(entity: object): entity is IdTokenEntity;
 function isKmsi(idTokenClaims: TokenClaims): boolean;
 
 // @public
+function isPlainObject(value: unknown): value is Record<string, unknown>;
+
+// @public
 function isRefreshTokenEntity(entity: object): entity is RefreshTokenEntity;
 
 // @public
@@ -2229,6 +2268,9 @@ const logoutRequestEmpty = "logout_request_empty";
 
 // @public
 function mapToQueryString(parameters: Map<string, string>): string;
+
+// @public
+function mergeClientCapabilities(claims?: string, clientCapabilities?: string[], correlationId?: string, request?: Pick<BaseAuthRequest, "skipBrokerClaims" | "embeddedClientId" | "extraParameters">): string | undefined;
 
 // @public (undocumented)
 const methodNotImplemented = "method_not_implemented";
@@ -2398,6 +2440,9 @@ const OPENID_SCOPE = "openid";
 
 // @public (undocumented)
 const openIdConfigError = "openid_config_error";
+
+// @public
+function parseClaims(claims: string, correlationId?: string): Record<string, unknown>;
 
 // @public
 function parseRequestState(base64Decode: (input: string) => string, state: string, correlationId: string): RequestStateObject;
@@ -3146,6 +3191,9 @@ function setRequestState(cryptoObj: ICrypto, userState: string | undefined, meta
 
 // @public (undocumented)
 const SetUserData = "setUserData";
+
+// @public
+function shouldSkipBrokerClaims(request: Pick<BaseAuthRequest, "skipBrokerClaims" | "embeddedClientId" | "extraParameters">): boolean;
 
 // @public (undocumented)
 const SHR_NONCE_VALIDITY = 240;

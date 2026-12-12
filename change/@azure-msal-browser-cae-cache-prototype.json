@@ -1,0 +1,6 @@
+{
+    "type": "patch",
+    "comment": "Partition browser access tokens by case-sensitive capability sets, preserve acquisition claims through custom-auth completion and hydration, renew older access tokens while preserving sign-in state, and support NAA memory caches without WebCrypto. [#8975](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8975)",
+    "packageName": "@azure/msal-browser",
+    "dependentChangeType": "patch"
+}

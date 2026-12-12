@@ -246,6 +246,12 @@ export function getStandardAuthorizeRequestParameters(
             authOptions.clientId,
             authOptions.redirectUri
         );
+    } else if (request.extraParameters?.[AADServerParamKeys.BROKER_CLIENT_ID]) {
+        // Claims must see raw broker parameters before remaining extras are added.
+        parameters.set(
+            AADServerParamKeys.BROKER_CLIENT_ID,
+            request.extraParameters[AADServerParamKeys.BROKER_CLIENT_ID]
+        );
     }
 
     RequestParameterBuilder.addClaims(

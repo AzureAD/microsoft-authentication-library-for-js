@@ -1,0 +1,6 @@
+{
+    "type": "patch",
+    "comment": "Support browser-specific capability partitions and claims cache reuse through existing cache operations while retaining Node cache behavior. [#8975](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8975)",
+    "packageName": "@azure/msal-common",
+    "dependentChangeType": "patch"
+}
