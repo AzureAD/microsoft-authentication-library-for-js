@@ -10,6 +10,15 @@ MSAL Node v7 removes interactive response-mode selection from
 | --- | --- |
 | `InteractiveRequest.responseMode` removed | Remove explicit `responseMode` values from interactive requests |
 | Query callbacks rejected by the built-in loopback server | Identity providers must honor `response_mode=form_post` |
+| ROPC rejected for trusted Microsoft Entra authorities | Replace `acquireTokenByUsernamePassword` with interactive, authorization-code, or device-code authentication |
+
+## Migrate from username/password authentication
+
+MSAL Node v7 rejects `acquireTokenByUsernamePassword` with `unsupported_grant_type` when the effective authority uses the default AAD protocol mode, is a standard Entra authority, and has a known Microsoft host. The request is rejected locally; MSAL does not send the password grant or retry against an OAuth 2.0 endpoint.
+
+Migrate public-client applications to `acquireTokenInteractive`. When a browser cannot be opened on the device, use `acquireTokenByDeviceCode`. Confidential-client web applications should use the authorization code flow. After an account has signed in through a supported flow, use `acquireTokenSilent` for later token acquisition.
+
+Custom OIDC and ADFS authorities retain their existing behavior when their authorization server supports the password grant. Do not change a Microsoft Entra authority or protocol mode to bypass this restriction. See [Username/password (ROPC)](./request.md#usernamepassword-ropc) for request-level guidance.
 
 ## Remove `responseMode` from interactive requests
 

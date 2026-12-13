@@ -671,8 +671,10 @@ export async function handleResponseCode(
         AuthorizeProtocol.validateAuthorizationResponse(
             response,
             request.state,
-            request.correlationId
+            request.correlationId,
+            request.expectedIssuer
         );
+        logger.info("iss validation successful", request.correlationId);
         return invokeAsync(
             handleResponsePlatformBroker,
             BrowserPerformanceEvents.HandleResponsePlatformBroker,
@@ -764,7 +766,8 @@ export async function handleResponseEAR(
     AuthorizeProtocol.validateAuthorizationResponse(
         response,
         request.state,
-        request.correlationId
+        request.correlationId,
+        request.expectedIssuer
     );
 
     if (!response.ear_jwe) {

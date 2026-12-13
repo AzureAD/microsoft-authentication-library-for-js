@@ -102,6 +102,10 @@ import { collectInstanceStats } from "../utils/MsalFrameStatsUtils.js";
 import { HandleRedirectPromiseOptions } from "../request/HandleRedirectPromiseOptions.js";
 import { TokenBindingKeyManager } from "../crypto/TokenBindingKeyManager.js";
 import { resolveSilentRequestPreparation } from "../request/SilentRequestHelpers.js";
+import {
+    getAuthorizationResponseMetadata,
+    setAuthorizationResponseMetadata,
+} from "../webBrokerBridge/AuthorizationResponseMetadata.js";
 
 function preflightCheck(
     initialized: boolean,
@@ -2418,11 +2422,18 @@ export class StandardController implements IController {
                     undefined,
                     result.account
                 );
-                return {
+                const clonedResult = {
                     ...result,
                     state: request.state,
                     correlationId: correlationId, // Ensures PWB scenarios can correctly match request to response
                 };
+                const metadata = getAuthorizationResponseMetadata(result);
+                setAuthorizationResponseMetadata(
+                    clonedResult,
+                    metadata?.issuer,
+                    metadata?.expectedIssuer
+                );
+                return clonedResult;
             })
             .catch((error: Error) => {
                 if (error instanceof AuthError) {

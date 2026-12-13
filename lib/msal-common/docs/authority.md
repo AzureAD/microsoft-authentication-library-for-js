@@ -14,13 +14,15 @@ The default authority for MSAL is `https://login.microsoftonline.com/common`. Th
 
 > :warning: The canonical authority URL differs in the case of B2C and ADFS. See [Choosing an authority](#choosing-an-authority) below for more.
 
-The authority URL guides MSAL where to look for the 3 endpoints that are required for successfully acquiring a token:
+For trusted Microsoft Entra authorities, MSAL keeps this host-and-tenant authority unchanged and selects the OAuth 2.1 `oauth21/2026-08` profile internally. The authority guides MSAL where to look for the endpoints required to acquire a token:
 
 | Endpoint                | Example     | Description |
 |-------------------------|-------------|-------------|
-| `/openid-configuration` | `https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration` | Contains the metadata required for making a token request e.g. supported scopes, claims, request methods, signing keys etc. |
-| `/authorize`            | `https://login.microsoftonline.com/common/oauth2/v2.0/authorize` | Returns an authorization code in the query parameters via the client app's registered redirect URI. Navigation to this endpoint usually prompts the user with a dialog screen by the IdP. Appropriate query parameters can be used to customize this screen. |
-| `/token`                | `https://login.microsoftonline.com/common/oauth2/v2.0/token` | The client app sends the authorizaiton code to this endpoint via a POST request and receives an access and an ID token in return. |
+| `/openid-configuration` | `https://login.microsoftonline.com/common/oauth21/2026-08/.well-known/openid-configuration` | Contains the metadata required for making a token request e.g. supported scopes, claims, request methods, signing keys etc. |
+| `/authorize`            | `https://login.microsoftonline.com/common/oauth21/2026-08/authorize` | Returns an authorization code in the query parameters via the client app's registered redirect URI. Navigation to this endpoint usually prompts the user with a dialog screen by the IdP. Appropriate query parameters can be used to customize this screen. |
+| `/token`                | `https://login.microsoftonline.com/common/oauth21/2026-08/token` | The client app sends the authorization code to this endpoint via a POST request and receives an access and an ID token in return. |
+
+Applications should continue configuring authorities such as `https://login.microsoftonline.com/common`; do not append the profile path to the configured authority. Applications that explicitly provide `authorityMetadata` must replace legacy OAuth 2.0 metadata with a response from the profile openid-configuration endpoint. All supplied protocol endpoints must belong to the same profile family. B2C, ADFS, CIAM, and custom OIDC authorities continue using the endpoint family advertised by their own discovery document.
 
 > :bulb: Certain OAuth 2.0 grants may skip the authorize endpoint and go directly for the token endpoint, e.g. [OAuth 2.0 Client Credentials Grant](https://docs.microsoft.com/azure/active-directory/develop/v2-oauth2-client-creds-grant-flow)
 

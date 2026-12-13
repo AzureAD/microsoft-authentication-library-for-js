@@ -20,6 +20,7 @@ import {
     validEarJWK,
     getTestAuthenticationResult,
     validEarJWE,
+    TEST_AUTHORIZATION_RESPONSE_ISSUER,
 } from "../utils/StringConstants.js";
 import {
     AccountInfo,
@@ -1275,7 +1276,11 @@ describe("PopupClient", () => {
                     BrowserUtils,
                     "waitForBridgeResponse"
                 ).mockResolvedValue(
-                    `#ear_jwe=${validEarJWE}&state=${TEST_STATE_VALUES.TEST_STATE_POPUP}`
+                    `#ear_jwe=${validEarJWE}&state=${
+                        TEST_STATE_VALUES.TEST_STATE_POPUP
+                    }&iss=${encodeURIComponent(
+                        TEST_AUTHORIZATION_RESPONSE_ISSUER
+                    )}`
                 );
 
                 const result = await pca.acquireTokenPopup(validRequest);
@@ -1403,6 +1408,9 @@ describe("PopupClient", () => {
                         ).mockImplementation(async (...args) => {
                             const request = args[0];
                             await Promise.resolve();
+                            expect(request.expectedIssuer).toEqual(
+                                expect.any(String)
+                            );
                             expect(
                                 request.asymmetricEar?.privateJwk.d
                             ).toBeDefined();

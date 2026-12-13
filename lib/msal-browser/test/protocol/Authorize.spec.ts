@@ -1192,6 +1192,68 @@ describe("Authorize Protocol Tests", () => {
             expect(broker).not.toHaveBeenCalled();
         });
 
+        it("rejects a broker response with a mismatched issuer before requesting a token", async () => {
+            const broker = jest.spyOn(
+                PlatformAuthInteractionClient.prototype,
+                "acquireToken"
+            );
+            await expect(
+                Authorize.handleResponseCode(
+                    {
+                        ...validRequest,
+                        expectedIssuer:
+                            "https://login.microsoftonline.com/common/oauth21/2026-08",
+                    },
+                    {
+                        accountId: "test-account-id",
+                        state: validRequest.state,
+                        iss: "https://login.microsoftonline.com/other/oauth21/2026-08",
+                    },
+                    "test-code-verifier",
+                    ApiId.acquireTokenRedirect,
+                    config,
+                    {} as any,
+                    cacheManager,
+                    cacheManager,
+                    eventHandler,
+                    logger,
+                    performanceClient,
+                    new PlatformAuthExtensionHandler(
+                        logger,
+                        2000,
+                        performanceClient
+                    )
+                )
+            ).rejects.toMatchObject({
+                errorCode: ClientAuthErrorCodes.issuerMismatch,
+            });
+            expect(broker).not.toHaveBeenCalled();
+        });
+
+        it("translates user_cancelled server errors for ordinary code responses", async () => {
+            await expect(
+                Authorize.handleResponseCode(
+                    validRequest,
+                    {
+                        error: "access_denied",
+                        suberror: BrowserAuthErrorCodes.userCancelled,
+                        state: validRequest.state,
+                    },
+                    "test-code-verifier",
+                    ApiId.acquireTokenRedirect,
+                    config,
+                    {} as any,
+                    cacheManager,
+                    cacheManager,
+                    eventHandler,
+                    logger,
+                    performanceClient
+                )
+            ).rejects.toMatchObject({
+                errorCode: BrowserAuthErrorCodes.userCancelled,
+            });
+        });
+
         it("handleResponseCode instruments clientdata telemetry before processing response", async () => {
             const addFieldsSpy = jest.spyOn(performanceClient, "addFields");
             // clientdata: e|AADSTS65001|consent_required|login.microsoftonline.com|none
