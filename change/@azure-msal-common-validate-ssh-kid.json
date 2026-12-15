@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Throw missing_ssh_kid when an SSH certificate request does not include sshKid [#XXXX](PR_URL)",
+  "packageName": "@azure/msal-common",
+  "email": "",
+  "dependentChangeType": "patch"
+}
