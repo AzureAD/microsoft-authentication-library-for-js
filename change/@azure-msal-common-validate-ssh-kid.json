@@ -1,6 +1,6 @@
 {
   "type": "patch",
-  "comment": "Throw missing_ssh_kid when an SSH certificate request does not include sshKid [#XXXX](PR_URL)",
+  "comment": "Throw missing_ssh_kid when an SSH certificate request does not include sshKid [#9056](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9056)",
   "packageName": "@azure/msal-common",
   "email": "",
   "dependentChangeType": "patch"
