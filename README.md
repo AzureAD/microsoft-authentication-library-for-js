@@ -1,5 +1,13 @@
 # Microsoft Authentication Library for JavaScript (MSAL.js)
 
+> **Development has moved away from this repository.** This repository remains available for source browsing, releases, and GitHub issues. Development pull requests will not be merged here; release-publication pull requests are the only exception.
+>
+> **Microsoft employees:** Contact the MSAL.js team through [our Teams support channel](https://aka.ms/msaljs/teams) before starting development.
+>
+> **External contributors:** Please [open a GitHub issue](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/new/choose) to discuss bugs, feature requests, or proposed contributions. You may also open a pull request to share a proposed change, but it will not be merged in this repository. See the [contributing guide](contributing.md) for details.
+>
+> For security vulnerabilities, use [private security reporting](#security-reporting), not a public issue or pull request.
+
 **Documentation:** [Browse guides by library and task](./docs/README.md).
 
 The Microsoft Authentication Library for JavaScript enables both client-side and server-side JavaScript applications to authenticate users using [Microsoft Entra ID](https://docs.microsoft.com/azure/active-directory/develop/v2-overview) for work and school accounts, Microsoft personal accounts (MSA), and social identity providers like Facebook, Google, LinkedIn, Microsoft accounts, etc. through [Azure AD B2C](https://docs.microsoft.com/azure/active-directory-b2c/active-directory-b2c-overview#identity-providers) service. It also enables your app to get tokens to access [Microsoft Cloud](https://www.microsoft.com/enterprise) services such as [Microsoft Graph](https://graph.microsoft.io).
@@ -8,7 +16,7 @@ The Microsoft Authentication Library for JavaScript enables both client-side and
 
 ### Core, wrapper and extensions libraries
 
-The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib) folder contains the source code for our libraries in active development. You will also find all the details about **installing the libraries** in their respective README.md.
+The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/tree/dev/lib) folder contains the published source code for our libraries. You will also find all the details about **installing the libraries** in their respective README.md.
 
 -   [Microsoft Authentication Library for JavaScript](lib/msal-browser/): A browser-based, framework-agnostic browser library that enables authentication and token acquisition with the Microsoft Identity platform in JavaScript applications. Implements the OAuth 2.0 [Authorization Code Flow with PKCE](https://docs.microsoft.com/azure/active-directory/develop/v2-oauth2-auth-code-flow), and is [OpenID-compliant](https://docs.microsoft.com/azure/active-directory/develop/v2-protocols-oidc).
 
@@ -82,7 +90,7 @@ All of our libraries follow [semantic versioning](https://semver.org). We recomm
 
 ## Contribute
 
-We enthusiastically welcome contributions and feedback. Please read the [contributing guide](contributing.md) before you begin.
+We welcome feedback through [GitHub issues](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/new/choose). External contributors may also share proposed changes in pull requests, but development pull requests will not be merged in this repository. Microsoft employees should contact the MSAL.js team through [our Teams support channel](https://aka.ms/msaljs/teams) before starting development. Please read the [contributing guide](contributing.md) for details.
 
 ## Security Reporting
 
