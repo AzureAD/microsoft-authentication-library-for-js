@@ -3,12 +3,10 @@
 # Please see the documentation for all configuration options:
 # https://help.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
 
-# This public release mirror receives dependency updates through release exports.
 version: 2
 updates:
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/lib/msal-angular" # Location of package manifests
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
@@ -18,7 +16,6 @@ updates:
 
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/lib/msal-browser" # Location of package manifests
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
@@ -28,7 +25,6 @@ updates:
 
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/lib/msal-common" # Location of package manifests
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
@@ -38,17 +34,15 @@ updates:
 
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/lib/msal-node" # Location of package manifests
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
       default-days: 7
     allow:
       - dependency-name: "caniuse-lite"
-
+      
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/lib/msal-react" # Location of package manifests
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
@@ -58,7 +52,6 @@ updates:
 
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/extensions/msal-node-extensions" # Location of package manifests
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
@@ -68,7 +61,6 @@ updates:
 
   - package-ecosystem: "npm" # See documentation for possible values
     directory: "/samples" # Location of package manifests
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
@@ -77,12 +69,10 @@ updates:
       - dependency-name: "puppeteer"
     ignore:
       - dependency-name: "puppeteer"
-        update-types:
-          ["version-update:semver-patch", "version-update:semver-minor"]
+        update-types: ["version-update:semver-patch", "version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
-    open-pull-requests-limit: 0
     schedule:
       interval: "weekly"
     cooldown:
