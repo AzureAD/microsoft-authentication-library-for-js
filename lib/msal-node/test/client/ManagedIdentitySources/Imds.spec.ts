@@ -36,6 +36,7 @@ import {
 } from "../../test_kit/ManagedIdentityTestUtils.js";
 import {
     DEFAULT_MANAGED_IDENTITY_ID,
+    ManagedIdentityEnvironmentVariableNames,
     ManagedIdentityHeaders,
     ManagedIdentityQueryParameters,
     ManagedIdentitySourceNames,
@@ -1031,6 +1032,80 @@ describe("Acquires a token successfully via an IMDS Managed Identity", () => {
                 }
             );
             expect(allCacheKeysExistandAreCorrect).toBe(true);
+        });
+    });
+
+    describe("AZURE_POD_IDENTITY_AUTHORITY_HOST", () => {
+        const IMDS_TOKEN_ENDPOINT: string =
+            "http://169.254.169.254/metadata/identity/oauth2/token";
+
+        afterEach(() => {
+            delete process.env[
+                ManagedIdentityEnvironmentVariableNames
+                    .AZURE_POD_IDENTITY_AUTHORITY_HOST
+            ];
+        });
+
+        test.each([
+            ["http://169.254.169.254", IMDS_TOKEN_ENDPOINT],
+            ["http://169.254.169.254/", IMDS_TOKEN_ENDPOINT],
+            [
+                "http://localhost:1234//",
+                "http://localhost:1234/metadata/identity/oauth2/token",
+            ],
+            [
+                "http://localhost:1234/proxy/",
+                "http://localhost:1234/proxy/metadata/identity/oauth2/token",
+            ],
+        ])(
+            "acquires a token from the endpoint %s without duplicate or trailing slashes",
+            async (authorityHost, expectedEndpoint) => {
+                process.env[
+                    ManagedIdentityEnvironmentVariableNames.AZURE_POD_IDENTITY_AUTHORITY_HOST
+                ] = authorityHost;
+
+                const sendGetRequestAsyncSpy: jest.SpyInstance = jest.spyOn(
+                    networkClient,
+                    <any>"sendGetRequestAsync"
+                );
+
+                const managedIdentityApplication: ManagedIdentityApplication =
+                    new ManagedIdentityApplication(systemAssignedConfig);
+                expect(
+                    managedIdentityApplication.getManagedIdentitySource()
+                ).toBe(ManagedIdentitySourceNames.DEFAULT_TO_IMDS);
+
+                const networkManagedIdentityResult: AuthenticationResult =
+                    await managedIdentityApplication.acquireToken(
+                        managedIdentityRequestParams
+                    );
+                expect(networkManagedIdentityResult.fromCache).toBe(false);
+                expect(
+                    sendGetRequestAsyncSpy.mock.lastCall[0].split("?")[0]
+                ).toEqual(expectedEndpoint);
+            }
+        );
+
+        test("acquires a token from the default endpoint when the environment variable is not set", async () => {
+            const sendGetRequestAsyncSpy: jest.SpyInstance = jest.spyOn(
+                networkClient,
+                <any>"sendGetRequestAsync"
+            );
+
+            const managedIdentityApplication: ManagedIdentityApplication =
+                new ManagedIdentityApplication(systemAssignedConfig);
+            expect(managedIdentityApplication.getManagedIdentitySource()).toBe(
+                ManagedIdentitySourceNames.DEFAULT_TO_IMDS
+            );
+
+            const networkManagedIdentityResult: AuthenticationResult =
+                await managedIdentityApplication.acquireToken(
+                    managedIdentityRequestParams
+                );
+            expect(networkManagedIdentityResult.fromCache).toBe(false);
+            expect(
+                sendGetRequestAsyncSpy.mock.lastCall[0].split("?")[0]
+            ).toEqual(IMDS_TOKEN_ENDPOINT);
         });
     });
 
