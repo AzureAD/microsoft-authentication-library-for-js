@@ -2,14 +2,14 @@
 
 ## Contribution policy
 
-Development has moved away from this repository. This repository remains available for source browsing, releases, and GitHub issues. **Development pull requests will not be merged here; release-publication pull requests are the only exception.**
+Development has moved away from this repository. This repository remains available for source browsing, releases, and GitHub issues. It will be updated with the latest version of the code upon each release. **Development pull requests will not be merged here; release-publication pull requests are the only exception.**
 
-- **Microsoft employees:** Contact the MSAL.js team through [our Teams support channel](https://aka.ms/msaljs/teams) before starting development.
+- **Microsoft employees:** Contact the MSAL.js team through [our Teams support channel](https://aka.ms/msaljs/teams).
 - **External contributors:** Please [open a GitHub issue](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/new/choose) to discuss bugs, feature requests, or proposed contributions. You may also open a pull request to share a proposed change, but it will not be merged in this repository. Sharing a proposal does not guarantee that it will be accepted or incorporated into a future release.
 
 Do not disclose security vulnerabilities in public issues or pull requests. Follow the [security reporting instructions](README.md#security-reporting) instead.
 
-The instructions below are provided for building and testing the published source or a proposed change locally. They do not describe a path to merging development pull requests in this repository.
+> **Important: Read this contribution policy before following any instructions below.** The remaining sections are retained as reference. Where they describe merging development pull requests, this policy takes precedence: development pull requests will not be merged in this repository.
 
 ## Contributor License Agreement
 
@@ -27,17 +27,17 @@ $ cd microsoft-authentication-library-for-js
 $ git remote add upstream git@github.com:AzureAD/microsoft-authentication-library-for-js.git
 ```
 
-Use the `dev` branch as the starting point when investigating the published source.
+**All new features and bug fixes for the latest major versions must target the `dev` branch.**
 
 Some of our SDKs have bundled dependencies that are not part of the project proper. Any changes to files in those directories or its subdirectories should be sent to their respective projects. Do not send your patch to us, we cannot accept it.
 
 In case of doubt, open an [issue](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues).
 
-Discuss a major change in an issue before investing time in an implementation. Development pull requests will not be merged here.
+Especially do so if you plan to work on a major change in functionality. Nothing is more frustrating than seeing your hard work go to waste because your vision does not align with our goals for the SDK.
 
 ### Create a branch for your feature/patch
 
-For local experimentation, create a branch for your proposed change:
+Okay, so you have decided on the proper branch. Create a feature branch and start hacking:
 
 ```
 $ git checkout -b my-feature-branch
@@ -72,7 +72,7 @@ Bug fixes and features should come with automated tests. Add your tests in the
 test directory. This varies by repository but often follows the same convention of /src/test. Look at other tests to see how they should be
 structured (license boilerplate, common includes, etc.).
 
-Make sure that all previously passing and new tests pass before sharing your proposed change. You can run the tests as described below.
+Make sure that all previously passing and new tests pass before submitting your change. You can run the tests as described below.
 
 #### Unit tests without coverage:
 
@@ -191,17 +191,17 @@ $ git push origin my-feature-branch
 
 ## Creating a PR
 
-External contributors may [open a pull request](https://github.com/AzureAD/microsoft-authentication-library-for-js/compare) to share a proposed change. Include the related issue and describe the problem, proposed solution, and testing performed.
+Once your changes have all been pushed to your branch and you are confident that the code is ready to be reviewed, you can [open a new pull request](https://github.com/AzureAD/microsoft-authentication-library-for-js/compare). This will create a form and notify the code owners that you are ready to merge a change. This will also run some pipeline build and test tasks to make sure that there are no errors in the build.
 
-**The pull request will not be merged in this repository.** This applies to both external and Microsoft-authored development pull requests, including proposals opened from maintainer-owned branches. Release-publication pull requests are the only exception.
+Please note that we cannot merge an external pull request directly. If the change is accepted, an MSAL.js maintainer will create a separate pull request from a maintainer-owned branch. Depending on the circumstances, that pull request may include the external contributor's commits or may reproduce the change without those commits.
 
-Microsoft employees should contact the MSAL.js team through [our Teams support channel](https://aka.ms/msaljs/teams) rather than opening a development pull request here.
+Pull requests are usually reviewed within a few days. If there are comments to address, apply your changes in a separate commit and push that to your feature branch. Post a comment in the pull request afterwards; GitHub does not send out notifications when you add commits.
 
 [on GitHub]: https://github.com/AzureAD/microsoft-authentication-library-for-js
 [issue tracker]: https://github.com/AzureAD/microsoft-authentication-library-for-js/issues
 [bypass the pre-commit]: https://git-scm.com/docs/git-commit#Documentation/git-commit.txt---no-verify
 
-The Beachball and API Extractor instructions below are technical reference for local validation and maintainer release work. Passing these checks does not make a development pull request eligible to merge here.
+Once your PR is created, you will need to make sure all of the checks for the PR are passing, including the `beachball` commands below.
 
 ### Beachball check
 
