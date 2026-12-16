@@ -4,7 +4,7 @@
 >
 > **Microsoft employees:** Reach out to the MSAL.js team through internal channels.
 >
-> **External contributors:** Please [open a GitHub issue](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/new/choose) to discuss bugs, feature requests, or proposed contributions. You may also open a pull request to share a proposed change, but it will not be merged in this repository. See the [contributing guide](contributing.md) for details.
+> **External contributors:** Please [open a GitHub issue](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/new/choose) to discuss bugs, feature requests, or proposed contributions. Pull request creation is restricted to repository collaborators. See the [contributing guide](contributing.md) for details.
 >
 > For security vulnerabilities, use [private security reporting](#security-reporting), not a public issue or pull request.
 
@@ -90,7 +90,7 @@ All of our libraries follow [semantic versioning](https://semver.org). We recomm
 
 ## Contribute
 
-We welcome feedback through [GitHub issues](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/new/choose). External contributors may also share proposed changes in pull requests, but development pull requests will not be merged in this repository. Microsoft employees should reach out to the MSAL.js team through internal channels. Please read the [contribution policy](contributing.md#contribution-policy) for details.
+We welcome feedback and proposed contributions through [GitHub issues](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/new/choose). Pull request creation is restricted to repository collaborators, and development pull requests will not be merged here. Microsoft employees should reach out to the MSAL.js team through internal channels. Please read the [contribution policy](contributing.md#contribution-policy) for details.
 
 ## Security Reporting
 
