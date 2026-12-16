@@ -1,8 +1,20 @@
 # Change Log - @azure/msal-browser
 
-<!-- This log was last generated on Fri, 11 Dec 2026 16:33:59 GMT and should not be manually modified. -->
+<!-- This log was last generated on Wed, 16 Dec 2026 20:22:34 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.31.3
+
+Wed, 16 Dec 2026 20:22:34 GMT
+
+### Patches
+
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Support clientCapabilities provided on claims request parameter [#34](https://msft.ghe.com/security/msal-javascript/pull/34) (undefined)
+- Validate transitive popup origins, use fresh relay windows, and preserve relay responses after COOP isolation [#25](https://msft.ghe.com/security/msal-javascript/pull/25) (shylasummers@microsoft.com)
+- Preserve the request authority tenant when resolving an existing account's cloud [#9052](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9052) (shylasummers@microsoft.com)
+- Bump @azure/msal-common to v16.18.1
 
 ## 5.31.2
 

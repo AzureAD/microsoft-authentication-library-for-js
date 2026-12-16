@@ -759,7 +759,7 @@ export type JsonWebTokenTypes = Constants.JsonWebTokenTypes;
 const LoadExternalTokens = "loadExternalTokens";
 
 // @public
-export function loadExternalTokens(config: Configuration, request: SilentRequest, response: ExternalTokenResponse, options: LoadTokenOptions, performanceClient?: IPerformanceClient): Promise<AuthenticationResult>;
+export function loadExternalTokens(config: Configuration, baseRequest: SilentRequest, response: ExternalTokenResponse, options: LoadTokenOptions, performanceClient?: IPerformanceClient): Promise<AuthenticationResult>;
 
 // @public (undocumented)
 export type LoadTokenOptions = {
@@ -1133,7 +1133,7 @@ const unsupportedTokenBindingAlgorithm = "unsupported_token_binding_algorithm";
 const userCancelled = "user_cancelled";
 
 // @public (undocumented)
-export const version = "5.31.2";
+export const version = "5.31.3";
 
 // @public (undocumented)
 const WaitForBridgeLateResponse = "waitForBridgeLateResponse";

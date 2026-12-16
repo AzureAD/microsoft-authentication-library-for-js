@@ -37,7 +37,9 @@ export type PopupRelayOptions = {
     popupWindowAttributes?: PopupWindowAttributes;
     /**
      * How long (ms) to wait for the IdP child popup to deliver a response
-     * before giving up. Defaults to 300000 (5 minutes).
+     * before giving up. Defaults to 300000 (5 minutes). After navigation,
+     * closing the child is indistinguishable from COOP isolation, so the relay
+     * waits for this timeout unless it receives a response.
      */
     timeoutMs?: number;
     /**
@@ -453,6 +455,7 @@ export function runPopupRelay(options?: PopupRelayOptions): void {
                 throwRelayError(BAD_REQUEST_SUBERROR);
             }
             requestReceived = true;
+            clearInterval(timers.closedPoll);
             if (request.method === "GET") {
                 childPopup.location.replace(request.url);
             } else {
@@ -481,12 +484,8 @@ export function runPopupRelay(options?: PopupRelayOptions): void {
     // Reserve a fresh window before the asynchronous handoff consumes activation.
     const childPopup =
         legacyRequest?.method === "GET"
-            ? window.open(legacyRequest.url, "msalPopupRelayChild", features)
-            : window.open(
-                  "about:blank",
-                  protocolVersion === 1 ? "msalPopupRelayChild" : "_blank",
-                  features
-              );
+            ? window.open(legacyRequest.url, "_blank", features)
+            : window.open("about:blank", "_blank", features);
 
     if (!childPopup) {
         relay({ error: BrowserAuthErrorCodes.popupWindowError });
@@ -513,20 +512,17 @@ export function runPopupRelay(options?: PopupRelayOptions): void {
     }
     window.addEventListener("pagehide", onPageHide);
 
-    timers.closedPoll = window.setInterval(() => {
-        if (childPopup.closed && !settled) {
-            /*
-             * The popup is gone, so the overall timeout no longer applies —
-             * drop it and report cancellation. A successful sign-in settles
-             * first: the redirect bridge broadcasts the response before it
-             * closes the popup, so onmessage runs on the
-             * next event-loop turn, well before this 500ms poll observes the
-             * close — the `!settled` guard then skips cancellation.
-             */
-            clearTimeout(timers.timeoutId);
-            relay({ error: BrowserAuthErrorCodes.userCancelled });
-        }
-    }, 500);
+    /*
+     * COOP can make a navigated child appear closed while sign-in is still open.
+     * Only poll the reserved blank child, before the authenticated handoff.
+     */
+    if (!requestReceived) {
+        timers.closedPoll = window.setInterval(() => {
+            if (childPopup.closed && !settled) {
+                relay({ error: BrowserAuthErrorCodes.userCancelled });
+            }
+        }, 500);
+    }
 
     timers.timeoutId = window.setTimeout(() => {
         if (!settled) {

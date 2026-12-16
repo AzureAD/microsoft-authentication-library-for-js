@@ -624,11 +624,68 @@ export class AuthorizationCodeClient {
      * @param cloudInstanceHostName - cloud instance host name from authorization code payload
      * @param correlationId - request correlation id
      */
+    private isValidBareHostName(hostName: string): boolean {
+        if (
+            !hostName ||
+            hostName.length > 253 ||
+            /[\s/\\?#@:%]/.test(hostName) ||
+            hostName.startsWith(".") ||
+            hostName.endsWith(".")
+        ) {
+            return false;
+        }
+
+        const labels = hostName.split(".");
+        if (labels.length === 0) {
+            return false;
+        }
+
+        const labelRegex = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
+        for (const label of labels) {
+            if (!labelRegex.test(label)) {
+                return false;
+            }
+        }
+
+        if (/^\d+$/.test(labels[labels.length - 1])) {
+            return false;
+        }
+
+        return true;
+    }
+
     private async updateTokenEndpointAuthority(
         cloudInstanceHostName: string,
         correlationId: string
     ): Promise<void> {
-        const cloudInstanceAuthorityUri = `https://${cloudInstanceHostName}/${this.authority.tenant}/`;
+        if (!this.isValidBareHostName(cloudInstanceHostName)) {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.endpointResolutionError,
+                correlationId
+            );
+        }
+
+        const normalizedHostName = cloudInstanceHostName.toLowerCase();
+        const cloudInstanceAuthorityUri = `https://${normalizedHostName}/${this.authority.tenant}/`;
+        if (typeof URL === "function") {
+            let parsedHostName: string;
+            try {
+                parsedHostName = new URL(
+                    cloudInstanceAuthorityUri
+                ).hostname.toLowerCase();
+            } catch {
+                throw createClientAuthError(
+                    ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId
+                );
+            }
+            if (parsedHostName !== normalizedHostName) {
+                throw createClientAuthError(
+                    ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId
+                );
+            }
+        }
         const cloudInstanceAuthority = await createDiscoveredInstance(
             cloudInstanceAuthorityUri,
             this.networkClient,

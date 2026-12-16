@@ -514,7 +514,17 @@ describe("Configuration.ts Class Unit Tests", () => {
         });
 
         it("does not warn when the origin check is disabled and the opener is same-origin", () => {
-            window.opener = window;
+            window.opener = {
+                origin: window.origin,
+                location: window.location,
+                opener: null,
+                get parent() {
+                    return this;
+                },
+                get top() {
+                    return this;
+                },
+            };
             const loggerSpy = jest
                 .spyOn(Logger.prototype, "warning")
                 .mockImplementation();

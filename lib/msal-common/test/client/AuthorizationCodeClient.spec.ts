@@ -3036,4 +3036,92 @@ describe("AuthorizationCodeClient unit tests", () => {
             expect(parsedClaims.access_token?.xms_cc).toBeUndefined();
         });
     });
+
+    describe("updateTokenEndpointAuthority", () => {
+        it.each(["login.microsoftonline.us", "login-us.microsoftonline.com"])(
+            "accepts valid bare DNS hostname %p and updates authority and token endpoint",
+            async (validHost) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const originalTenant = client.authority.tenant;
+                const expectedAuthorityUri = `https://${validHost}/${originalTenant}/`;
+                const expectedTokenEndpoint = `${expectedAuthorityUri}oauth2/v2.0/token`;
+                const mockDiscoveredAuthority = {
+                    canonicalAuthority: expectedAuthorityUri,
+                    tenant: originalTenant,
+                    tokenEndpoint: expectedTokenEndpoint,
+                } as unknown as Authority;
+                const createDiscoveredInstanceSpy = jest
+                    .spyOn(AuthorityFactory, "createDiscoveredInstance")
+                    .mockResolvedValue(mockDiscoveredAuthority);
+
+                await (client as any).updateTokenEndpointAuthority(
+                    validHost,
+                    "test-correlation-id"
+                );
+
+                expect(createDiscoveredInstanceSpy).toHaveBeenCalledWith(
+                    expectedAuthorityUri,
+                    expect.anything(),
+                    expect.anything(),
+                    expect.anything(),
+                    expect.anything(),
+                    "test-correlation-id",
+                    expect.anything()
+                );
+                expect(client.authority).toBe(mockDiscoveredAuthority);
+                expect(client.authority.tokenEndpoint).toBe(
+                    expectedTokenEndpoint
+                );
+            }
+        );
+
+        it.each([
+            "",
+            "   ",
+            "evil.com/path",
+            "evil.com\\path",
+            "evil.com?foo=bar",
+            "evil.com#frag",
+            "user@evil.com",
+            "evil.com:443",
+            "evil.com%2fpath",
+            "evil.com%3ffoo",
+            "evil.com%23frag",
+            "evil.com%40host",
+            "evil .com",
+            "127.0.0.1",
+            "0x7f000001",
+            "0x100000000",
+            "[::1]",
+        ])(
+            "rejects invalid cloudInstanceHostName %p without invoking createDiscoveredInstance",
+            async (invalidHost) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const createDiscoveredInstanceSpy = jest.spyOn(
+                    AuthorityFactory,
+                    "createDiscoveredInstance"
+                );
+                await expect(
+                    (client as any).updateTokenEndpointAuthority(
+                        invalidHost,
+                        "test-correlation-id"
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId: "test-correlation-id",
+                });
+                expect(createDiscoveredInstanceSpy).not.toHaveBeenCalled();
+            }
+        );
+    });
 });

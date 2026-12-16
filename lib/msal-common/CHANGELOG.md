@@ -1,8 +1,20 @@
 # Change Log - @azure/msal-common
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Wed, 16 Dec 2026 20:22:35 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 16.18.1
+
+Wed, 16 Dec 2026 20:22:35 GMT
+
+### Patches
+
+- Require successful, origin-bound discovery responses before trusting custom authority metadata [#24](https://msft.ghe.com/security/msal-javascript/pull/24) (shylasummers@microsoft.com)
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Support clientCapabilities provided on claims request parameter [#34](https://msft.ghe.com/security/msal-javascript/pull/34) (undefined)
+- Harden authority URI validation, instance discovery error handling, and cloud instance hostname validation (msaljs@microsoft.com)
+- Enforce popKid key-binding in PoP access token cache lookups and include popKid in RequestThumbprint [#31](https://msft.ghe.com/security/msal-javascript/pull/31) (msaljs@microsoft.com)
 
 ## 16.18.0
 

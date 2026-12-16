@@ -23,7 +23,7 @@ We are introducing a `CreatePCA` pattern in MSAL JS, to allow for apps to choose
 
 ### Standard Configuration
 
-If you are using MSAL.js in a single-page application, you should import msal-browser to create an [IPublicClientApplication](.\lib\msal-browser\src\app\IPublicClientApplication.ts) instance with `createStandardPublicClientApplication`. This function will create a PublicClientApplication instance with the standard configuration.
+If you are using MSAL.js in a single-page application, you should import msal-browser to create an [IPublicClientApplication](../src/app/IPublicClientApplication.ts) instance with `createStandardPublicClientApplication`. This function will create a PublicClientApplication instance with the standard configuration.
 
 ```javascript
 import * as msal from "@azure/msal-browser";

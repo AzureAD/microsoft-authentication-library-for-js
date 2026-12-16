@@ -11,7 +11,7 @@
         "build": "tsc",
         "start": "electron-forge start",
         "package": "electron-forge package",
-        "build:package": "cd ../../.. && npm run build:all --workspace=lib/msal-node",
+        "build:package": "cd ../../.. && npm run build:all --workspace=@azure/msal-node",
         "make": "electron-forge make",
         "publish": "electron-forge publish",
         "lint": "eslint --ext .ts,.tsx .",

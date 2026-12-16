@@ -191,13 +191,12 @@ The check is evaluated per request and covers **every** flow — `acquireTokenPo
 The check passes when **both** hold:
 
 -   every ancestor frame is same-origin with the app, and
--   the top-level window has no opener, or a same-origin one.
+-   every transitive top-level opener and its ancestor frames are same-origin, until a window without an opener is reached.
 
 Reading the opener from the top-level window matters: a framed document always reports `window.opener === null`, so checking only the current frame would pass while an untrusted opener still held a handle on the top window.
 
-Two cases are decided by topology rather than measurement:
+Popup relays use the same check; configuring a relay does not establish isolation from untrusted ancestors or openers. Both relay protocols open a fresh unnamed child window. In an untrusted topology, the relay uses the redirect bridge without asserting `pocd=1`.
 
--   **Popup relay** — the identity provider's window is a grandchild popup opened by the relay page. An untrusted ancestor cannot reach a grandchild by name, so `pocd=1` is asserted.
 -   **Legacy polling** — polling cannot work while COOP is enforced, so enabling it implies `auth.originCheck: false` and always asserts `pocd=1`.
 
 ##### Legacy polling callback and COOP requirements

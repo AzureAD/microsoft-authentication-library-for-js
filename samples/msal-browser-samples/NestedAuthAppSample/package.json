@@ -9,7 +9,7 @@
         "start:e2e": "env-cmd -f .env.e2e npm run start:https",
         "start:all": "node server.js",
         "start:build": "npm run build:package && npm start",
-        "build:package": "cd ../../.. && npm run build:all --workspace=lib/msal-browser",
+        "build:package": "cd ../../.. && npm run build:all --workspace=@azure/msal-browser",
         "test:e2e:naa-basic": "jest naa-basic",
         "test:e2e:kmsi": "jest --runTestsByPath test/naa-kmsi.spec.ts",
         "test:e2e:broker": "jest naa-platform-broker",
