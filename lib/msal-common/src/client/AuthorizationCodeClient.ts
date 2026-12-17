@@ -466,6 +466,13 @@ export class AuthorizationCodeClient {
                     request.correlationId
                 );
             }
+
+            if (!request.sshKid) {
+                throw createClientConfigurationError(
+                    ClientConfigurationErrorCodes.missingSshKid,
+                    request.correlationId
+                );
+            }
         }
 
         let ccsCred: CcsCredential | undefined = undefined;
