@@ -184,11 +184,19 @@ If NAA is unavailable and the identity provider refuses to render in an iframe,
 set [`auth.popupRelayUri`](./configuration.md#popup-relay-for-cross-origin-iframes)
 to a same-origin page that calls `runPopupRelay()`. MSAL opens that page
 top-level instead of navigating the popup straight to the IdP, so the flow runs
-outside the host's storage partition. The relay opens the IdP as a child popup,
-which the untrusted host cannot reach by name. MSAL asserts `pocd=1` for this
-grandchild-popup topology, allowing Entra to omit enforcing COOP; the relay does
-not guarantee that Entra keeps that header. `acquireTokenPopup()` and
-`logoutPopup()` both work unchanged.
+outside the host's storage partition. The relay opens the IdP in a fresh unnamed
+child popup. Relay configuration does not bypass the opener and ancestor origin
+checks or guarantee that Entra omits COOP. The redirect bridge carries the child
+response back to the relay without requiring an opener connection to survive
+the IdP round-trip. `acquireTokenPopup()` and `logoutPopup()` use the selected
+relay protocol.
+
+After the child navigates to the identity provider, the relay waits for its
+response or the configured timeout instead of treating `window.closed` as
+cancellation: COOP can report the child as closed while sign-in is still open.
+Closing only the child therefore waits for the timeout; closing the relay window
+still cancels promptly. V2 also detects closure of its blank child before the
+authenticated request handoff.
 
 Where no top-level relay page can be hosted, `system.enableLegacyPolling` falls
 back to reading the popup URL directly instead of using `BroadcastChannel`. It

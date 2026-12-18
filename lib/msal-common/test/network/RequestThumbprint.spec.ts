@@ -107,4 +107,54 @@ describe("RequestThumbprint.ts Unit Tests", () => {
             JSON.stringify(differentSet)
         );
     });
+
+    it("isolates distinct popKid values and preserves thumbprint when popKid is omitted", () => {
+        const popKidOneA = getRequestThumbprint(
+            TEST_CONFIG.MSAL_CLIENT_ID,
+            {
+                ...baseRequest,
+                popKid: "pop-kid-1",
+            },
+            "uid.utid"
+        );
+        const popKidOneB = getRequestThumbprint(
+            TEST_CONFIG.MSAL_CLIENT_ID,
+            {
+                ...baseRequest,
+                popKid: "pop-kid-1",
+            },
+            "uid.utid"
+        );
+        const popKidTwo = getRequestThumbprint(
+            TEST_CONFIG.MSAL_CLIENT_ID,
+            {
+                ...baseRequest,
+                popKid: "pop-kid-2",
+            },
+            "uid.utid"
+        );
+        const withoutPopKid = getRequestThumbprint(
+            TEST_CONFIG.MSAL_CLIENT_ID,
+            {
+                ...baseRequest,
+            },
+            "uid.utid"
+        );
+        const withUndefinedPopKid = getRequestThumbprint(
+            TEST_CONFIG.MSAL_CLIENT_ID,
+            {
+                ...baseRequest,
+                popKid: undefined,
+            },
+            "uid.utid"
+        );
+
+        expect(JSON.stringify(popKidOneA)).toEqual(JSON.stringify(popKidOneB));
+        expect(JSON.stringify(popKidOneA)).not.toEqual(
+            JSON.stringify(popKidTwo)
+        );
+        expect(JSON.stringify(withoutPopKid)).toEqual(
+            JSON.stringify(withUndefinedPopKid)
+        );
+    });
 });

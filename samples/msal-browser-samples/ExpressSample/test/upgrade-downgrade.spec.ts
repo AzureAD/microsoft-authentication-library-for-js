@@ -12,6 +12,7 @@ import {
     forceRefreshAndVerifyTokenCountsDoNotChange,
     switchToVersion,
     switchToVersionAndVerifyCacheWasUsed,
+    switchToVersionAndVerifyRefreshWasUsed,
     signIn,
 } from "./test-helpers";
 
@@ -66,8 +67,8 @@ describe("Upgrade/Downgrade Tests", () => {
      */
     test("Verify Schema Version", async () => {
         // DO NOT UPDATE THESE CONSTANTS UNTIL TESTS HAVE BEEN ADDED!!
-        const currentAccountSchemaVersion = 3;
-        const currentTokenSchemaVersion = 3;
+        const currentAccountSchemaVersion = 4;
+        const currentTokenSchemaVersion = 4;
 
         const testName = "schemaVersion";
         const screenshot = new Screenshot(
@@ -91,14 +92,27 @@ describe("Upgrade/Downgrade Tests", () => {
         expect(JSON.parse(tokenKeys!).refreshToken).toHaveLength(1);
     });
 
+    test("acquireTokenSilent returns schema 4 tokens from the cache", async () => {
+        const screenshot = new Screenshot(
+            `${SCREENSHOT_BASE_FOLDER_NAME}/schema4CacheHit`
+        );
+        await switchToVersion("local", page, screenshot);
+        await signIn(page, screenshot, username, accountPwd);
+        await switchToVersionAndVerifyCacheWasUsed(
+            "local",
+            page,
+            screenshot
+        );
+    });
+
     /**
      * Upgrade test flow should be:
      * 1. Sign-in using the old version to populate the cache
      * 2. Upgrade to the local version
-     * 3. Verify tokens can be pulled from the cache
+     * 3. Verify the access token is renewed using the shared refresh token
      */
     describe("Upgrade tests", () => {
-        test("acquireTokenSilent can return tokens from the cache after upgrading from the previous version", async () => {
+        test("acquireTokenSilent renews tokens after upgrading from the previous version", async () => {
             const testName = "upgradeLatest";
             const screenshot = new Screenshot(
                 `${SCREENSHOT_BASE_FOLDER_NAME}/${testName}`
@@ -107,7 +121,7 @@ describe("Upgrade/Downgrade Tests", () => {
 
             await switchToVersion("latest", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -119,7 +133,7 @@ describe("Upgrade/Downgrade Tests", () => {
             );
         });
 
-        test("acquireTokenSilent can return tokens from the cache after upgrading from the latest v4 version", async () => {
+        test("acquireTokenSilent renews tokens after upgrading from the latest v4 version", async () => {
             const testName = "upgradeLatestV4";
             const screenshot = new Screenshot(
                 `${SCREENSHOT_BASE_FOLDER_NAME}/${testName}`
@@ -128,7 +142,7 @@ describe("Upgrade/Downgrade Tests", () => {
 
             await switchToVersion("latest-v4", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -140,7 +154,7 @@ describe("Upgrade/Downgrade Tests", () => {
             );
         });
 
-        test("acquireTokenSilent can return tokens from the cache after upgrading from 5.7.0 (cache schema v2)", async () => {
+        test("acquireTokenSilent renews tokens after upgrading from 5.7.0 (cache schema v2)", async () => {
             const testName = "upgradeV5-7-0";
             const screenshot = new Screenshot(
                 `${SCREENSHOT_BASE_FOLDER_NAME}/${testName}`
@@ -149,7 +163,7 @@ describe("Upgrade/Downgrade Tests", () => {
 
             await switchToVersion("5.7.0", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -161,7 +175,7 @@ describe("Upgrade/Downgrade Tests", () => {
             );
         });
 
-        test("acquireTokenSilent can return tokens from the cache after upgrading from 4.25.0 (cache schema v1)", async () => {
+        test("acquireTokenSilent renews tokens after upgrading from 4.25.0 (cache schema v1)", async () => {
             const testName = "upgradeV4-25-0";
             const screenshot = new Screenshot(
                 `${SCREENSHOT_BASE_FOLDER_NAME}/${testName}`
@@ -170,7 +184,7 @@ describe("Upgrade/Downgrade Tests", () => {
 
             await switchToVersion("4.25.0", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -182,7 +196,7 @@ describe("Upgrade/Downgrade Tests", () => {
             );
         });
 
-        test("acquireTokenSilent can return tokens from the cache after upgrading from 4.18.0 (cache schema v0)", async () => {
+        test("acquireTokenSilent renews tokens after upgrading from 4.18.0 (cache schema v0)", async () => {
             const testName = "upgradeV4-18-0";
             const screenshot = new Screenshot(
                 `${SCREENSHOT_BASE_FOLDER_NAME}/${testName}`
@@ -191,7 +205,7 @@ describe("Upgrade/Downgrade Tests", () => {
 
             await switchToVersion("4.18.0", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -203,7 +217,7 @@ describe("Upgrade/Downgrade Tests", () => {
             );
         });
 
-        test("acquireTokenSilent can return tokens from the cache after downgrading to v3 and then upgrading back to local version", async () => {
+        test("acquireTokenSilent returns cached tokens after downgrading to v3 and renews tokens when upgrading back to local", async () => {
             const testName = "upgradeV3";
             const screenshot = new Screenshot(
                 `${SCREENSHOT_BASE_FOLDER_NAME}/${testName}`
@@ -213,14 +227,13 @@ describe("Upgrade/Downgrade Tests", () => {
             await switchToVersion("local", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
 
-            // v3 and the local build share the schema-versioned token cache.
             await switchToVersionAndVerifyCacheWasUsed(
                 "latest-v3",
                 page,
                 screenshot
             );
 
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -253,7 +266,7 @@ describe("Upgrade/Downgrade Tests", () => {
             await switchToVersion("latest", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
 
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -275,7 +288,7 @@ describe("Upgrade/Downgrade Tests", () => {
             await switchToVersion("latest-v4", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
 
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -297,7 +310,7 @@ describe("Upgrade/Downgrade Tests", () => {
             await switchToVersion("5.7.0", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
 
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -319,7 +332,7 @@ describe("Upgrade/Downgrade Tests", () => {
             await switchToVersion("4.25.0", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
 
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -341,7 +354,7 @@ describe("Upgrade/Downgrade Tests", () => {
             await switchToVersion("4.18.0", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
 
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot
@@ -363,7 +376,7 @@ describe("Upgrade/Downgrade Tests", () => {
             await switchToVersion("latest-v3", page, screenshot);
             await signIn(page, screenshot, username, accountPwd);
 
-            await switchToVersionAndVerifyCacheWasUsed(
+            await switchToVersionAndVerifyRefreshWasUsed(
                 "local",
                 page,
                 screenshot

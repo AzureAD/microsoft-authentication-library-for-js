@@ -496,38 +496,40 @@ describe("PublicClientApplication.ts Class Unit Tests", () => {
             }
         });
 
-        it("creates platform auth extension handler if allowPlatformBroker is true", async () => {
-            const config = {
-                auth: {
-                    clientId: TEST_CONFIG.MSAL_CLIENT_ID,
-                },
-                system: {
-                    allowPlatformBroker: true,
-                },
-            };
+        it.each([{}, { allowPlatformBroker: true }])(
+            "creates platform auth extension handler with system=%j",
+            async (system) => {
+                const config = {
+                    auth: {
+                        clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+                    },
+                    system,
+                };
 
-            const getPlatformAuthProviderSpy = jest.spyOn(
-                PlatformAuthProvider,
-                "getPlatformAuthProvider"
-            );
+                const getPlatformAuthProviderSpy = jest.spyOn(
+                    PlatformAuthProvider,
+                    "getPlatformAuthProvider"
+                );
 
-            pca = new PublicClientApplication(config);
+                pca = new PublicClientApplication(config);
 
-            const createExtensionProviderSpy = stubExtensionProvider(config);
+                const createExtensionProviderSpy =
+                    stubExtensionProvider(config);
 
-            await pca.initialize();
+                await pca.initialize();
 
-            // Implementation of PCA was moved to controller.
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            pca = (pca as any).controller;
+                // Implementation of PCA was moved to controller.
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                pca = (pca as any).controller;
 
-            expect(getPlatformAuthProviderSpy).toHaveBeenCalled();
-            expect(createExtensionProviderSpy).toHaveBeenCalled();
-            // @ts-ignore
-            expect(pca.platformAuthProvider).toBeInstanceOf(
-                PlatformAuthExtensionHandler
-            );
-        });
+                expect(getPlatformAuthProviderSpy).toHaveBeenCalled();
+                expect(createExtensionProviderSpy).toHaveBeenCalled();
+                // @ts-ignore
+                expect(pca.platformAuthProvider).toBeInstanceOf(
+                    PlatformAuthExtensionHandler
+                );
+            }
+        );
 
         it("does not create extension provider if allowPlatformBroker is false", async () => {
             const getPlatformAuthProviderSpy = jest.spyOn(
@@ -10447,6 +10449,9 @@ describe("PublicClientApplication.ts Class Unit Tests", () => {
                 cache: {
                     cacheLocation: BrowserCacheLocation.LocalStorage,
                 },
+                system: {
+                    allowPlatformBroker: false,
+                },
             });
             await pca.initialize();
 
@@ -10471,6 +10476,9 @@ describe("PublicClientApplication.ts Class Unit Tests", () => {
                 },
                 cache: {
                     cacheLocation: BrowserCacheLocation.LocalStorage,
+                },
+                system: {
+                    allowPlatformBroker: false,
                 },
             });
             await pca2.initialize();

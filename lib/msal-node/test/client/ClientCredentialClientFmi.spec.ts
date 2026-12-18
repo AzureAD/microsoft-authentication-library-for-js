@@ -103,6 +103,36 @@ describe("ClientCredentialClient FMI tests", () => {
     });
 
     describe("Cache isolation", () => {
+        it.each([
+            { fmiPath: "agent" },
+            { claimsFromClient: '{"id_token":{"example":null}}' },
+            {
+                fmiPath: "agent",
+                claimsFromClient: '{"id_token":{"example":null}}',
+            },
+        ])(
+            "looks up partitions directly from the request: %j",
+            async (inputs) => {
+                const client = new ClientCredentialClient(config);
+                const request: CommonClientCredentialRequest = {
+                    authority: TEST_CONFIG.validAuthority,
+                    correlationId: TEST_CONFIG.CORRELATION_ID,
+                    scopes: TEST_CONFIG.DEFAULT_GRAPH_SCOPE,
+                    ...inputs,
+                };
+                const acquired = await client.acquireToken(request);
+                const [cached] = await client.getCachedAuthenticationResult(
+                    request,
+                    config,
+                    config.cryptoInterface!,
+                    config.authOptions.authority,
+                    config.storageInterface!
+                );
+                expect(cached?.fromCache).toBe(true);
+                expect(cached?.accessToken).toBe(acquired?.accessToken);
+            }
+        );
+
         it("stores additionalCacheKeyComponents for FMI cache isolation", async () => {
             const client = new ClientCredentialClient(config);
             const fmiPathValue = "test-agent-app-id";

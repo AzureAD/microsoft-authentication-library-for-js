@@ -176,9 +176,25 @@ export class BridgeProxy implements IBridgeProxy {
             requestId: message.requestId,
             type: message.method,
         };
-        return BridgeProxy.pendingRegistry.sendAndAwait(correlationKey, () => {
-            window.nestedAppAuthBridge.postMessage(JSON.stringify(message));
-        });
+        const bridge = window.nestedAppAuthBridge;
+        let unsubscribe: (() => void) | undefined;
+        return BridgeProxy.pendingRegistry
+            .sendAndAwait(correlationKey, () => {
+                unsubscribe = bridge.subscribeConnectionState?.(
+                    ({ state, error }) => {
+                        if (state === "disconnected" || state === "disposed") {
+                            BridgeProxy.pendingRegistry.reject(
+                                message.requestId,
+                                error ?? new Error(`NAA bridge is ${state}.`)
+                            );
+                        }
+                    }
+                );
+                bridge.postMessage(JSON.stringify(message));
+            })
+            .finally(() => {
+                unsubscribe?.();
+            });
     }
 
     private static validateBridgeResultOrThrow<T>(input: T | undefined): T {

@@ -8,17 +8,17 @@ The Native Auth Sample demonstrates Microsoft's Native Authentication flows for 
 
 ## 📋 Table of Contents
 
-- [URL Configuration Parameters](#url-configuration-parameters)
-- [Application Navigation](#application-navigation)
-- [Sign In Flows](#sign-in-flows)
-- [Sign Up Flows](#sign-up-flows)
-- [Reset Password Flow](#reset-password-flow)
-- [Sign Out Flow](#sign-out-flow)
-- [Multi-Factor Authentication (MFA)](#multi-factor-authentication-mfa)
-- [Just-In-Time (JIT) Registration](#just-in-time-jit-registration)
-- [UI Components Reference](#ui-components-reference)
-- [Error Handling](#error-handling)
-- [Success States](#success-states)
+- [URL Configuration Parameters](#-url-configuration-parameters)
+- [Application Navigation](#-application-navigation)
+- [Sign In Flows](#-sign-in-flows)
+- [Sign Up Flows](#-sign-up-flows)
+- [Reset Password Flow](#-reset-password-flow)
+- [Sign Out Flow](#-sign-out-flow)
+- [Multi-Factor Authentication (MFA)](#-multi-factor-authentication-mfa)
+- [Just-In-Time (JIT) Registration](#-just-in-time-jit-registration)
+- [UI Components Reference](#-ui-components-reference)
+- [Error Handling](#-error-handling)
+- [Success States](#-success-states)
 
 ---
 

@@ -27,7 +27,7 @@
         "start": "vite",
         "build": "vite build",
         "test:e2e": "jest",
-        "build:package": "cd ../../../ && npm run build:all --workspace=lib/msal-react"
+        "build:package": "cd ../../../ && npm run build:all --workspace=@azure/msal-react"
     },
     "browserslist": {
         "production": [

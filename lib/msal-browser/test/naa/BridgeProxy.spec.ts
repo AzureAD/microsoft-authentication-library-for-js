@@ -20,6 +20,32 @@ import {
 import MockBridge from "./MockBridge";
 
 describe("BridgeProxy tests", () => {
+    it.each(["disconnected", "disposed"] as const)(
+        "rejects pending requests and unsubscribes when the bridge is %s",
+        async (state) => {
+            const previous = window.nestedAppAuthBridge;
+            const unsubscribe = jest.fn();
+            window.nestedAppAuthBridge = {
+                addEventListener: jest.fn(),
+                removeEventListener: jest.fn(),
+                subscribeConnectionState(callback) {
+                    window.nestedAppAuthBridge.postMessage = () =>
+                        callback({ state });
+                    return unsubscribe;
+                },
+                postMessage: jest.fn(),
+            };
+            try {
+                await expect(BridgeProxy.create()).rejects.toThrow(
+                    `NAA bridge is ${state}.`
+                );
+                expect(unsubscribe).toHaveBeenCalledTimes(1);
+            } finally {
+                window.nestedAppAuthBridge = previous;
+            }
+        }
+    );
+
     describe("create tests", () => {
         let windowSpy: jest.SpyInstance;
 

@@ -1,4 +1,4 @@
-import { DefaultNestedAppAuthBridge, disposedBridges } from "./bridge.js";
+import { DefaultNestedAppAuthBridge } from "./bridge.js";
 import { createNestedAppAuthTransport } from "./transports.js";
 import {
     NestedAppAuthBridge,
@@ -6,7 +6,9 @@ import {
     NestedAppAuthWindow,
 } from "./types.js";
 
+const initializing = Symbol.for("@azure/msal-bridge/initializing");
 type InstalledBridgeWindow = NestedAppAuthWindow & {
+    [initializing]?: boolean;
     nestedAppAuthBridge?: NestedAppAuthBridge;
 };
 
@@ -15,36 +17,30 @@ export function installNestedAppAuthBridge(
     options: NestedAppAuthBridgeOptions = {}
 ): NestedAppAuthBridge {
     const hostWindow = (options.window ?? window) as InstalledBridgeWindow;
-    const existing = hostWindow.nestedAppAuthBridge;
-    if (
-        existing &&
-        !options.replaceExisting &&
-        !disposedBridges.has(existing)
-    ) {
-        return existing;
+    if (hostWindow.nestedAppAuthBridge) {
+        return hostWindow.nestedAppAuthBridge;
     }
-
-    const transport =
-        options.transport ??
-        createNestedAppAuthTransport(
-            hostWindow,
-            options.host,
-            options.handlerName
+    if (hostWindow[initializing]) {
+        throw new Error(
+            "Nested App Authentication bridge initialization is already in progress."
         );
-    if (
-        options.maxMessageLength !== undefined &&
-        (!Number.isSafeInteger(options.maxMessageLength) ||
-            options.maxMessageLength <= 0)
-    ) {
-        throw new RangeError("maxMessageLength must be a positive integer.");
     }
-    if (existing) {
-        existing.dispose();
+    hostWindow[initializing] = true;
+    try {
+        const transport =
+            options.transport ??
+            createNestedAppAuthTransport(
+                hostWindow,
+                options.host,
+                options.handlerName
+            );
+        const bridge = new DefaultNestedAppAuthBridge(
+            transport,
+            options.maxMessageLength
+        );
+        hostWindow.nestedAppAuthBridge = bridge;
+        return bridge;
+    } finally {
+        delete hostWindow[initializing];
     }
-    const bridge = new DefaultNestedAppAuthBridge(
-        transport,
-        options.maxMessageLength
-    );
-    hostWindow.nestedAppAuthBridge = bridge;
-    return bridge;
 }

@@ -22,7 +22,7 @@
     "scripts": {
         "start": "vite",
         "build": "tsc && vite build",
-        "build:package": "cd ../../../ && npm run build:all --workspace=lib/msal-react",
+        "build:package": "cd ../../../ && npm run build:all --workspace=@azure/msal-react",
         "test:e2e": "jest"
     },
     "browserslist": {

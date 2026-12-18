@@ -1,0 +1,26 @@
+{
+    "name": "@azure/msal-bridge",
+    "entries": [
+        {
+            "date": "Thu, 17 Dec 2026 22:06:18 GMT",
+            "version": "0.2.0",
+            "tag": "@azure/msal-bridge_v0.2.0",
+            "comments": {
+                "minor": [
+                    {
+                        "author": "spingale@microsoft.com",
+                        "package": "@azure/msal-bridge",
+                        "commit": "ddae6f39d67a531c9128bc2863fe4733155ae67f",
+                        "comment": "Add portable MSAL Bridge package for Nested App Authentication in WKWebView and WebView2 hosts. [#8929](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8929)"
+                    },
+                    {
+                        "author": "spingale@microsoft.com",
+                        "package": "@azure/msal-bridge",
+                        "commit": "082282d10a9f900e7e0db4ac23792b25068ed6fb",
+                        "comment": "Validate NAA messages, notify callers on disconnect or disposal, and reuse the installed bridge for the document lifetime instead of supporting replaceExisting. [#39](https://msft.ghe.com/security/msal-javascript/pull/39)"
+                    }
+                ]
+            }
+        }
+    ]
+}

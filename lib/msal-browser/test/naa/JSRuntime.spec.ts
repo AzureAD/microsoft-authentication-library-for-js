@@ -44,6 +44,9 @@ describe("JS Runtime Nested App Auth", () => {
         deleteGlobalProperty("TextEncoder");
         deleteGlobalProperty("BroadcastChannel");
         deleteGlobalProperty("btoa");
+        // Node can expose Web Storage; the simulated NAA runtime cannot.
+        deleteGlobalProperty("localStorage");
+        deleteGlobalProperty("sessionStorage");
 
         // Add platform API Nested App Auth depends on
         globalObj["crypto"] = {
@@ -57,6 +60,34 @@ describe("JS Runtime Nested App Auth", () => {
         // Delete nestedAppAuthBridge so that it can be restored after test
         deleteGlobalProperty("nestedAppAuthBridge");
         globalObj.nestedAppAuthBridge = mockBridge;
+    });
+
+    it("matches NAA configured capabilities on the wire and in cache even with web broker skip inputs", async () => {
+        mockBridge.addInitContextResponse(
+            "GetInitContext",
+            INIT_CONTEXT_RESPONSE
+        );
+        const pca = await createNestablePublicClientApplication({
+            auth: {
+                clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+                clientCapabilities: ["CP1"],
+            },
+        });
+        const request = {
+            scopes: ["User.Read"],
+            skipBrokerClaims: true,
+            embeddedClientId: "embedded-app",
+        };
+        mockBridge.addAuthResultResponse("GetToken", SILENT_TOKEN_RESPONSE);
+        expect((await pca.acquireTokenSilent(request)).fromCache).toBe(false);
+        const bridgeRequest = JSON.parse(
+            mockBridge.getBridgeRequests().at(-1)!
+        ) as BridgeRequestEnvelope;
+        expect(
+            JSON.parse(bridgeRequest.tokenParams?.claims || "{}").access_token
+                .xms_cc.values
+        ).toEqual(["CP1"]);
+        expect((await pca.acquireTokenSilent(request)).fromCache).toBe(true);
     });
 
     it("Nested App Auth access token can be acquired", async () => {
@@ -104,6 +135,35 @@ describe("JS Runtime Nested App Auth", () => {
             expect(authResult.fromCache).toBe(true);
             expect(authResult.accessToken).toBe(TEST_TOKENS.ACCESS_TOKEN);
         }
+
+        for (const values of [["CP1"], ["CP2"], ["CP2", "CP1"]]) {
+            mockBridge.addAuthResultResponse("GetToken", SILENT_TOKEN_RESPONSE);
+            const claims = JSON.stringify({
+                access_token: { xms_cc: { values } },
+            });
+            expect(
+                (
+                    await pca.acquireTokenSilent({
+                        scopes: ["User.Read"],
+                        claims,
+                    })
+                ).fromCache
+            ).toBe(false);
+            const equivalentClaims = JSON.stringify({
+                access_token: { xms_cc: { values: [...values].reverse() } },
+            });
+            expect(
+                (
+                    await pca.acquireTokenSilent({
+                        scopes: ["User.Read"],
+                        claims: equivalentClaims,
+                    })
+                ).fromCache
+            ).toBe(true);
+        }
+        expect(
+            (await pca.acquireTokenSilent({ scopes: ["User.Read"] })).fromCache
+        ).toBe(true);
 
         // Validate claims parameter
         mockBridge.addAuthResultResponse("GetToken", SILENT_TOKEN_RESPONSE);
