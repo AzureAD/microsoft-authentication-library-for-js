@@ -29,7 +29,6 @@ The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/t
     -   [Silent Flow](https://docs.microsoft.com/azure/active-directory/develop/msal-acquire-cache-tokens#acquiring-tokens-silently-from-the-cache)
     -   [On-behalf-of Flow](https://learn.microsoft.com/en-us/azure/active-directory/develop/v2-oauth2-on-behalf-of-flow)
 
-
 -   [Native Authentication Support for JavaScript](lib/msal-browser/src/custom_auth/): MSAL also provides native authentication APIs that allow applications to implement a native experience with end-to-end customizable flows in their applications. With native authentication, users are guided through a rich, native, sign-up and sign-in journey without leaving the app. The native authentication feature is available for SPAs on [External ID for customers](https://learn.microsoft.com/en-us/entra/identity-platform/concept-native-authentication). It is recommended to always use the most up-to-date version of the SDK.
 
     > **Terminology:** In the codebase, the term "Custom Auth" is used instead of "Native Auth". You will find classes, interfaces, and configuration options prefixed with `CustomAuth` (e.g., `CustomAuthPublicClientApplication`, `CustomAuthConfiguration`). Please refer to these when implementing or exploring the native authentication feature in the code.
@@ -41,30 +40,29 @@ The [`lib`](https://github.com/AzureAD/microsoft-authentication-library-for-js/t
 
 ### Library Version Support Status
 
-
 **We support the latest major version of each MSAL.js library.** Fixes, including security fixes, are provided for supported major versions and will not be backported to unsupported versions.
 
 We recommend that developers update and patch to the latest release of the latest major version as soon as they are able to stay current with security updates. Unsupported versions and their dependencies can contain security vulnerabilities. Older documentation, samples, migration guides, and branches with `lts` in their names are historical references, not commitments to continued support.
 
-| Package Name | Supported Major Versions |
-|--------------|---------------------------------------------------|
-| @azure/msal-browser | v5 |
-| @azure/msal-node | v7 |
-| @azure/msal-react | v5 |
-| @azure/msal-angular | v6 (current), v5 (in maintenance) |
-| @azure/msal-node-extensions | v5 |
-| ~~@azure/msal (msal-core)~~| Fully Deprecated |
-| ~~@azure/msal-angularjs~~ | Fully Deprecated |
+| Package Name                | Supported Major Versions          |
+| --------------------------- | --------------------------------- |
+| @azure/msal-browser         | v5                                |
+| @azure/msal-node            | v7                                |
+| @azure/msal-react           | v5                                |
+| @azure/msal-angular         | v6 (current), v5 (in maintenance) |
+| @azure/msal-node-extensions | v5                                |
+| ~~@azure/msal (msal-core)~~ | Fully Deprecated                  |
+| ~~@azure/msal-angularjs~~   | Fully Deprecated                  |
 
 **Disambiguation:**
-- Support applies to the major versions in the table above. Updating to the latest release is our recommendation.
-- Framework and runtime support schedules (such as Node.js LTS) do not automatically extend support for older MSAL.js library versions.
-- Most supported packages were brought up to version parity at `v5`. Packages may release later major versions independently when package-specific breaking changes are required.
+
+-   Support applies to the major versions in the table above. Updating to the latest release is our recommendation.
+-   Framework and runtime support schedules (such as Node.js LTS) do not automatically extend support for older MSAL.js library versions.
+-   Most supported packages were brought up to version parity at `v5`. Packages may release later major versions independently when package-specific breaking changes are required.
 
 #### MSAL Browser CDN Deprecation
 
 > :warning: The `@azure/msal-browser` CDN has been fully deprecated as of `@azure/msal-browser@3.0.0` and is no longer supported. App developers using the MSAL CDN must upgrade to the latest possible version and consume MSAL through a package manager or bundling tool of their choice. For more information on version support, consult the table above.
-
 
 ### Package Structure
 

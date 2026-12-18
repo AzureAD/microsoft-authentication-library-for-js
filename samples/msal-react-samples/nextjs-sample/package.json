@@ -6,7 +6,7 @@
         "dev": "next dev",
         "test:e2e": "jest",
         "build": "next build",
-        "build:package": "cd ../../../ && npm run build:all --workspace=lib/msal-react",
+        "build:package": "cd ../../../ && npm run build:all --workspace=@azure/msal-react",
         "start": "next start"
     },
     "dependencies": {

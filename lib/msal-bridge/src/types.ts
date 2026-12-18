@@ -7,8 +7,17 @@ export type NestedAppAuthHost = "auto" | "wkwebview" | "webview2";
 /** Listener invoked when the native host returns a message. @public */
 export type NestedAppAuthMessageListener = (message: string) => void;
 
+/** Notified when the bridge can no longer deliver responses. @public */
+export type NestedAppAuthConnectionListener = (event: {
+    state: "disconnected" | "disposed";
+    error?: Error;
+}) => void;
+
 /** Browser-facing bridge contract consumed by MSAL Browser. @public */
 export interface NestedAppAuthBridge {
+    subscribeConnectionState?(
+        callback: NestedAppAuthConnectionListener
+    ): () => void;
     postMessage(message: string): void;
     addEventListener(
         name: string,
@@ -18,14 +27,15 @@ export interface NestedAppAuthBridge {
         name: string,
         callback: NestedAppAuthMessageListener
     ): void;
-    __dispatch(message: unknown): void;
-    dispose(): void;
 }
 
 /** Host-specific transport used by the browser-facing bridge. @public */
 export interface NestedAppAuthTransport {
     postMessage(message: string): void;
-    start(onMessage: (message: unknown) => void): void;
+    start(
+        onMessage: (message: unknown) => void,
+        onDisconnect?: (error?: Error) => void
+    ): void;
     dispose(): void;
 }
 
@@ -34,7 +44,6 @@ export interface NestedAppAuthBridgeOptions {
     host?: NestedAppAuthHost;
     handlerName?: string;
     maxMessageLength?: number;
-    replaceExisting?: boolean;
     transport?: NestedAppAuthTransport;
     window?: Window;
 }

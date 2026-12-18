@@ -136,7 +136,7 @@ describe("popup-relay v1 compatibility and migration", () => {
         runRelay();
         expect(open).toHaveBeenCalledWith(
             AUTH_URL,
-            "msalPopupRelayChild",
+            "_blank",
             expect.any(String)
         );
         expect(postMessage).not.toHaveBeenCalled();
@@ -162,7 +162,7 @@ describe("popup-relay v1 compatibility and migration", () => {
         runRelay();
         expect(open).toHaveBeenCalledWith(
             "about:blank",
-            "msalPopupRelayChild",
+            "_blank",
             expect.any(String)
         );
         expect(childDocument.querySelector("form")?.action).toBe(action);
@@ -185,7 +185,7 @@ describe("popup-relay v1 compatibility and migration", () => {
         expect(submit).not.toHaveBeenCalled();
     });
 
-    it("returns the previous response envelope without a handshake or nonce", () => {
+    it("returns the previous timeout envelope after the child handle is severed", () => {
         window.location.hash =
             "#" +
             new URLSearchParams({
@@ -195,13 +195,16 @@ describe("popup-relay v1 compatibility and migration", () => {
             closed: true,
             close: jest.fn(),
         } as unknown as Window);
-        runRelay();
+        runRelay({ timeoutMs: 1000 });
+        jest.advanceTimersByTime(500);
+        expect(postMessage).not.toHaveBeenCalled();
         jest.advanceTimersByTime(500);
         expect(postMessage).toHaveBeenCalledWith(
             {
                 type: LEGACY_RESPONSE_TYPE,
                 id: CHANNEL_ID,
-                error: "user_cancelled",
+                error: "timed_out",
+                subError: undefined,
             },
             window.location.origin
         );
@@ -370,8 +373,14 @@ describe("popup-relay v1 compatibility and migration", () => {
 describe.each<1 | 2>([1, 2])(
     "popup-relay v%s round trip",
     (protocolVersion) => {
+        beforeEach(() => {
+            jest.useFakeTimers();
+        });
+
         afterEach(() => {
             window.dispatchEvent(new Event("pagehide"));
+            jest.clearAllTimers();
+            jest.useRealTimers();
             jest.restoreAllMocks();
             window.location.hash = "";
         });
@@ -384,7 +393,7 @@ describe.each<1 | 2>([1, 2])(
                 fields: { client_id: "abc" },
             },
         ])(
-            "connects the app, relay and redirect bridge for $method",
+            "connects the app, relay and redirect bridge for $method after the child handle is severed",
             async (action) => {
                 const dispatch = (data: unknown, source: Window): void => {
                     window.dispatchEvent(
@@ -413,12 +422,15 @@ describe.each<1 | 2>([1, 2])(
                 const document =
                     window.document.implementation.createHTMLDocument("child");
                 const replace = jest.fn();
-                const open = jest.spyOn(window, "open").mockReturnValue({
+                const child = {
                     closed: false,
                     close: jest.fn(),
                     document,
                     location: { replace },
-                } as unknown as Window);
+                };
+                const open = jest
+                    .spyOn(window, "open")
+                    .mockReturnValue(child as unknown as Window);
                 jest.spyOn(window, "close").mockImplementation(() => {});
                 const submit = jest
                     .spyOn(HTMLFormElement.prototype, "submit")
@@ -455,6 +467,8 @@ describe.each<1 | 2>([1, 2])(
                     );
                     expect(document.querySelector("input")?.value).toBe("abc");
                 }
+                child.closed = true;
+                jest.advanceTimersByTime(1000);
                 const bridge = new BroadcastChannel(CHANNEL_ID);
                 try {
                     bridge.postMessage({ payload: "code=trusted-response" });
@@ -927,7 +941,7 @@ describe("runPopupRelay", () => {
         expect(submitSpy).toHaveBeenCalled();
     });
 
-    it("relays the IdP child popup being closed back to the opener as an error", () => {
+    it("relays the blank child popup being closed before the handoff as an error", () => {
         childPopup.closed = true;
 
         runPopupRelay();
@@ -940,6 +954,26 @@ describe("runPopupRelay", () => {
                 type: POPUP_RELAY_RESPONSE_TYPE,
                 id: CHANNEL_ID,
                 error: expect.any(String),
+            }),
+            window.location.origin
+        );
+    });
+
+    it("times out rather than cancelling after the child handle is severed", () => {
+        runPopupRelay({ timeoutMs: 1000 });
+        deliverRequest(request);
+        childPopup.closed = true;
+
+        jest.advanceTimersByTime(500);
+        expect(postMessage).toHaveBeenCalledTimes(1);
+        jest.advanceTimersByTime(500);
+
+        expect(postMessage).toHaveBeenCalledWith(
+            expect.objectContaining({
+                type: POPUP_RELAY_RESPONSE_TYPE,
+                id: CHANNEL_ID,
+                error: "timed_out",
+                subError: undefined,
             }),
             window.location.origin
         );

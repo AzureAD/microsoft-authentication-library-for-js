@@ -1,6 +1,6 @@
 {
     "name": "@azure/msal-bridge",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "private": false,
     "description": "Portable Nested App Authentication bridge for WKWebView and WebView2 hosts",
     "type": "module",

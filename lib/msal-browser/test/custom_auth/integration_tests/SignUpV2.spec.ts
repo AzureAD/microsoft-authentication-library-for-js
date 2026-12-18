@@ -133,6 +133,9 @@ describe("Sign-up V2 entry", () => {
     });
 
     it("authenticates an existing account with an email code without submitting upfront profiles", async () => {
+        const claims = JSON.stringify({
+            access_token: { xms_cc: { values: ["CP1"] } },
+        });
         (fetch as jest.Mock)
             .mockResolvedValueOnce(buildResponse(ENTRY_RESPONSE, 401))
             .mockResolvedValueOnce(
@@ -150,6 +153,7 @@ describe("Sign-up V2 entry", () => {
         const startResult = await app.signUpV2({
             username: "existing@contoso.com",
             scopes: ["User.Read"],
+            claims,
             attributes: {
                 displayName: "Signup profile",
                 username: "signup-only-alias",
@@ -178,6 +182,20 @@ describe("Sign-up V2 entry", () => {
         expect(result.isState("completed")).toBe(true);
         expect(result.scenario).toBe("signIn");
         expect(result.data).toBeInstanceOf(CustomAuthAccountData);
+        const controller = app[
+            "customAuthController"
+        ] as CustomAuthStandardController;
+        const cache = controller["browserStorage"];
+        const account = app.getAllAccounts()[0];
+        const request = {
+            authority: customAuthConfig.auth.authority!,
+            correlationId: "capability-cache",
+            scopes: TestServerTokenResponse.scope.split(" "),
+        };
+        expect(cache.getAccessToken(account, request)).toBeNull();
+        expect(
+            cache.getAccessToken(account, { ...request, claims })?.secret
+        ).toBe(TestServerTokenResponse.access_token);
         expect(JSON.parse((fetch as jest.Mock).mock.calls[3][1].body)).toEqual({
             continuationToken: "ct-existing-email",
             otp: "123456",
@@ -1259,6 +1277,7 @@ describe("Sign-up V2 entry", () => {
                 continuationToken: "ct-start",
                 scenario: "signUp",
                 scopes: ["openid", "User.Read", "profile", "offline_access"],
+                claims: '{"id_token":{}}',
                 links: {
                     verify: "/tenant/api/v0.1/email/verify",
                     resend: "/tenant/api/v0.1/email/resend",
@@ -2512,6 +2531,7 @@ describe("Sign-up V2 entry", () => {
                 continuationToken: "ct-next",
                 scenario: "signUp",
                 scopes: ["User.Read", "openid", "profile", "offline_access"],
+                claims,
                 links: {
                     submitAttributes: nextResponse._links.submitAttributes.href,
                 },

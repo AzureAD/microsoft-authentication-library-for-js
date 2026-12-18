@@ -83,9 +83,61 @@ describe("PopupOriginCheck", () => {
             const sandboxed = makeWindow({ origin: "null" });
             expect(allAncestorsSameOrigin(sandboxed)).toBe(false);
         });
+
+        it("fails closed for a cyclic ancestor graph", () => {
+            const first = makeWindow({});
+            const second = makeWindow({});
+            (first as { parent: Window }).parent = second;
+            (second as { parent: Window }).parent = first;
+            expect(allAncestorsSameOrigin(first)).toBe(false);
+        });
     });
 
     describe("topOpenerIsSameOriginOrAbsent", () => {
+        it("checks transitive openers, not only the first same-origin opener", () => {
+            const win = makeWindow({});
+            const opener = makeWindow({});
+            (win as { opener: Window }).opener = opener;
+            (opener as { opener: Window }).opener = makeWindow({
+                crossOriginLocation: true,
+            });
+            expect(topOpenerIsSameOriginOrAbsent(win)).toBe(false);
+        });
+
+        it("checks the ancestors of a same-origin opener", () => {
+            const win = makeWindow({});
+            const opener = makeWindow({});
+            const host = makeWindow({ crossOriginLocation: true });
+            (win as { opener: Window }).opener = opener;
+            (opener as { parent: Window }).parent = host;
+            (opener as { top: Window }).top = host;
+            expect(topOpenerIsSameOriginOrAbsent(win)).toBe(false);
+        });
+
+        it("passes for a safe same-origin opener chain", () => {
+            const win = makeWindow({});
+            const opener = makeWindow({});
+            (win as { opener: Window }).opener = opener;
+            (opener as { opener: Window }).opener = makeWindow({});
+            expect(topOpenerIsSameOriginOrAbsent(win)).toBe(true);
+        });
+
+        it("fails closed for cyclic opener graphs and detached windows", () => {
+            const win = makeWindow({});
+            const opener = makeWindow({});
+            (win as { opener: Window }).opener = opener;
+            (opener as { opener: Window }).opener = win;
+            expect(topOpenerIsSameOriginOrAbsent(win)).toBe(false);
+            (win as { top: Window | null }).top = null;
+            expect(topOpenerIsSameOriginOrAbsent(win)).toBe(false);
+        });
+
+        it("rejects an opaque opener even if its location is readable", () => {
+            const win = makeWindow({});
+            (win as { opener: Window }).opener = makeWindow({ origin: "null" });
+            expect(topOpenerIsSameOriginOrAbsent(win)).toBe(false);
+        });
+
         it("passes when there is no opener", () => {
             expect(topOpenerIsSameOriginOrAbsent(makeWindow({}))).toBe(true);
         });
@@ -147,6 +199,17 @@ describe("PopupOriginCheck", () => {
         it("returns 1 for a safe top-level window", () => {
             setWindow(makeWindow({}));
             expect(computePocd(configWith(undefined))).toBe(1);
+        });
+
+        it("does not assert isolation through a same-origin opener framed by another origin", () => {
+            const host = makeWindow({ crossOriginLocation: true });
+            const opener = makeWindow({});
+            (opener as { parent: Window }).parent = host;
+            (opener as { top: Window }).top = host;
+            const win = makeWindow({});
+            (win as { opener: Window }).opener = opener;
+            expect(computePocd(configWith(true), win)).toBe(0);
+            expect(computePocd(configWith(false), win)).toBe(1);
         });
 
         it("checks a supplied window's environment independently of the app", () => {

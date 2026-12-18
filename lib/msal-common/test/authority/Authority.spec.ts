@@ -3007,7 +3007,14 @@ describe("Authority.ts Class Unit Tests", () => {
                         url: string,
                         options?: NetworkRequestOptions
                     ): any => {
-                        return DEFAULT_TENANT_DISCOVERY_RESPONSE;
+                        return {
+                            ...DEFAULT_TENANT_DISCOVERY_RESPONSE,
+                            body: {
+                                ...DEFAULT_TENANT_DISCOVERY_RESPONSE.body,
+                                tenant_discovery_endpoint:
+                                    "https://custom-domain.microsoft.com/common/v2.0/.well-known/openid-configuration",
+                            },
+                        };
                     };
                     jest.spyOn(
                         Authority.prototype,
@@ -3221,6 +3228,315 @@ describe("Authority.ts Class Unit Tests", () => {
                 expect(authority.isAlias("login.microsoftonline.com")).toBe(
                     true
                 );
+            });
+
+            it("rejects discovery metadata when the HTTP status is zero", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 0,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint:
+                                "https://unknown.example/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects discovery metadata returned with HTTP 400", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 400,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint:
+                                "https://unknown.example/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects discovery metadata returned with HTTP 500", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 500,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint:
+                                "https://unknown.example/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects a tenant discovery endpoint on a different origin", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 200,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint:
+                                "https://other.example/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects a tenant discovery endpoint on a lookalike host", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 200,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint:
+                                "https://unknown.example.other/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects an HTTP tenant discovery endpoint", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 200,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint:
+                                "http://unknown.example/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects a tenant discovery endpoint containing credentials", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 200,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint:
+                                "https://user@unknown.example/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects an empty tenant discovery endpoint", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 200,
+                        headers: {},
+                        body: {
+                            tenant_discovery_endpoint: "",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("rejects discovery metadata accompanied by an error without fetching authority endpoints", async () => {
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 200,
+                        headers: {},
+                        body: {
+                            error: "invalid_request",
+                            error_description: "Instance discovery failed",
+                            tenant_discovery_endpoint:
+                                "https://unknown.example/common/v2.0/.well-known/openid-configuration",
+                            metadata: [],
+                        },
+                    });
+                authority = new Authority(
+                    "https://unknown.example/common",
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+
+                await expect(
+                    authority.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.untrustedAuthority,
+                });
+                expect(get).toHaveBeenCalledTimes(1);
+            });
+
+            it("reuses unexpired cached network trust without revalidation", async () => {
+                const host = "unknown.example";
+                const key = `authority-metadata-${TEST_CONFIG.MSAL_CLIENT_ID}-${host}`;
+                const cached = {
+                    ...authorityMetadataCacheValue,
+                    aliases: [host],
+                    preferred_cache: host,
+                    preferred_network: host,
+                    canonical_authority: `https://${host}/common/`,
+                };
+                mockStorage.setAuthorityMetadata(key, cached);
+                const get = jest
+                    .spyOn(networkInterface, "sendGetRequestAsync")
+                    .mockResolvedValue({
+                        status: 400,
+                        headers: {},
+                        body: {
+                            error: "invalid_request",
+                            error_description: "invalid",
+                        },
+                    });
+                authority = new Authority(
+                    `https://${host}/common`,
+                    networkInterface,
+                    mockStorage,
+                    { ...authorityOptions, knownAuthorities: [] },
+                    logger,
+                    TEST_CONFIG.CORRELATION_ID,
+                    new StubPerformanceClient()
+                );
+                await authority.resolveEndpointsAsync();
+                expect(get).not.toHaveBeenCalled();
+                expect(authority.tokenEndpoint).toBe(
+                    cached.token_endpoint.replace("{tenant}", "common")
+                );
+                expect(mockStorage.getAuthorityMetadata(key)).toEqual(cached);
             });
 
             it("getPreferredCache throws error if discovery is not complete", () => {
@@ -3563,6 +3879,121 @@ describe("Authority.ts Class Unit Tests", () => {
                     ""
                 )
             );
+        });
+    });
+
+    describe("Authority URI and instance discovery hardening", () => {
+        it.each([
+            "https://login.microsoftonline.com/common?foo=bar",
+            "https://login.microsoftonline.com/common#fragment",
+            "https://login.microsoftonline.com/common?foo=bar#fragment",
+            "https://login.microsoftonline.com/common?",
+            "https://login.microsoftonline.com/common?/",
+            "https://login.microsoftonline.com/common#",
+        ])(
+            "Authority constructor rejects authority URI with query or fragment and preserves correlationId: %p",
+            (invalidAuthority) => {
+                const testCorrelationId = "test-correlation-id-123";
+                let caughtError: unknown;
+                try {
+                    new Authority(
+                        invalidAuthority,
+                        {} as any,
+                        {} as any,
+                        {} as any,
+                        {} as any,
+                        testCorrelationId,
+                        {} as any
+                    );
+                } catch (err) {
+                    caughtError = err;
+                }
+                expect(caughtError).toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.urlParseError,
+                    correlationId: testCorrelationId,
+                });
+            }
+        );
+
+        it.each(["invalid_instance", "invalid_request"])(
+            "URL-encodes authorization_endpoint and fails closed on CloudInstanceDiscoveryErrorResponse (%s)",
+            async (errorCode) => {
+                const sendGetRequestAsync = jest.fn().mockResolvedValue({
+                    status: 400,
+                    body: {
+                        error: errorCode,
+                        error_description: "Instance discovery failed",
+                    },
+                });
+                const mockAuthorityContext = {
+                    canonicalAuthority: "https://untrusted.example.com/common/",
+                    hostnameAndPort: "untrusted.example.com",
+                    correlationId: "test-correlation-id",
+                    networkInterface: { sendGetRequestAsync },
+                    logger: {
+                        verbose: jest.fn(),
+                        verbosePii: jest.fn(),
+                        warning: jest.fn(),
+                        error: jest.fn(),
+                    },
+                };
+
+                const result = await (
+                    Authority.prototype as any
+                ).getCloudDiscoveryMetadataFromNetwork.call(
+                    mockAuthorityContext
+                );
+
+                expect(result).toBeNull();
+                expect(sendGetRequestAsync).toHaveBeenCalledTimes(1);
+                const calledUrl = sendGetRequestAsync.mock
+                    .calls[0][0] as string;
+                const encodedParam = encodeURIComponent(
+                    "https://untrusted.example.com/common/oauth2/v2.0/authorize"
+                );
+                expect(calledUrl).toContain(encodedParam);
+                expect(
+                    decodeURIComponent(
+                        calledUrl.split("authorization_endpoint=")[1]
+                    )
+                ).toBe(
+                    "https://untrusted.example.com/common/oauth2/v2.0/authorize"
+                );
+            }
+        );
+
+        it("preserves 200 OK custom domain discovery when metadata array has no matching entry", async () => {
+            const sendGetRequestAsync = jest.fn().mockResolvedValue({
+                status: 200,
+                body: {
+                    tenant_discovery_endpoint:
+                        "https://custom.contoso.com/common/v2.0/.well-known/openid-configuration",
+                    "api-version": "1.1",
+                    metadata: [],
+                },
+            });
+            const mockAuthorityContext = {
+                canonicalAuthority: "https://custom.contoso.com/common/",
+                hostnameAndPort: "custom.contoso.com",
+                correlationId: "test-correlation-id",
+                networkInterface: { sendGetRequestAsync },
+                logger: {
+                    verbose: jest.fn(),
+                    verbosePii: jest.fn(),
+                    warning: jest.fn(),
+                    error: jest.fn(),
+                },
+            };
+
+            const result = await (
+                Authority.prototype as any
+            ).getCloudDiscoveryMetadataFromNetwork.call(mockAuthorityContext);
+
+            expect(result).toEqual({
+                preferred_network: "custom.contoso.com",
+                preferred_cache: "custom.contoso.com",
+                aliases: ["custom.contoso.com"],
+            });
         });
     });
 });
