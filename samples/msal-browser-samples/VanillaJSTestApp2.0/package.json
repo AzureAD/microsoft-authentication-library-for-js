@@ -13,8 +13,11 @@
         "generate:certs": "openssl.exe req -x509 -newkey rsa:4096 -keyout key.pem -out cert.pem -days 7 -nodes -subj /CN=localhost"
     },
     "dependencies": {
+        "bootstrap": "4.4.1",
         "express": "^4.20.0",
+        "jquery": "3.4.1",
         "morgan": "^1.12.1",
+        "popper.js": "1.16.0",
         "yargs": "^17.7.2"
     },
     "devDependencies": {
