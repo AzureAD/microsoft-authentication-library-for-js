@@ -3788,4 +3788,130 @@ describe("CacheManager.ts test cases", () => {
         expect(cachedToken.homeAccountId).toBe("uid.utid");
         expect(cachedToken.environment).toBe("login.microsoftonline.com");
     });
+
+    describe("getAccessToken PoP keyId matching", () => {
+        const popAccount: AccountInfo = {
+            homeAccountId: "popUid.popUtid",
+            localAccountId: "popUid",
+            environment: "login.microsoftonline.com",
+            tenantId: "pop_tid",
+            username: "pop_user",
+        };
+
+        const createPopToken = (keyId?: string): AccessTokenEntity => ({
+            homeAccountId: popAccount.homeAccountId,
+            environment: popAccount.environment,
+            credentialType: CredentialType.ACCESS_TOKEN_WITH_AUTH_SCHEME,
+            clientId: CACHE_MOCKS.MOCK_CLIENT_ID,
+            secret: "pop_access_token_secret",
+            realm: popAccount.tenantId,
+            target: "user.read",
+            cachedAt: "1000",
+            expiresOn: "4600",
+            extendedExpiresOn: "4600",
+            tokenType: AuthenticationScheme.POP,
+            ...(keyId ? { keyId } : {}),
+        });
+
+        it("returns cached PoP token when request.popKid matches entity.keyId", async () => {
+            const cacheRecord: CacheRecord = {
+                accessToken: createPopToken("expected-pop-kid"),
+            };
+            await mockCache.cacheManager.saveCacheRecord(
+                cacheRecord,
+                TEST_CONFIG.CORRELATION_ID,
+                true,
+                0
+            );
+
+            const cachedToken = mockCache.cacheManager.getAccessToken(
+                popAccount,
+                {
+                    authority: "https://login.microsoftonline.com/pop_tid",
+                    correlationId: TEST_CONFIG.CORRELATION_ID,
+                    scopes: ["user.read"],
+                    authenticationScheme: AuthenticationScheme.POP,
+                    popKid: "expected-pop-kid",
+                }
+            );
+
+            expect(cachedToken).not.toBeNull();
+            expect(cachedToken?.keyId).toBe("expected-pop-kid");
+        });
+
+        it("returns null when request.popKid does not match entity.keyId", async () => {
+            const cacheRecord: CacheRecord = {
+                accessToken: createPopToken("expected-pop-kid"),
+            };
+            await mockCache.cacheManager.saveCacheRecord(
+                cacheRecord,
+                TEST_CONFIG.CORRELATION_ID,
+                true,
+                0
+            );
+
+            const cachedToken = mockCache.cacheManager.getAccessToken(
+                popAccount,
+                {
+                    authority: "https://login.microsoftonline.com/pop_tid",
+                    correlationId: TEST_CONFIG.CORRELATION_ID,
+                    scopes: ["user.read"],
+                    authenticationScheme: AuthenticationScheme.POP,
+                    popKid: "different-pop-kid",
+                }
+            );
+
+            expect(cachedToken).toBeNull();
+        });
+
+        it("returns null when request.popKid is provided and cached PoP token has no keyId", async () => {
+            const cacheRecord: CacheRecord = {
+                accessToken: createPopToken(),
+            };
+            await mockCache.cacheManager.saveCacheRecord(
+                cacheRecord,
+                TEST_CONFIG.CORRELATION_ID,
+                true,
+                0
+            );
+
+            const cachedToken = mockCache.cacheManager.getAccessToken(
+                popAccount,
+                {
+                    authority: "https://login.microsoftonline.com/pop_tid",
+                    correlationId: TEST_CONFIG.CORRELATION_ID,
+                    scopes: ["user.read"],
+                    authenticationScheme: AuthenticationScheme.POP,
+                    popKid: "expected-pop-kid",
+                }
+            );
+
+            expect(cachedToken).toBeNull();
+        });
+
+        it("returns cached PoP token when request.popKid is omitted", async () => {
+            const cacheRecord: CacheRecord = {
+                accessToken: createPopToken("expected-pop-kid"),
+            };
+            await mockCache.cacheManager.saveCacheRecord(
+                cacheRecord,
+                TEST_CONFIG.CORRELATION_ID,
+                true,
+                0
+            );
+
+            const cachedToken = mockCache.cacheManager.getAccessToken(
+                popAccount,
+                {
+                    authority: "https://login.microsoftonline.com/pop_tid",
+                    correlationId: TEST_CONFIG.CORRELATION_ID,
+                    scopes: ["user.read"],
+                    authenticationScheme: AuthenticationScheme.POP,
+                }
+            );
+
+            expect(cachedToken).not.toBeNull();
+            expect(cachedToken?.keyId).toBe("expected-pop-kid");
+        });
+    });
 });

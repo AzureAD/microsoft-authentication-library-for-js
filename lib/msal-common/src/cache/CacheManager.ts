@@ -1462,6 +1462,9 @@ export abstract class CacheManager implements ICacheManager {
                     : normalizedAuthScheme ===
                       Constants.AuthenticationScheme.DPOP.toLowerCase()
                     ? request.popKid || request.dpopJkt
+                    : normalizedAuthScheme ===
+                      Constants.AuthenticationScheme.POP.toLowerCase()
+                    ? request.popKid
                     : undefined,
             additionalCacheKeyComponents: additionalCacheKeyComponents,
         };
@@ -2067,6 +2070,7 @@ export abstract class CacheManager implements ICacheManager {
 
         switch (normalizedFilterTokenType) {
             case "dpop":
+            case Constants.AuthenticationScheme.POP.toLowerCase():
             case Constants.AuthenticationScheme.SSH:
                 return this.matchKeyBoundAccessToken(entity, filter);
             default:

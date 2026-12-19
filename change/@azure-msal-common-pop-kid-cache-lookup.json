@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Match PoP access tokens in CacheManager by popKid when provided",
+  "packageName": "@azure/msal-common",
+  "email": "msal-dev@microsoft.com",
+  "dependentChangeType": "patch"
+}
