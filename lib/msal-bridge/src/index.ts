@@ -9,6 +9,7 @@ export {
     NESTED_APP_AUTH_HANDLER_NAME,
     NestedAppAuthBridge,
     NestedAppAuthBridgeOptions,
+    NestedAppAuthConnectionListener,
     NestedAppAuthHost,
     NestedAppAuthMessageListener,
     NestedAppAuthTransport,

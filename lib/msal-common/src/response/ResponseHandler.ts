@@ -235,8 +235,7 @@ export class ResponseHandler {
         userAssertionHash?: string,
         handlingRefreshTokenResponse?: boolean,
         forceCacheRefreshTokenResponse?: boolean,
-        serverRequestId?: string,
-        additionalCacheKeyComponents?: Record<string, string>
+        serverRequestId?: string
     ): Promise<AuthenticationResult> {
         // create an idToken object (not entity)
         let idTokenClaims: TokenClaims | undefined;
@@ -334,17 +333,8 @@ export class ResponseHandler {
                 Constants.AuthenticationScheme.DPOP;
         }
 
-        // Compute components once for entity storage (fallback if hash not provided by client)
-        const attributeTokenPartition = CacheHelpers.serializeAttributeTokens(
-            request.attributeTokens
-        );
-        const cacheKeyComponents: Record<string, string> | undefined =
-            additionalCacheKeyComponents ??
-            (attributeTokenPartition
-                ? {
-                      attribute_tokens: attributeTokenPartition,
-                  }
-                : undefined);
+        const cacheKeyComponents =
+            this.cacheStorage.getAccessTokenCacheKeyComponents(request);
 
         const cacheRecord = this.generateCacheRecord(
             serverTokenResponse,

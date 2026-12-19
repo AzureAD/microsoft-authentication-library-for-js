@@ -12,7 +12,7 @@ See [Cross-Origin-Opener-Policy and popup responses](../../../lib/msal-browser/d
 
     ```sh
     npm install
-    npm run build:all --workspace=lib/msal-browser
+    npm run build:all --workspace=@azure/msal-browser
     ```
 
 2. Edit `app/authConfig.js` and replace `clientId` with your own AAD app registration's client ID. Set the redirect URI on the app registration to `http://localhost:30664/`.

@@ -1191,22 +1191,14 @@ export class PopupClient extends StandardInteractionClient {
     }
 
     /**
-     * Asserts `pocd=1` for the relay flow. Direct popups also require the
-     * environment of a delegated opening window to pass the origin check.
-     *
-     * With a relay the IdP window is a grandchild popup, which an untrusted
-     * ancestor cannot reach by name — so the topology satisfies the check by
-     * construction. The current window is framed and would otherwise compute
-     * `0`. Without a delegated parent, the standard app check remains unchanged.
+     * Delegated opening windows must pass the same origin check as the app.
+     * A relay does not establish isolation from untrusted openers or ancestors.
      *
      * @param popupWindowParent Window that opens the popup.
      */
     private getPopupOriginCheckDone(
         popupWindowParent: Window
     ): boolean | undefined {
-        if (this.config.auth.popupRelayUri) {
-            return true;
-        }
         if (popupWindowParent !== window) {
             return (
                 computePocd(this.config) === 1 &&

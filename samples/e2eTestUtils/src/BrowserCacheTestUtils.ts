@@ -1,4 +1,5 @@
 import * as puppeteer from "puppeteer";
+import { getAccountKeysFromStorage } from "./AccountCacheTestUtils";
 
 /**
  * Returns true if the parsed cache entry is an encrypted token entity
@@ -171,9 +172,13 @@ export class BrowserCacheUtils {
 
     async getAccountFromCache(): Promise<Array<string> | null> {
         const storage = await this.getWindowStorage();
-        const accountKeys = storage["msal.3.account.keys"];
+        return BrowserCacheUtils.getAccountKeysFromStorage(storage);
+    }
 
-        return accountKeys ? (JSON.parse(accountKeys) as Array<string>) : null;
+    static getAccountKeysFromStorage(
+        storage: Record<string, string>
+    ): Array<string> | null {
+        return getAccountKeysFromStorage(storage);
     }
 
     async getTelemetryCacheEntry(

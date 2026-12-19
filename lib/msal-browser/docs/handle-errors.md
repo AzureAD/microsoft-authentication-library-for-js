@@ -68,6 +68,14 @@ Do not add an unconditional retry around login or token acquisition. Respect `Re
 
 Token acquisition and resource calls have separate failure policies. A `401` or `403` from an API does not always mean the access token expired: verify audience, permissions, and any claims challenge before reacquiring a token.
 
+## Nested App Authentication connection failures
+
+When a host bridge exposes the optional `subscribeConnectionState(callback)` hook, MSAL subscribes while each Nested App Authentication request is pending. A `disconnected` or `disposed` event rejects that bridge's affected initialization and token requests with the supplied connection error, or a generic connection error if none is supplied. The subscription is removed when the request settles.
+
+In `@azure/msal-bridge`, the default bridge supplies this hook. A transport send failure or reported disconnect closes the bridge. Restore host readiness and reload the document before retrying. Malformed responses throw without disconnecting the bridge or settling pending requests. Installation does not add notifications to an existing host bridge.
+
+Handle these failures at the authentication-operation boundary. Re-establish host readiness before explicitly retrying; MSAL does not reconnect or replay the failed requests automatically. Bridges without the optional hook retain their existing response-based behavior. This notification hook does not impose a token-request timeout.
+
 ## Capture useful diagnostics safely
 
 Record the operation, library version, error code/suberror, timestamp, and correlation ID. Do not log access tokens, ID tokens, authorization codes, credentials, or raw authentication responses. Keep PII logging disabled unless a controlled troubleshooting process requires it; review logs before sharing them.

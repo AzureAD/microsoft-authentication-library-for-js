@@ -253,7 +253,9 @@ export function getStandardAuthorizeRequestParameters(
         request.correlationId,
         request.claims,
         authOptions.clientCapabilities,
-        request.skipBrokerClaims
+        request.skipBrokerClaims,
+        undefined,
+        request
     );
 
     // If extraQueryParameters includes instance_aware its value will be added when extraQueryParameters are added

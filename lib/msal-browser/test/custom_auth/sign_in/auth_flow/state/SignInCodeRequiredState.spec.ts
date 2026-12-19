@@ -137,63 +137,88 @@ describe("SignInCodeRequiredState", () => {
             });
         });
 
-        it("should include claims parameter when provided in state", async () => {
-            const stateWithClaims = new SignInCodeRequiredState({
-                username: username,
-                signInClient: mockSignInClient,
-                cacheClient: mockCacheClient,
-                jitClient: mockJitClient,
-                mfaClient: mockMfaClient,
-                correlationId: correlationId,
-                logger: getDefaultLogger(),
-                continuationToken: continuationToken,
-                config: mockConfig,
-                codeLength: 8,
-                scopes: ["scope1", "scope2"],
-                claims: "test-claims",
-            });
-
-            mockSignInClient.submitCode.mockResolvedValue(
-                createSignInCompleteResult({
+        it.each([false, true])(
+            "preserves claims when submitting a code after resend=%s",
+            async (resend) => {
+                const stateWithClaims = new SignInCodeRequiredState({
+                    username: username,
+                    signInClient: mockSignInClient,
+                    cacheClient: mockCacheClient,
+                    jitClient: mockJitClient,
+                    mfaClient: mockMfaClient,
                     correlationId: correlationId,
-                    authenticationResult: {
-                        accessToken: "test-access-token",
-                        idToken: "test-id-token",
-                        expiresOn: new Date(Date.now() + 3600 * 1000),
-                        tokenType: "Bearer",
+                    logger: getDefaultLogger(),
+                    continuationToken: continuationToken,
+                    config: mockConfig,
+                    codeLength: 8,
+                    scopes: ["scope1", "scope2"],
+                    claims: "test-claims",
+                });
+
+                mockSignInClient.submitCode.mockResolvedValue(
+                    createSignInCompleteResult({
                         correlationId: correlationId,
-                        authority: "https://test-authority.com",
-                        tenantId: "test-tenant-id",
-                        scopes: [],
-                        account: {
-                            homeAccountId: "",
-                            environment: "",
-                            tenantId: "test-tenant-id",
-                            username: username,
-                            localAccountId: "",
+                        authenticationResult: {
+                            accessToken: "test-access-token",
                             idToken: "test-id-token",
+                            expiresOn: new Date(Date.now() + 3600 * 1000),
+                            tokenType: "Bearer",
+                            correlationId: correlationId,
+                            authority: "https://test-authority.com",
+                            tenantId: "test-tenant-id",
+                            scopes: [],
+                            account: {
+                                homeAccountId: "",
+                                environment: "",
+                                tenantId: "test-tenant-id",
+                                username: username,
+                                localAccountId: "",
+                                idToken: "test-id-token",
+                            },
+                            idTokenClaims: {},
+                            fromCache: false,
+                            uniqueId: "test-unique-id",
                         },
-                        idTokenClaims: {},
-                        fromCache: false,
-                        uniqueId: "test-unique-id",
-                    },
-                })
-            );
+                    })
+                );
 
-            const result = await stateWithClaims.submitCode("12345678");
+                let submitState = stateWithClaims;
+                if (resend) {
+                    mockSignInClient.resendCode.mockResolvedValue(
+                        createSignInCodeSendResult({
+                            correlationId,
+                            continuationToken: "resent-continuation-token",
+                            challengeChannel: "code",
+                            challengeTargetLabel: "email",
+                            codeLength: 8,
+                            bindingMethod: "email-otp",
+                        })
+                    );
+                    const resent = await stateWithClaims.resendCode();
+                    if (!(resent.state instanceof SignInCodeRequiredState)) {
+                        throw new Error(
+                            "Expected code-required state after resend."
+                        );
+                    }
+                    submitState = resent.state;
+                }
+                const result = await submitState.submitCode("12345678");
 
-            expect(result.isCompleted()).toBe(true);
-            expect(mockSignInClient.submitCode).toHaveBeenCalledWith({
-                clientId: "test-client-id",
-                correlationId: correlationId,
-                challengeType: ["code"],
-                scopes: ["scope1", "scope2"],
-                continuationToken: continuationToken,
-                code: "12345678",
-                username: username,
-                claims: "test-claims",
-            });
-        });
+                expect(result.isCompleted()).toBe(true);
+                expect(mockSignInClient.submitCode).toHaveBeenCalledWith({
+                    clientId: "test-client-id",
+                    correlationId: correlationId,
+                    challengeType: ["code"],
+                    scopes: ["scope1", "scope2"],
+                    continuationToken: resend
+                        ? "resent-continuation-token"
+                        : continuationToken,
+                    code: "12345678",
+                    username: username,
+                    claims: "test-claims",
+                });
+            }
+        );
 
         it("should handle JIT required scenario and return AuthMethodRegistrationRequiredState", async () => {
             const jitContinuationToken = "jit-continuation-token";

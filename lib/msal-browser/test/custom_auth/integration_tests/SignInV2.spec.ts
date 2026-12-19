@@ -105,6 +105,29 @@ const createApiMocks = () => {
 describe("Sign-in V2", () => {
     let app: CustomAuthPublicClientApplication;
     let apiClient: ReturnType<typeof createApiMocks>;
+    const capabilityClaims = JSON.stringify({
+        access_token: { xms_cc: { values: ["CP1"] } },
+    });
+
+    function expectCapabilityCache(): void {
+        const controller = app[
+            "customAuthController"
+        ] as CustomAuthStandardController;
+        const cache = controller["browserStorage"];
+        const account = app.getAllAccounts()[0];
+        const request = {
+            authority: customAuthConfig.auth.authority!,
+            correlationId: "capability-cache",
+            scopes: TestServerTokenResponse.scope.split(" "),
+        };
+        expect(cache.getAccessToken(account, request)).toBeNull();
+        expect(
+            cache.getAccessToken(account, {
+                ...request,
+                claims: capabilityClaims,
+            })?.secret
+        ).toBe(TestServerTokenResponse.access_token);
+    }
 
     beforeEach(async () => {
         apiClient = createApiMocks();
@@ -127,6 +150,9 @@ describe("Sign-in V2", () => {
     describe("single-factor completion", () => {
         describe("PasswordRequiredStateV2", () => {
             it("IT-SF-01: signInV2 -> passwordRequired -> completed", async () => {
+                const claims = JSON.stringify({
+                    access_token: { xms_cc: { values: ["CP1"] } },
+                });
                 apiClient.authorizeChallengeStart.mockResolvedValueOnce(
                     ENTRY_RESPONSE
                 );
@@ -144,6 +170,7 @@ describe("Sign-in V2", () => {
                 const startResult = await app.signInV2({
                     username: "user@contoso.com",
                     scopes: ["User.Read"],
+                    claims,
                 });
 
                 expect(startResult.isState("passwordRequired")).toBe(true);
@@ -162,6 +189,26 @@ describe("Sign-in V2", () => {
                 expect(result.state).toBeInstanceOf(CompletedStateV2);
                 expect(result.data).toBeInstanceOf(CustomAuthAccountData);
                 expect(app.getAllAccounts()).toHaveLength(1);
+                expect(apiClient.authorizeChallengeStart).toHaveBeenCalledWith(
+                    expect.anything(),
+                    expect.anything(),
+                    claims
+                );
+                const controller = app[
+                    "customAuthController"
+                ] as CustomAuthStandardController;
+                const cache = controller["browserStorage"];
+                const account = app.getAllAccounts()[0];
+                const cacheRequest = {
+                    authority: customAuthConfig.auth.authority!,
+                    correlationId: "capability-cache",
+                    scopes: TestServerTokenResponse.scope.split(" "),
+                };
+                expect(cache.getAccessToken(account, cacheRequest)).toBeNull();
+                expect(
+                    cache.getAccessToken(account, { ...cacheRequest, claims })
+                        ?.secret
+                ).toBe(TestServerTokenResponse.access_token);
             });
 
             it.each(["valid-password", "", 42])(
@@ -602,6 +649,7 @@ describe("Sign-in V2", () => {
             const startResult = await app.signInV2({
                 username: "user@contoso.com",
                 scopes: ["User.Read"],
+                claims: capabilityClaims,
             });
             if (!startResult.isState("passwordRequired")) {
                 throw new Error("Expected a password-required state.");
@@ -634,6 +682,7 @@ describe("Sign-in V2", () => {
             expect(result.isState("completed")).toBe(true);
             expect(result.data).toBeInstanceOf(CustomAuthAccountData);
             expect(apiClient.completeWithTokens).toHaveBeenCalledTimes(1);
+            expectCapabilityCache();
         });
 
         it("signInV2 -> codeRequired -> register SMS phone -> completed", async () => {
@@ -741,6 +790,7 @@ describe("Sign-in V2", () => {
 
                 const startResult = await app.signInV2({
                     username: "user@contoso.com",
+                    claims: capabilityClaims,
                 });
                 if (!startResult.isState("passwordRequired")) {
                     throw new Error("Expected passwordRequired state.");
@@ -778,6 +828,7 @@ describe("Sign-in V2", () => {
 
                 expect(result.isState("completed")).toBe(true);
                 expect(result.state).toBeInstanceOf(CompletedStateV2);
+                expectCapabilityCache();
             });
 
             it("IT-MFA-02: signInV2 -> passwordRequired -> authMethodSelectionRequired(multiFactor: sms) -> mfaVerificationRequired -> resendChallenge -> mfaVerificationRequired -> completed", async () => {

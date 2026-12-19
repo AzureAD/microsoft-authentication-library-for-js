@@ -96,6 +96,9 @@ describe("PopupClient", () => {
             auth: {
                 clientId: TEST_CONFIG.MSAL_CLIENT_ID,
             },
+            system: {
+                allowPlatformBroker: false,
+            },
         });
 
         await pca.initialize();
@@ -263,7 +266,9 @@ describe("PopupClient", () => {
             ["trusted parent", false, true, "", true],
             ["parent with an untrusted opener", true, true, "", false],
             ["explicit origin-check opt-out", true, false, "", true],
-            ["relay topology", true, true, "/relay", true],
+            ["untrusted relay topology", true, true, "/relay", false],
+            ["trusted relay topology", false, true, "/relay", true],
+            ["relay with explicit opt-out", true, false, "/relay", true],
         ] as const)(
             "uses the correct POCD assertion for %s",
             async (_label, untrustedOpener, originCheck, relay, expected) => {
@@ -1228,6 +1233,7 @@ describe("PopupClient", () => {
                     },
                     system: {
                         protocolMode: ProtocolMode.EAR,
+                        allowPlatformBroker: false,
                     },
                 });
                 await pca.initialize();

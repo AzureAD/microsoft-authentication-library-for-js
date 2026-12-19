@@ -103,6 +103,7 @@ export class Authority {
         performanceClient: IPerformanceClient,
         managedIdentity?: boolean
     ) {
+        this.correlationId = correlationId;
         this.canonicalAuthority = authority;
         this._canonicalAuthority.validateAsUri();
         this.networkInterface = networkInterface;
@@ -115,7 +116,6 @@ export class Authority {
         };
         this.logger = logger;
         this.performanceClient = performanceClient;
-        this.correlationId = correlationId;
         this.managedIdentity = managedIdentity || false;
         this.regionDiscovery = new RegionDiscovery(
             networkInterface,
@@ -178,6 +178,12 @@ export class Authority {
      * Sets canonical authority.
      */
     public set canonicalAuthority(url: string) {
+        if (url && (url.includes("?") || url.includes("#"))) {
+            throw createClientConfigurationError(
+                ClientConfigurationErrorCodes.urlParseError,
+                this.correlationId
+            );
+        }
         this._canonicalAuthority = new UrlString(url, this.correlationId);
         this._canonicalAuthority.validateAsUri();
         this._canonicalAuthorityUrlComponents = null;
@@ -1017,7 +1023,10 @@ export class Authority {
      * @param hasHardcodedMetadata boolean
      */
     private async getCloudDiscoveryMetadataFromNetwork(): Promise<CloudDiscoveryMetadata | null> {
-        const instanceDiscoveryEndpoint = `${Constants.AAD_INSTANCE_DISCOVERY_ENDPT}${this.canonicalAuthority}oauth2/v2.0/authorize`;
+        const authorizationEndpoint = encodeURIComponent(
+            `${this.canonicalAuthority}oauth2/v2.0/authorize`
+        );
+        const instanceDiscoveryEndpoint = `${Constants.AAD_INSTANCE_DISCOVERY_ENDPT}${authorizationEndpoint}`;
         const options: ImdsOptions = {};
 
         /*
@@ -1031,11 +1040,17 @@ export class Authority {
                 | CloudInstanceDiscoveryResponse
                 | CloudInstanceDiscoveryErrorResponse
             >(instanceDiscoveryEndpoint, options);
+            if (!(response.status >= 200 && response.status < 300)) {
+                return null;
+            }
             let typedResponseBody:
                 | CloudInstanceDiscoveryResponse
                 | CloudInstanceDiscoveryErrorResponse;
             let metadata: Array<CloudDiscoveryMetadata>;
             if (isCloudInstanceDiscoveryResponse(response.body)) {
+                if ("error" in response.body) {
+                    return null;
+                }
                 typedResponseBody =
                     response.body as CloudInstanceDiscoveryResponse;
                 metadata = typedResponseBody.metadata;
@@ -1069,11 +1084,7 @@ export class Authority {
                     this.correlationId
                 );
 
-                this.logger.warning(
-                    "Setting the value of the CloudInstanceDiscoveryMetadata (returned from the network, correlationId) to []",
-                    this.correlationId
-                );
-                metadata = [];
+                return null;
             } else {
                 this.logger.error(
                     "AAD did not return a CloudInstanceDiscoveryResponse or CloudInstanceDiscoveryErrorResponse",
@@ -1090,6 +1101,25 @@ export class Authority {
                 metadata,
                 this.hostnameAndPort
             );
+            if (!match) {
+                const endpoint = new URL(
+                    (
+                        typedResponseBody as CloudInstanceDiscoveryResponse
+                    ).tenant_discovery_endpoint
+                );
+                // Only a successful discovery response bound to this host can attest a custom domain.
+                if (
+                    endpoint.protocol !== "https:" ||
+                    endpoint.origin !==
+                        new URL(this.canonicalAuthority).origin ||
+                    endpoint.username ||
+                    endpoint.password ||
+                    endpoint.search ||
+                    endpoint.hash
+                ) {
+                    return null;
+                }
+            }
         } catch (error) {
             if (error instanceof AuthError) {
                 this.logger.error(

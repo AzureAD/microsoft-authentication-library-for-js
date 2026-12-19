@@ -15,7 +15,7 @@ Additionally, this feature is currently only supported for Work and School Accou
 
 ## Enable the feature in MSAL.js
 
-In order to enable this feature in MSAL.js set the `allowPlatformBroker` flag to true in your configuration object like so:
+Platform broker support is enabled by default for compatible protocols. No explicit opt-in is required. To disable it and use only web-based flows, set `system.allowPlatformBroker` to `false`:
 
 ```javascript
 const msalConfig = {
@@ -23,12 +23,14 @@ const msalConfig = {
         clientId: "insert-clientId",
     },
     system: {
-        allowPlatformBroker: true,
+        allowPlatformBroker: false,
     },
 };
 ```
 
-Additionally, you will need to call and await the new `initialize` API before invoking any other MSAL.js API.
+Platform brokering is disabled by default in OIDC protocol mode, where explicitly setting `allowPlatformBroker` to `true` is not supported. The experimental DOM API transport still requires a separate opt-in as described [below](#acquiring-device-bound-tokens-using-dom-api).
+
+Call and await the `initialize` API before invoking any other MSAL.js API:
 
 ```javascript
 const pca = new PublicClientApplication(msalConfig);
@@ -43,7 +45,7 @@ await pca.handleRedirectPromise();
 pca.acquireTokenSilent();
 ```
 
-No other changes are needed to support this new feature. Any user accessing your app from a supported environment will now be able to acquire device bound tokens. Users in non-supported environments will continue to acquire tokens through the traditional web-based flows.
+With platform brokering enabled, users accessing your app from a supported environment can acquire device bound tokens. Users in non-supported environments continue to acquire tokens through the traditional web-based flows.
 
 ## Differences when using Platform Broker to acquire tokens
 
@@ -116,6 +118,6 @@ const msalConfig = {
 };
 ```
 
-Note: The `allowPlatformBroker` flag must also be set to true in order to use this feature. There will be a configuration error - `invalid_platform_broker_configuration` if `allowPlatformBrokerWithDOM` is set to true while `allowPlatformBroker` is false.
+Note: The `allowPlatformBroker` flag must also resolve to true (the default for compatible protocols) to use this feature. There will be a configuration error - `invalid_platform_broker_configuration` if `allowPlatformBrokerWithDOM` is set to true while `allowPlatformBroker` is false.
 
 Eventually, in a future major version, this flag will be merged with `allowPlatformBroker` and MSAL.js will make the decision to use either the browser extension or DOM APIs based on the environment automatically. The behavior and availability of `experimental` flags is subject to change at any time, without following semver rules.

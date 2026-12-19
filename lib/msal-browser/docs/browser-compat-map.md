@@ -27,7 +27,7 @@ All `crypto.subtle` methods require HTTPS (secure context). On HTTP origins, `cr
 
 | API | MSAL Usage | Fallback |
 |-----|-----------|----------|
-| `crypto.subtle.digest()` | PKCE `code_challenge` (SHA-256) | None — PKCE is mandatory |
+| `crypto.subtle.digest()` | PKCE `code_challenge` and persistent cache-component hashing (SHA-256) | None for PKCE/persistent caches. NAA memory-only caches encode components directly when WebCrypto or `TextEncoder` is unavailable. |
 | `crypto.getRandomValues()` | PKCE verifier, state, nonce, correlation IDs | None |
 | `crypto.subtle.generateKey()` | PoP RSA keypairs, DPoP ES256/P-256 keypairs, EAR AES keys | None for PoP/DPoP/EAR |
 | `crypto.subtle.importKey()` | PoP signing, DPoP signing, EAR decryption, localStorage encryption (HKDF → AES-GCM) | None |
@@ -83,7 +83,7 @@ After MSAL selects the DOM provider, a token-request failure is surfaced through
 | `window.location.hash` / `.search` | Extract auth response from redirect URL; optional legacy mode polls popup/iframe location after same-origin navigation | None |
 | `window.history.replaceState()` | Remove the trailing `#` after clearing a recognized response fragment by hash assignment; preserve the query string and reset history state to `null` | Hash assignment clears the response even if history updates are unavailable (may raise `hashchange`) |
 | `pageshow` event | Detect bfcache restoration to clear stale interaction state | Graceful — may cause `interaction_in_progress` error |
-| `window.open()` | Popup auth flows | None for popup |
+| `window.open()` | Popup auth flows; relay children use `_blank` to avoid named-window reuse | None for popup |
 | Hidden iframe | Silent token renewal (`ssoSilent`, `acquireTokenSilent` fallback) | None for silent renewal |
 | `window.close()` | Close popup after auth | Graceful — popup stays open |
 
@@ -91,8 +91,9 @@ After MSAL selects the DOM provider, a token-request failure is surfaced through
 - `window.open()` must be in a user-gesture call stack or browsers block it
 - COOP `same-origin` on AAD severs `window.opener` in popups — the default redirect bridge uses `BroadcastChannel` instead. `system.enableLegacyPolling` opts into reading the popup/iframe location and requires the opener connection (and popup reference) to survive the full round-trip; strict app `COOP: same-origin` is incompatible, while `same-origin-allow-popups` can work when cross-origin responses omit enforcing COOP
 - Popup relay v2 reserves its blank child during the user gesture, then navigates only after a same-origin, source-checked `postMessage` request handoff. This works across iframe storage partitions without shared storage, but requires the opener connection and matching wire protocols. V1 is deprecated due to security concerns but remains the default for previous-bundle compatibility; its legacy fragment-execution risk remains until the application explicitly retires that endpoint. V2 never downgrades.
+- After IdP navigation, popup relay waits for a bridge response or timeout: COOP can make the child handle report `closed` while sign-in remains open. Closing only the child waits for timeout; closing the relay still cancels promptly. V2 polls its blank child only before the request handoff.
 - Legacy polling requires `redirectUri` and `postLogoutRedirectUri` to be passive same-origin callback pages that leave the response query/fragment intact. Do not run the redirect bridge, `handleRedirectPromise()`, or app routing/response-processing code on the callback before the poller reads it
-- `pocd=1` lets Entra omit COOP. With `auth.originCheck` enabled, MSAL asserts it only when every ancestor is same-origin and the top-level opener is absent or same-origin; cross-origin or inaccessible window checks fail closed. `system.enableLegacyPolling` disables that check and always asserts `pocd=1`, so COOP protection may be omitted
+- `pocd=1` lets Entra omit COOP. With `auth.originCheck` enabled, MSAL checks every ancestor and transitive opener, including each opener's ancestors; cross-origin, opaque, cyclic, detached, or inaccessible window checks fail closed. Relay configuration does not bypass this check. `system.enableLegacyPolling` disables it and always asserts `pocd=1`, so COOP protection may be omitted
 - Silent iframe requires IdP to allow framing and 3P cookies to be available; breaks under Safari ITP, Firefox TCP, and Chrome with 3P cookies disabled
 - Office.js sets `history.replaceState` to `null` — MSAL guards with `typeof` check
 
