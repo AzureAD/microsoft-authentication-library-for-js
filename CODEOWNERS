@@ -1,18 +1,4 @@
 * @AzureAD/msal-js-public-client
 
-# MSAL Browser
-/lib/msal-browser/src/custom_auth/ @shenj @yongdiw @spetrescu84 @antrix1989
-/lib/msal-browser/test/custom_auth/ @shenj @yongdiw @spetrescu84 @antrix1989
-/samples/msal-browser-samples/NativeAuthSample @shenj @yongdiw @spetrescu84 @antrix1989
-
-# MSAL Node
-/lib/msal-node/ @AzureAD/msal-js-public-client @AzureAD/id4s-msal-team
-/samples/msal-node-samples/ @AzureAD/msal-js-public-client @AzureAD/id4s-msal-team
-
-# MSAL Node Confidential Client Regression Tests
-.github/workflows/client-credential-benchmark.yml @AzureAD/id4s-msal-team
-.github/workflows/msal-node-confidential-client-benchmarks.yml @AzureAD/id4s-msal-team
-/regression-tests/msal-node/ @AzureAD/id4s-msal-team
-
 # Filepaths to ignore
 /change/
