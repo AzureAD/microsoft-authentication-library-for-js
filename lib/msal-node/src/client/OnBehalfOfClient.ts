@@ -63,44 +63,22 @@ export class OnBehalfOfClient extends BaseClient {
             request.oboAssertion
         );
 
-        /*
-         * Client-originated claims participate in the cache key (unlike server-issued `claims`,
-         * which bypasses the cache). Identical claims values are served from cache; different
-         * values produce separate cache entries. Gate on `!isEmptyObj` (not just `trim()`) so an
-         * empty/whitespace or empty-object (`{}`) value - which contributes nothing to the request
-         * body - does not fragment the cache from an omitted `claimsFromClient`.
-         */
-        let additionalCacheKeyComponents: Record<string, string> | undefined;
-        if (
-            request.claimsFromClient &&
-            !StringUtils.isEmptyObj(request.claimsFromClient)
-        ) {
-            additionalCacheKeyComponents = {
-                client_claims: request.claimsFromClient,
-            };
-        }
-
         if (request.skipCache || !StringUtils.isEmptyObj(request.claims)) {
             return this.executeTokenRequest(
                 request,
                 this.authority,
-                this.userAssertionHash,
-                additionalCacheKeyComponents
+                this.userAssertionHash
             );
         }
 
         try {
-            return await this.getCachedAuthenticationResult(
-                request,
-                additionalCacheKeyComponents
-            );
+            return await this.getCachedAuthenticationResult(request);
         } catch (e) {
             // Any failure falls back to interactive request, once we implement distributed cache, we plan to handle `createRefreshRequiredError` to refresh using the RT
             return await this.executeTokenRequest(
                 request,
                 this.authority,
-                this.userAssertionHash,
-                additionalCacheKeyComponents
+                this.userAssertionHash
             );
         }
     }
@@ -114,14 +92,12 @@ export class OnBehalfOfClient extends BaseClient {
      * @param request - developer provided CommonOnBehalfOfRequest
      */
     private async getCachedAuthenticationResult(
-        request: CommonOnBehalfOfRequest,
-        additionalCacheKeyComponents?: Record<string, string>
+        request: CommonOnBehalfOfRequest
     ): Promise<AuthenticationResult | null> {
         // look in the cache for the access_token which matches the incoming_assertion
         const cachedAccessToken = this.readAccessTokenFromCacheForOBO(
             this.config.authOptions.clientId,
-            request,
-            additionalCacheKeyComponents
+            request
         );
         if (!cachedAccessToken) {
             // Must refresh due to non-existent access_token.
@@ -244,8 +220,7 @@ export class OnBehalfOfClient extends BaseClient {
      */
     private readAccessTokenFromCacheForOBO(
         clientId: string,
-        request: CommonOnBehalfOfRequest,
-        additionalCacheKeyComponents?: Record<string, string>
+        request: CommonOnBehalfOfRequest
     ) {
         const authScheme =
             request.authenticationScheme ||
@@ -271,7 +246,8 @@ export class OnBehalfOfClient extends BaseClient {
             tokenType: authScheme,
             keyId: request.sshKid,
             userAssertionHash: this.userAssertionHash,
-            additionalCacheKeyComponents: additionalCacheKeyComponents,
+            additionalCacheKeyComponents:
+                this.cacheManager.getAccessTokenCacheKeyComponents(request),
         };
 
         const accessTokens = this.cacheManager.getAccessTokensByFilter(
@@ -300,8 +276,7 @@ export class OnBehalfOfClient extends BaseClient {
     private async executeTokenRequest(
         request: CommonOnBehalfOfRequest,
         authority: Authority,
-        userAssertionHash: string,
-        additionalCacheKeyComponents?: Record<string, string>
+        userAssertionHash: string
     ): Promise<AuthenticationResult | null> {
         const queryParametersString = this.createTokenQueryParameters(request);
         const endpoint = UrlString.appendQueryString(
@@ -354,11 +329,7 @@ export class OnBehalfOfClient extends BaseClient {
             request,
             ApiId.acquireTokenByOBO,
             undefined, // authCodePayload
-            userAssertionHash, // userAssertionHash
-            undefined, // handlingRefreshTokenResponse
-            undefined, // forceCacheRefreshTokenResponse
-            undefined, // serverRequestId
-            additionalCacheKeyComponents
+            userAssertionHash
         );
 
         return tokenResponse;

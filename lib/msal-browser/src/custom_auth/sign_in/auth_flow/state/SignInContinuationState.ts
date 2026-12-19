@@ -10,6 +10,7 @@ import { SignInContinuationStateParameters } from "./SignInStateParameters.js";
 import { SignInState } from "./SignInState.js";
 import * as ArgumentValidator from "../../../core/utils/ArgumentValidator.js";
 import { SIGN_IN_CONTINUATION_STATE_TYPE } from "../../../core/auth_flow/AuthFlowStateTypes.js";
+import { ClaimsUtils } from "@azure/msal-common/browser";
 
 /*
  * Sign-in continuation state.
@@ -46,7 +47,11 @@ export class SignInContinuationState extends SignInState<SignInContinuationState
                 continuationToken: this.stateParameters.continuationToken ?? "",
                 username: this.stateParameters.username,
                 signInScenario: this.stateParameters.signInScenario,
-                claims: signInWithContinuationTokenInputs?.claims,
+                claims: ClaimsUtils.mergeClientCapabilities(
+                    signInWithContinuationTokenInputs?.claims,
+                    this.stateParameters.config.auth.clientCapabilities,
+                    this.stateParameters.correlationId
+                ),
             };
 
             this.stateParameters.logger.verbose(
@@ -66,7 +71,8 @@ export class SignInContinuationState extends SignInState<SignInContinuationState
 
             const nextState = this.handleSignInResult(
                 signInResult,
-                signInWithContinuationTokenInputs?.scopes
+                continuationTokenParams.scopes,
+                continuationTokenParams.claims
             );
 
             if (nextState.error) {

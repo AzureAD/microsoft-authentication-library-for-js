@@ -6,7 +6,7 @@
     "private": true,
     "scripts": {
         "test:e2e": "jest",
-        "build:package": "cd ../../.. && npm run build:all --workspace=lib/msal-node",
+        "build:package": "cd ../../.. && npm run build:all --workspace=@azure/msal-node",
         "start:build": "npm run build:package && npm start"
     },
     "author": "Microsoft",

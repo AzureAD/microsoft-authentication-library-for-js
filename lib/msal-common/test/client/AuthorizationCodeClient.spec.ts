@@ -2409,14 +2409,18 @@ describe("AuthorizationCodeClient unit tests", () => {
                     "https://login.windows.net/common/",
                     // @ts-ignore
                     client.networkClient,
-                    // @ts-ignore
-                    client.cacheManager,
+                    expect.objectContaining({
+                        setAuthorityMetadata: expect.any(Function),
+                    }),
                     client.authority.options,
                     client.logger,
                     RANDOM_TEST_GUID,
                     // @ts-ignore
                     client.performanceClient
                 );
+                expect(
+                    Object.getPrototypeOf(authoritySpy.mock.calls[0][2])
+                ).toBe((client as any).cacheManager);
             }
         );
     });
@@ -3035,5 +3039,630 @@ describe("AuthorizationCodeClient unit tests", () => {
             expect(parsedClaims.userinfo).toBeDefined();
             expect(parsedClaims.access_token?.xms_cc).toBeUndefined();
         });
+    });
+
+    describe("updateTokenEndpointAuthority", () => {
+        it.each([
+            ["login.microsoftonline.us", "login.microsoftonline.us"],
+            ["login.chinacloudapi.cn", "login.chinacloudapi.cn"],
+            ["LOGIN.MICROSOFTONLINE.US", "login.microsoftonline.us"],
+            ["login-us.microsoftonline.com", "login-us.microsoftonline.com"],
+            ["login.sovcloud-identity.fr", "login.sovcloud-identity.fr"],
+        ])(
+            "accepts valid trusted Microsoft cloud hostname %p and updates authority and token endpoint",
+            async (validHost, normalizedHost) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const originalTenant = client.authority.tenant;
+                const expectedAuthorityUri = `https://${normalizedHost}/${originalTenant}/`;
+                const expectedTokenEndpoint = `${expectedAuthorityUri}oauth2/v2.0/token`;
+                const mockDiscoveredAuthority = {
+                    canonicalAuthority: expectedAuthorityUri,
+                    tenant: originalTenant,
+                    tokenEndpoint: expectedTokenEndpoint,
+                } as unknown as Authority;
+                const createDiscoveredInstanceSpy = jest
+                    .spyOn(AuthorityFactory, "createDiscoveredInstance")
+                    .mockResolvedValue(mockDiscoveredAuthority);
+
+                await (client as any).updateTokenEndpointAuthority(
+                    validHost,
+                    "test-correlation-id"
+                );
+
+                expect(createDiscoveredInstanceSpy).toHaveBeenCalledWith(
+                    expectedAuthorityUri,
+                    expect.anything(),
+                    expect.anything(),
+                    expect.anything(),
+                    expect.anything(),
+                    "test-correlation-id",
+                    expect.anything()
+                );
+                expect(client.authority).toBe(mockDiscoveredAuthority);
+                expect(client.authority.tokenEndpoint).toBe(
+                    expectedTokenEndpoint
+                );
+            }
+        );
+
+        it("accepts trusted cloud discovery alias resolving to its canonical preferred_network host and explicit default port 443", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const originalTenant = client.authority.tenant;
+            const canonicalTokenEndpoint = `https://login.microsoftonline.com:443/${originalTenant}/oauth2/v2.0/token`;
+            const mockDiscoveredAuthority = {
+                canonicalAuthority: `https://login.microsoftonline.com/${originalTenant}/`,
+                tenant: originalTenant,
+                tokenEndpoint: canonicalTokenEndpoint,
+            } as unknown as Authority;
+            jest.spyOn(
+                AuthorityFactory,
+                "createDiscoveredInstance"
+            ).mockResolvedValue(mockDiscoveredAuthority);
+
+            await (client as any).updateTokenEndpointAuthority(
+                "login.windows.net",
+                "test-correlation-id"
+            );
+
+            expect(client.authority).toBe(mockDiscoveredAuthority);
+        });
+
+        it("accepts isolated cloud host and alias configured via cloudDiscoveryMetadata", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            config.authOptions.authority.options.cloudDiscoveryMetadata =
+                JSON.stringify({
+                    tenant_discovery_endpoint:
+                        "https://login.microsoftonline.microsoft.scloud/common/v2.0/.well-known/openid-configuration",
+                    metadata: [
+                        {
+                            preferred_network:
+                                "login.microsoftonline.microsoft.scloud",
+                            preferred_cache:
+                                "login.microsoftonline.microsoft.scloud",
+                            aliases: [
+                                "login.microsoftonline.microsoft.scloud",
+                                "login.microsoft.scloud",
+                            ],
+                        },
+                    ],
+                });
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const originalTenant = client.authority.tenant;
+            const mockDiscoveredAuthority = {
+                canonicalAuthority: `https://login.microsoftonline.microsoft.scloud/${originalTenant}/`,
+                tenant: originalTenant,
+                tokenEndpoint: `https://login.microsoftonline.microsoft.scloud/${originalTenant}/oauth2/v2.0/token`,
+            } as unknown as Authority;
+            jest.spyOn(
+                AuthorityFactory,
+                "createDiscoveredInstance"
+            ).mockResolvedValue(mockDiscoveredAuthority);
+
+            await (client as any).updateTokenEndpointAuthority(
+                "login.microsoft.scloud",
+                "test-correlation-id"
+            );
+
+            expect(client.authority).toBe(mockDiscoveredAuthority);
+        });
+
+        it("rejects cross-cloud tokenEndpoint mismatch for host configured via cloudDiscoveryMetadata", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            config.authOptions.authority.options.cloudDiscoveryMetadata =
+                JSON.stringify({
+                    tenant_discovery_endpoint:
+                        "https://login.microsoftonline.microsoft.scloud/common/v2.0/.well-known/openid-configuration",
+                    metadata: [
+                        {
+                            preferred_network:
+                                "login.microsoftonline.microsoft.scloud",
+                            preferred_cache:
+                                "login.microsoftonline.microsoft.scloud",
+                            aliases: [
+                                "login.microsoftonline.microsoft.scloud",
+                                "login.microsoft.scloud",
+                            ],
+                        },
+                    ],
+                });
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const originalAuthority = client.authority;
+            const mockDiscoveredAuthority = {
+                canonicalAuthority: `https://login.microsoftonline.microsoft.scloud/${originalAuthority.tenant}/`,
+                tenant: originalAuthority.tenant,
+                tokenEndpoint: `https://login.microsoftonline.com/${originalAuthority.tenant}/oauth2/v2.0/token`,
+            } as unknown as Authority;
+            jest.spyOn(
+                AuthorityFactory,
+                "createDiscoveredInstance"
+            ).mockResolvedValue(mockDiscoveredAuthority);
+
+            await expect(
+                (client as any).updateTokenEndpointAuthority(
+                    "login.microsoft.scloud",
+                    "test-correlation-id"
+                )
+            ).rejects.toMatchObject({
+                errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                correlationId: "test-correlation-id",
+            });
+            expect(client.authority).toBe(originalAuthority);
+        });
+
+        it.each([
+            [
+                "login.microsoftonline.eaglex.ic.gov",
+                "login.microsoftonline.eaglex.ic.gov",
+            ],
+            ["https://login.isolated.gov/common/", "login.isolated.gov"],
+        ])(
+            "accepts isolated cloud host configured via knownAuthorities (%p)",
+            async (knownAuthorityEntry, hostName) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                config.authOptions.authority.options.knownAuthorities = [
+                    knownAuthorityEntry,
+                ];
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const originalTenant = client.authority.tenant;
+                const mockDiscoveredAuthority = {
+                    canonicalAuthority: `https://${hostName}/${originalTenant}/`,
+                    tenant: originalTenant,
+                    tokenEndpoint: `https://${hostName}/${originalTenant}/oauth2/v2.0/token`,
+                } as unknown as Authority;
+                jest.spyOn(
+                    AuthorityFactory,
+                    "createDiscoveredInstance"
+                ).mockResolvedValue(mockDiscoveredAuthority);
+
+                await (client as any).updateTokenEndpointAuthority(
+                    hostName,
+                    "test-correlation-id"
+                );
+
+                expect(client.authority).toBe(mockDiscoveredAuthority);
+            }
+        );
+
+        it.each([
+            ["http://login.isolated.gov", "login.isolated.gov"],
+            ["https://login.isolated.gov:8443", "login.isolated.gov"],
+        ])(
+            "ignores insecure or non-443 knownAuthorities entry %p",
+            async (knownAuthorityEntry, hostName) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                config.authOptions.authority.options.knownAuthorities = [
+                    knownAuthorityEntry,
+                ];
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const createDiscoveredInstanceSpy = jest.spyOn(
+                    AuthorityFactory,
+                    "createDiscoveredInstance"
+                );
+
+                await expect(
+                    (client as any).updateTokenEndpointAuthority(
+                        hostName,
+                        "test-correlation-id"
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId: "test-correlation-id",
+                });
+                expect(createDiscoveredInstanceSpy).not.toHaveBeenCalled();
+            }
+        );
+
+        it("accepts isolated cloud host matching the initial authority or its discovered aliases even when listed in knownAuthorities", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            config.authOptions.authority.options.knownAuthorities = [
+                "login.isolated.gov",
+                "login-alias.isolated.gov",
+            ];
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const originalTenant = client.authority.tenant;
+            (client as any).authority = {
+                canonicalAuthority: `https://login.isolated.gov/${originalTenant}/`,
+                hostnameAndPort: "login.isolated.gov",
+                tenant: originalTenant,
+                options: config.authOptions.authority.options,
+                discoveryComplete: () => true,
+                isAlias: (host: string) =>
+                    host === "login.isolated.gov" ||
+                    host === "login-alias.isolated.gov",
+            } as unknown as Authority;
+            const mockDiscoveredAuthority = {
+                canonicalAuthority: `https://login.isolated.gov/${originalTenant}/`,
+                tenant: originalTenant,
+                tokenEndpoint: `https://login.isolated.gov/${originalTenant}/oauth2/v2.0/token`,
+            } as unknown as Authority;
+            jest.spyOn(
+                AuthorityFactory,
+                "createDiscoveredInstance"
+            ).mockResolvedValue(mockDiscoveredAuthority);
+
+            await (client as any).updateTokenEndpointAuthority(
+                "login-alias.isolated.gov",
+                "test-correlation-id"
+            );
+
+            expect(client.authority).toBe(mockDiscoveredAuthority);
+        });
+
+        it("does not cache or allow reuse of rejected network-discovered token endpoints", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            config.authOptions.authority.options.knownAuthorities = [
+                "login.isolated.gov",
+            ];
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const originalAuthority = client.authority;
+            const originalTenant = originalAuthority.tenant;
+            const networkInterface = config.networkInterface!;
+            const storageInterface = config.storageInterface!;
+            const sendGetRequestSpy = jest
+                .spyOn(networkInterface, "sendGetRequestAsync")
+                .mockResolvedValueOnce({
+                    headers: {},
+                    status: 200,
+                    body: {
+                        token_endpoint:
+                            "https://evil.com/{tenantid}/oauth2/v2.0/token",
+                        jwks_uri:
+                            "https://login.isolated.gov/{tenantid}/discovery/v2.0/keys",
+                        issuer: "https://login.isolated.gov/{tenantid}/v2.0",
+                        authorization_endpoint:
+                            "https://login.isolated.gov/{tenantid}/oauth2/v2.0/authorize",
+                        end_session_endpoint:
+                            "https://login.isolated.gov/{tenantid}/oauth2/v2.0/logout",
+                    },
+                })
+                .mockResolvedValueOnce({
+                    headers: {},
+                    status: 200,
+                    body: {
+                        token_endpoint:
+                            "https://login.isolated.gov/{tenantid}/oauth2/v2.0/token",
+                        jwks_uri:
+                            "https://login.isolated.gov/{tenantid}/discovery/v2.0/keys",
+                        issuer: "https://login.isolated.gov/{tenantid}/v2.0",
+                        authorization_endpoint:
+                            "https://login.isolated.gov/{tenantid}/oauth2/v2.0/authorize",
+                        end_session_endpoint:
+                            "https://login.isolated.gov/{tenantid}/oauth2/v2.0/logout",
+                    },
+                });
+
+            await expect(
+                (client as any).updateTokenEndpointAuthority(
+                    "login.isolated.gov",
+                    "test-correlation-id"
+                )
+            ).rejects.toMatchObject({
+                errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                correlationId: "test-correlation-id",
+            });
+
+            expect(client.authority).toBe(originalAuthority);
+            expect(
+                storageInterface.getAuthorityMetadataByAlias(
+                    "login.isolated.gov",
+                    "test-correlation-id"
+                )
+            ).toBeNull();
+
+            // A subsequent non-instance-aware discovery must not reuse the rejected endpoint from cache
+            const subsequentAuthority =
+                await AuthorityFactory.createDiscoveredInstance(
+                    `https://login.isolated.gov/${originalTenant}/`,
+                    networkInterface,
+                    storageInterface,
+                    config.authOptions.authority.options,
+                    client.logger,
+                    "test-correlation-id-2",
+                    stubPerformanceClient
+                );
+            expect(sendGetRequestSpy).toHaveBeenCalledTimes(2);
+            expect(subsequentAuthority.tokenEndpoint).toBe(
+                `https://login.isolated.gov/${originalTenant}/oauth2/v2.0/token`
+            );
+        });
+
+        it("commits network-discovered authority metadata to shared cache after validation succeeds", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            config.authOptions.authority.options.knownAuthorities = [
+                "login.isolated.gov",
+            ];
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const originalTenant = client.authority.tenant;
+            const networkInterface = config.networkInterface!;
+            const storageInterface = config.storageInterface!;
+            jest.spyOn(
+                networkInterface,
+                "sendGetRequestAsync"
+            ).mockResolvedValueOnce({
+                headers: {},
+                status: 200,
+                body: {
+                    token_endpoint:
+                        "https://login.isolated.gov/{tenantid}/oauth2/v2.0/token",
+                    jwks_uri:
+                        "https://login.isolated.gov/{tenantid}/discovery/v2.0/keys",
+                    issuer: "https://login.isolated.gov/{tenantid}/v2.0",
+                    authorization_endpoint:
+                        "https://login.isolated.gov/{tenantid}/oauth2/v2.0/authorize",
+                    end_session_endpoint:
+                        "https://login.isolated.gov/{tenantid}/oauth2/v2.0/logout",
+                },
+            });
+
+            await (client as any).updateTokenEndpointAuthority(
+                "login.isolated.gov",
+                "test-correlation-id"
+            );
+
+            expect(client.authority.tokenEndpoint).toBe(
+                `https://login.isolated.gov/${originalTenant}/oauth2/v2.0/token`
+            );
+            const cachedMetadata = storageInterface.getAuthorityMetadataByAlias(
+                "login.isolated.gov",
+                "test-correlation-id"
+            );
+            expect(cachedMetadata?.token_endpoint).toBe(
+                "https://login.isolated.gov/{tenantid}/oauth2/v2.0/token"
+            );
+        });
+
+        it("fails closed for untrusted host when cloudDiscoveryMetadata is malformed JSON", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            config.authOptions.authority.options.cloudDiscoveryMetadata =
+                "{not-valid-json";
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const createDiscoveredInstanceSpy = jest.spyOn(
+                AuthorityFactory,
+                "createDiscoveredInstance"
+            );
+
+            await expect(
+                (client as any).updateTokenEndpointAuthority(
+                    "evil.com",
+                    "test-correlation-id"
+                )
+            ).rejects.toMatchObject({
+                errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                correlationId: "test-correlation-id",
+            });
+            expect(createDiscoveredInstanceSpy).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            "evil.com",
+            "evil-login.microsoftonline.com",
+            "login.microsoftonline.com.evil.com",
+            "https://login.microsoftonline.us",
+            "https://login.microsoftonline.us:443",
+        ])(
+            "rejects untrusted or spoofed cloudInstanceHostName %p without invoking createDiscoveredInstance or mutating authority",
+            async (untrustedHost) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const originalAuthority = client.authority;
+                const createDiscoveredInstanceSpy = jest.spyOn(
+                    AuthorityFactory,
+                    "createDiscoveredInstance"
+                );
+                await expect(
+                    (client as any).updateTokenEndpointAuthority(
+                        untrustedHost,
+                        "test-correlation-id"
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId: "test-correlation-id",
+                });
+                expect(createDiscoveredInstanceSpy).not.toHaveBeenCalled();
+                expect(client.authority).toBe(originalAuthority);
+            }
+        );
+
+        it.each([
+            "https://evil.com/common/oauth2/v2.0/token",
+            "http://login.microsoftonline.us/common/oauth2/v2.0/token",
+            "https://login.microsoftonline.us:8443/common/oauth2/v2.0/token",
+            "https://login.microsoftonline.com/common/oauth2/v2.0/token",
+        ])(
+            "rejects invalid or mismatched resolved tokenEndpoint %p without mutating authority",
+            async (badTokenEndpoint) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const originalAuthority = client.authority;
+                const mockDiscoveredAuthority = {
+                    canonicalAuthority:
+                        "https://login.microsoftonline.us/common/",
+                    tenant: originalAuthority.tenant,
+                    tokenEndpoint: badTokenEndpoint,
+                } as unknown as Authority;
+                jest.spyOn(
+                    AuthorityFactory,
+                    "createDiscoveredInstance"
+                ).mockResolvedValue(mockDiscoveredAuthority);
+
+                await expect(
+                    (client as any).updateTokenEndpointAuthority(
+                        "login.microsoftonline.us",
+                        "test-correlation-id"
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId: "test-correlation-id",
+                });
+                expect(client.authority).toBe(originalAuthority);
+            }
+        );
+
+        it("fails closed when global URL parser is unavailable", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const originalUrl = globalThis.URL;
+            const createDiscoveredInstanceSpy = jest.spyOn(
+                AuthorityFactory,
+                "createDiscoveredInstance"
+            );
+            try {
+                (globalThis as any).URL = undefined;
+                await expect(
+                    (client as any).updateTokenEndpointAuthority(
+                        "login.microsoftonline.us",
+                        "test-correlation-id"
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId: "test-correlation-id",
+                });
+                expect(createDiscoveredInstanceSpy).not.toHaveBeenCalled();
+            } finally {
+                globalThis.URL = originalUrl;
+            }
+        });
+
+        it("rejects untrusted cloud_instance_host_name in acquireToken without sending token POST", async () => {
+            const config: ClientConfiguration =
+                await ClientTestUtils.createTestClientConfiguration();
+            config.authOptions.instanceAware = true;
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const createDiscoveredInstanceSpy = jest.spyOn(
+                AuthorityFactory,
+                "createDiscoveredInstance"
+            );
+            const executePostSpy = jest.spyOn(
+                TokenProtocol,
+                "executePostToTokenEndpoint"
+            );
+
+            await expect(
+                client.acquireToken(
+                    {
+                        redirectUri: TEST_URIS.TEST_REDIR_URI,
+                        scopes: ["User.Read"],
+                        code: "secret-auth-code",
+                        codeVerifier: "secret-pkce-verifier",
+                        correlationId: RANDOM_TEST_GUID,
+                        authenticationScheme:
+                            Constants.AuthenticationScheme.BEARER,
+                        authority: TEST_CONFIG.validAuthority,
+                    },
+                    0,
+                    {
+                        code: "secret-auth-code",
+                        cloud_instance_host_name:
+                            "login.microsoftonline.com.evil.com",
+                    }
+                )
+            ).rejects.toMatchObject({
+                errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                correlationId: RANDOM_TEST_GUID,
+            });
+            expect(createDiscoveredInstanceSpy).not.toHaveBeenCalled();
+            expect(executePostSpy).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            "",
+            "   ",
+            "evil.com/path",
+            "evil.com\\path",
+            "evil.com?foo=bar",
+            "evil.com#frag",
+            "user@evil.com",
+            "evil.com:443",
+            "evil.com%2fpath",
+            "evil.com%3ffoo",
+            "evil.com%23frag",
+            "evil.com%40host",
+            "evil .com",
+            "127.0.0.1",
+            "0x7f000001",
+            "0x100000000",
+            "[::1]",
+        ])(
+            "rejects invalid cloudInstanceHostName %p without invoking createDiscoveredInstance",
+            async (invalidHost) => {
+                const config: ClientConfiguration =
+                    await ClientTestUtils.createTestClientConfiguration();
+                const client = new AuthorizationCodeClient(
+                    config,
+                    stubPerformanceClient
+                );
+                const createDiscoveredInstanceSpy = jest.spyOn(
+                    AuthorityFactory,
+                    "createDiscoveredInstance"
+                );
+                await expect(
+                    (client as any).updateTokenEndpointAuthority(
+                        invalidHost,
+                        "test-correlation-id"
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                    correlationId: "test-correlation-id",
+                });
+                expect(createDiscoveredInstanceSpy).not.toHaveBeenCalled();
+            }
+        );
     });
 });

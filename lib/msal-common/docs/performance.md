@@ -11,6 +11,10 @@ This document will outline techniques your application can use to improve the pe
 
 By default, during the process of retrieving a token, MSAL will make a network request to retrieve metadata associated with the various Azure clouds. If you would like to skip this network request, you can provide the required metadata in the configuration of `PublicClientApplication` or `ConfidentialClientApplication`.
 
+Network discovery must succeed before MSAL trusts an unknown authority. Discovery errors and unsuccessful HTTP responses result in `untrusted_authority`; a custom domain absent from the returned aliases additionally requires a tenant-discovery endpoint on that domain. Authority URLs must not contain query strings or fragments.
+
+Cache keys and metadata fields are unchanged. Existing unexpired network discovery metadata remains reusable without revalidation.
+
 > :warning: It is your application's responsibility to ensure it is using correct, up-to-date cloud instance metadata. Failure to do so may result in your application not working correctly.
 
 ### Instructions

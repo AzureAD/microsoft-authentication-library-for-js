@@ -1,13 +1,12 @@
+import { validateIncoming, validateOutgoing } from "./protocol.js";
 import {
     NestedAppAuthBridge,
+    NestedAppAuthConnectionListener,
     NestedAppAuthMessageListener,
     NestedAppAuthTransport,
 } from "./types.js";
 
 const DEFAULT_MAX_MESSAGE_LENGTH = 1024 * 1024;
-
-/** @internal */
-export const disposedBridges = new WeakSet<NestedAppAuthBridge>();
 
 function serializeMessage(message: unknown): string {
     if (typeof message === "string") {
@@ -26,6 +25,8 @@ function serializeMessage(message: unknown): string {
 /** Default transport-independent Nested App Authentication bridge. @public */
 export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
     private readonly listeners = new Set<NestedAppAuthMessageListener>();
+    private readonly connectionListeners =
+        new Set<NestedAppAuthConnectionListener>();
     private readonly maxMessageLength: number;
     private disposed = false;
 
@@ -39,13 +40,41 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
             );
         }
         this.maxMessageLength = maxMessageLength;
-        this.transport.start((message: unknown) => this.__dispatch(message));
+        try {
+            this.transport.start(
+                (message) => {
+                    if (!this.disposed) this.__dispatch(message);
+                },
+                (error) => this.close("disconnected", error)
+            );
+            this.assertActive();
+        } catch (error) {
+            this.dispose();
+            throw error;
+        }
+    }
+
+    subscribeConnectionState(
+        callback: NestedAppAuthConnectionListener
+    ): () => void {
+        this.assertActive();
+        this.connectionListeners.add(callback);
+        return () => this.connectionListeners.delete(callback);
     }
 
     postMessage(message: string): void {
         this.assertActive();
         this.assertMessageLength(message);
-        this.transport.postMessage(message);
+        validateOutgoing(JSON.parse(message));
+        try {
+            this.transport.postMessage(message);
+        } catch (error) {
+            this.close(
+                "disconnected",
+                error instanceof Error ? error : undefined
+            );
+            throw error;
+        }
     }
 
     addEventListener(
@@ -71,6 +100,7 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
         this.assertActive();
         const serialized = serializeMessage(message);
         this.assertMessageLength(serialized);
+        validateIncoming(JSON.parse(serialized));
         Array.from(this.listeners).forEach((listener) => {
             try {
                 listener(serialized);
@@ -79,13 +109,28 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
     }
 
     dispose(): void {
+        this.close("disposed");
+    }
+
+    private close(state: "disconnected" | "disposed", error?: Error): void {
         if (this.disposed) {
             return;
         }
         this.disposed = true;
-        disposedBridges.add(this);
         this.listeners.clear();
-        this.transport.dispose();
+        try {
+            this.transport.dispose();
+        } finally {
+            const listeners = Array.from(this.connectionListeners);
+            this.connectionListeners.clear();
+            for (const listener of listeners) {
+                try {
+                    listener({ state, error });
+                } catch {
+                    // A host listener must not prevent other pending requests from settling.
+                }
+            }
+        }
     }
 
     private assertActive(): void {
