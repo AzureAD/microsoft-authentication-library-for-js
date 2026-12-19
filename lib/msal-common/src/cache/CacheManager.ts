@@ -27,6 +27,7 @@ import { ScopeSet } from "../request/ScopeSet.js";
 import { StoreInCache } from "../request/StoreInCache.js";
 import { IPerformanceClient } from "../telemetry/performance/IPerformanceClient.js";
 import * as Constants from "../utils/Constants.js";
+import { StringUtils } from "../utils/StringUtils.js";
 import { AccessTokenEntity } from "./entities/AccessTokenEntity.js";
 import { AccountEntity } from "./entities/AccountEntity.js";
 import { AppMetadataEntity } from "./entities/AppMetadataEntity.js";
@@ -700,8 +701,8 @@ export abstract class CacheManager implements ICacheManager {
             credential.additionalCacheKeyComponents &&
             Object.keys(credential.additionalCacheKeyComponents).length > 0
         ) {
-            additionalCacheKeyHash = await this.cryptoImpl.hashString(
-                JSON.stringify(credential.additionalCacheKeyComponents)
+            additionalCacheKeyHash = await this.getCacheKeySuffix(
+                credential.additionalCacheKeyComponents
             );
         }
         const accessTokenFilter: CredentialFilter = {
@@ -711,6 +712,8 @@ export abstract class CacheManager implements ICacheManager {
             homeAccountId: credential.homeAccountId,
             realm: credential.realm,
             tokenType: credential.tokenType,
+            additionalCacheKeyComponents:
+                credential.additionalCacheKeyComponents,
         };
 
         const tokenKeys = this.getTokenKeys();
@@ -762,6 +765,56 @@ export abstract class CacheManager implements ICacheManager {
             kmsi,
             additionalCacheKeyHash
         );
+    }
+
+    /** Returns the cache-key suffix for additional credential dimensions. */
+    protected async getCacheKeySuffix(
+        components: Record<string, string>
+    ): Promise<string> {
+        return this.cryptoImpl.hashString(JSON.stringify(components));
+    }
+
+    /**
+     * Builds access-token dimensions from semantic request inputs.
+     * Node FMI and client claims retain precedence over the attribute-token fallback.
+     */
+    getAccessTokenCacheKeyComponents(
+        request: Pick<
+            BaseAuthRequest,
+            "claims" | "attributeTokens" | "correlationId"
+        > & {
+            /** Node agent identity sent as fmi_path. */
+            fmiPath?: string;
+            /** Node client-originated claims, excluding empty objects. */
+            claimsFromClient?: string;
+        }
+    ): Record<string, string> | undefined {
+        const components: Record<string, string> = {};
+        if (request.fmiPath) {
+            components.fmi_path = request.fmiPath;
+        }
+        if (
+            request.claimsFromClient &&
+            !StringUtils.isEmptyObj(request.claimsFromClient)
+        ) {
+            components.client_claims = request.claimsFromClient;
+        }
+        if (Object.keys(components).length) {
+            return components;
+        }
+        const attributeTokens = CacheHelpers.serializeAttributeTokens(
+            request.attributeTokens
+        );
+        return attributeTokens
+            ? { attribute_tokens: attributeTokens }
+            : undefined;
+    }
+
+    /** Whether a claims request requires renewal instead of a cache lookup. */
+    hasAdditionalClaims(
+        request: Pick<BaseAuthRequest, "claims" | "correlationId">
+    ): boolean {
+        return !StringUtils.isEmptyObj(request.claims);
     }
 
     /**
@@ -1440,14 +1493,8 @@ export abstract class CacheManager implements ICacheManager {
                 ? Constants.CredentialType.ACCESS_TOKEN_WITH_AUTH_SCHEME
                 : Constants.CredentialType.ACCESS_TOKEN;
 
-        const attributeTokenPartition = CacheHelpers.serializeAttributeTokens(
-            request.attributeTokens
-        );
-        const additionalCacheKeyComponents = attributeTokenPartition
-            ? {
-                  attribute_tokens: attributeTokenPartition,
-              }
-            : undefined;
+        const additionalCacheKeyComponents =
+            this.getAccessTokenCacheKeyComponents(request);
         const accessTokenFilter: CredentialFilter = {
             homeAccountId: account.homeAccountId,
             environment: account.environment,
@@ -1462,6 +1509,9 @@ export abstract class CacheManager implements ICacheManager {
                     : normalizedAuthScheme ===
                       Constants.AuthenticationScheme.DPOP.toLowerCase()
                     ? request.popKid || request.dpopJkt
+                    : normalizedAuthScheme ===
+                      Constants.AuthenticationScheme.POP.toLowerCase()
+                    ? request.popKid
                     : undefined,
             additionalCacheKeyComponents: additionalCacheKeyComponents,
         };
@@ -2067,6 +2117,7 @@ export abstract class CacheManager implements ICacheManager {
 
         switch (normalizedFilterTokenType) {
             case "dpop":
+            case Constants.AuthenticationScheme.POP.toLowerCase():
             case Constants.AuthenticationScheme.SSH:
                 return this.matchKeyBoundAccessToken(entity, filter);
             default:

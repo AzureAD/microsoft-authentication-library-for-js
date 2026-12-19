@@ -22,6 +22,7 @@ export type RequestThumbprint = {
     resourceRequestUri?: string;
     shrClaims?: string;
     sshKid?: string;
+    popKid?: string;
     shrOptions?: ShrOptions;
     embeddedClientId?: string;
     resource?: string;
@@ -44,6 +45,7 @@ export function getRequestThumbprint(
         resourceRequestUri: request.resourceRequestUri,
         shrClaims: request.shrClaims,
         sshKid: request.sshKid,
+        popKid: request.popKid,
         embeddedClientId:
             request.embeddedClientId || request.extraParameters?.clientId,
         resource: request.resource,

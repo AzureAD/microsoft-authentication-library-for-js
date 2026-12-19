@@ -1,8 +1,25 @@
 # Change Log - @azure/msal-browser
 
-<!-- This log was last generated on Fri, 11 Dec 2026 16:33:59 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 18 Dec 2026 07:21:19 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.32.0
+
+Fri, 18 Dec 2026 07:21:19 GMT
+
+### Minor changes
+
+- Enable platform broker support by default while preserving explicit opt-out and OIDC compatibility [#59](https://msft.ghe.com/security/msal-javascript/pull/59) (sameera.gajjarapu@microsoft.com)
+- Bump @azure/msal-common to v16.18.1
+
+### Patches
+
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Reject pending Nested App Authentication requests when a bridge reports disconnection or disposal. [#39](https://msft.ghe.com/security/msal-javascript/pull/39) (spingale@microsoft.com)
+- Support clientCapabilities provided on claims request parameter [#34](https://msft.ghe.com/security/msal-javascript/pull/34) (undefined)
+- Validate transitive popup origins, use fresh relay windows, and preserve relay responses after COOP isolation [#25](https://msft.ghe.com/security/msal-javascript/pull/25) (shylasummers@microsoft.com)
+- Preserve the request authority tenant when resolving an existing account's cloud [#9052](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9052) (shylasummers@microsoft.com)
 
 ## 5.31.2
 

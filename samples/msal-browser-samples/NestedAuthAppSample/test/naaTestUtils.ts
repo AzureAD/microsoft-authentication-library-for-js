@@ -2,6 +2,7 @@ import { IdTokenClaims } from "@azure/msal-common";
 import {
     AppTypes,
     AzureEnvironments,
+    BrowserCacheUtils,
     LabApiQueryParams,
     LabClient,
     assertKmsiSigninState,
@@ -102,12 +103,12 @@ export async function readAccountKeys(
     page: Page | Frame,
     storageName: BrowserStorageName = "sessionStorage"
 ): Promise<string[] | null> {
-    const raw = await page.evaluate(
+    const storage = await page.evaluate(
         (selectedStorage) =>
-            window[selectedStorage].getItem("msal.3.account.keys"),
+            Object.assign({}, window[selectedStorage]) as Record<string, string>,
         storageName
     );
-    return raw ? (JSON.parse(raw) as string[]) : null;
+    return BrowserCacheUtils.getAccountKeysFromStorage(storage);
 }
 
 export interface CachedAccount {
