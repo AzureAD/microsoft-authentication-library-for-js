@@ -11,6 +11,8 @@ import {
     ProtocolMode,
     Logger,
     Constants,
+    ClientConfigurationErrorCodes,
+    createClientConfigurationError,
 } from "@azure/msal-common";
 import { BrowserCacheLocation } from "../../src/utils/BrowserConstants.js";
 
@@ -140,7 +142,7 @@ describe("Configuration.ts Class Unit Tests", () => {
         );
         expect(emptyConfig.system?.tokenRenewalOffsetSeconds).toBe(300);
         expect(emptyConfig.system?.navigatePopups).toBe(true);
-        expect(emptyConfig.system?.allowPlatformBroker).toBe(false);
+        expect(emptyConfig.system?.allowPlatformBroker).toBe(true);
     });
 
     it("preserves an explicitly selected v2 relay endpoint and protocol", () => {
@@ -177,20 +179,95 @@ describe("Configuration.ts Class Unit Tests", () => {
         expect(config.system.serverTelemetryEnabled).toBe(true);
     });
 
-    it("sets allowPlatformBroker to passed in true value", () => {
+    it.each([undefined, ProtocolMode.AAD, ProtocolMode.EAR, ProtocolMode.OIDC])(
+        "defaults allowPlatformBroker based on protocolMode=%s",
+        (protocolMode) => {
+            const config = buildConfiguration(
+                {
+                    auth: { clientId: TEST_CONFIG.MSAL_CLIENT_ID },
+                    system: { protocolMode },
+                },
+                true
+            );
+
+            expect(config.system.allowPlatformBroker).toBe(
+                protocolMode !== ProtocolMode.OIDC
+            );
+            expect(config.experimental.allowPlatformBrokerWithDOM).toBe(false);
+        }
+    );
+
+    it.each([undefined, ProtocolMode.AAD, ProtocolMode.EAR, ProtocolMode.OIDC])(
+        "defaults an undefined allowPlatformBroker for protocolMode=%s",
+        (protocolMode) => {
+            const allowPlatformBrokerWithDOM =
+                protocolMode !== ProtocolMode.OIDC;
+            const config = buildConfiguration(
+                {
+                    auth: { clientId: TEST_CONFIG.MSAL_CLIENT_ID },
+                    system: { protocolMode, allowPlatformBroker: undefined },
+                    experimental: { allowPlatformBrokerWithDOM },
+                },
+                true
+            );
+
+            expect(config.system.allowPlatformBroker).toBe(
+                protocolMode !== ProtocolMode.OIDC
+            );
+            expect(config.experimental.allowPlatformBrokerWithDOM).toBe(
+                allowPlatformBrokerWithDOM
+            );
+        }
+    );
+
+    it.each([false, true])("preserves allowPlatformBroker=%s", (enabled) => {
         const config: Configuration = buildConfiguration(
             {
                 auth: {
                     clientId: TEST_CONFIG.MSAL_CLIENT_ID,
                 },
                 system: {
-                    allowPlatformBroker: true,
+                    allowPlatformBroker: enabled,
                 },
             },
             true
         );
 
-        expect(config.system?.allowPlatformBroker).toBe(true);
+        expect(config.system?.allowPlatformBroker).toBe(enabled);
+    });
+
+    it("rejects explicit platform broker opt-in in OIDC mode", () => {
+        expect(() =>
+            buildConfiguration(
+                {
+                    auth: { clientId: TEST_CONFIG.MSAL_CLIENT_ID },
+                    system: {
+                        protocolMode: ProtocolMode.OIDC,
+                        allowPlatformBroker: true,
+                    },
+                },
+                true
+            )
+        ).toThrow(
+            createClientConfigurationError(
+                ClientConfigurationErrorCodes.cannotAllowPlatformBroker,
+                ""
+            )
+        );
+    });
+
+    it("preserves explicit platform broker opt-out in OIDC mode", () => {
+        const config = buildConfiguration(
+            {
+                auth: { clientId: TEST_CONFIG.MSAL_CLIENT_ID },
+                system: {
+                    protocolMode: ProtocolMode.OIDC,
+                    allowPlatformBroker: false,
+                },
+            },
+            true
+        );
+        expect(config.system.allowPlatformBroker).toBe(false);
     });
 
     it("sets bridge timeouts", () => {
@@ -514,7 +591,17 @@ describe("Configuration.ts Class Unit Tests", () => {
         });
 
         it("does not warn when the origin check is disabled and the opener is same-origin", () => {
-            window.opener = window;
+            window.opener = {
+                origin: window.origin,
+                location: window.location,
+                opener: null,
+                get parent() {
+                    return this;
+                },
+                get top() {
+                    return this;
+                },
+            };
             const loggerSpy = jest
                 .spyOn(Logger.prototype, "warning")
                 .mockImplementation();

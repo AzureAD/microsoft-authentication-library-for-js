@@ -1,7 +1,20 @@
 {
     "name": "@azure/msal-bridge",
-    "version": "0.1.0",
-    "private": false,
+    "author": {
+        "name": "Microsoft",
+        "email": "nugetaad@microsoft.com",
+        "url": "https://www.microsoft.com"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js.git",
+        "directory": "lib/msal-bridge"
+    },
+    "version": "1.0.0-beta.1",
+    "publishConfig": {
+        "access": "public"
+    },
     "description": "Portable Nested App Authentication bridge for WKWebView and WebView2 hosts",
     "type": "module",
     "sideEffects": [
@@ -66,17 +79,6 @@
     },
     "engines": {
         "node": ">=20"
-    },
-    "author": {
-        "name": "Microsoft",
-        "email": "nugetaad@microsoft.com",
-        "url": "https://www.microsoft.com"
-    },
-    "license": "MIT",
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js.git",
-        "directory": "lib/msal-bridge"
     },
     "beachball": {
         "disallowedChangeTypes": [

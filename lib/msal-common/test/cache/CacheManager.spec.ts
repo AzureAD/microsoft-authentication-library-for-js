@@ -103,6 +103,52 @@ describe("CacheManager.ts test cases", () => {
         jest.useRealTimers();
     });
 
+    describe("getAccessTokenCacheKeyComponents", () => {
+        it.each([
+            [{ fmiPath: "agent" }, { fmi_path: "agent" }],
+            [
+                { claimsFromClient: '{"id_token":{"example":null}}' },
+                { client_claims: '{"id_token":{"example":null}}' },
+            ],
+            [
+                {
+                    fmiPath: "agent",
+                    claimsFromClient: '{"id_token":{"example":null}}',
+                    attributeTokens: ["zeta", "alpha"],
+                },
+                {
+                    fmi_path: "agent",
+                    client_claims: '{"id_token":{"example":null}}',
+                },
+            ],
+        ])(
+            "constructs Node partitions from request inputs: %j",
+            (inputs, expected) => {
+                expect(
+                    mockCache.cacheManager.getAccessTokenCacheKeyComponents({
+                        correlationId: TEST_CONFIG.CORRELATION_ID,
+                        ...inputs,
+                    })
+                ).toEqual(expected);
+            }
+        );
+
+        it.each([undefined, "", "   ", "{}"])(
+            "retains attribute fallback for empty client claims: %s",
+            (claimsFromClient) => {
+                expect(
+                    mockCache.cacheManager.getAccessTokenCacheKeyComponents({
+                        correlationId: TEST_CONFIG.CORRELATION_ID,
+                        fmiPath: "",
+                        claimsFromClient,
+                        attributeTokens: ["zeta", "alpha"],
+                        claims: '{"access_token":{"xms_cc":{"values":["CP1"]}}}',
+                    })
+                ).toEqual({ attribute_tokens: "alpha zeta" });
+            }
+        );
+    });
+
     describe("saveCacheRecord tests", () => {
         it("save account", async () => {
             const ac: AccountEntity = {
@@ -3787,5 +3833,109 @@ describe("CacheManager.ts test cases", () => {
         }
         expect(cachedToken.homeAccountId).toBe("uid.utid");
         expect(cachedToken.environment).toBe("login.microsoftonline.com");
+    });
+
+    it("getAccessToken enforces PoP key-binding when request.popKid is provided and preserves legacy lookup when omitted", async () => {
+        const popAccount: AccountInfo = {
+            homeAccountId: "popUid.popUtid",
+            localAccountId: "popUid",
+            environment: "login.microsoftonline.com",
+            tenantId: "pop_tid",
+            username: "pop_username",
+            loginHint: "pop_login_hint",
+        };
+        const boundPopToken: AccessTokenEntity = {
+            homeAccountId: popAccount.homeAccountId,
+            environment: popAccount.environment,
+            credentialType: CredentialType.ACCESS_TOKEN_WITH_AUTH_SCHEME,
+            clientId: CACHE_MOCKS.MOCK_CLIENT_ID,
+            secret: "synthetic-pop-access-token-bound",
+            realm: popAccount.tenantId,
+            target: "pop.bound.scope",
+            cachedAt: "1000",
+            expiresOn: "4600",
+            extendedExpiresOn: "4600",
+            keyId: "pop-kid-1",
+            tokenType: AuthenticationScheme.POP,
+            lastUpdatedAt: Date.now().toString(),
+        };
+        const unboundPopToken: AccessTokenEntity = {
+            homeAccountId: popAccount.homeAccountId,
+            environment: popAccount.environment,
+            credentialType: CredentialType.ACCESS_TOKEN_WITH_AUTH_SCHEME,
+            clientId: CACHE_MOCKS.MOCK_CLIENT_ID,
+            secret: "synthetic-pop-access-token-unbound",
+            realm: popAccount.tenantId,
+            target: "pop.unbound.scope",
+            cachedAt: "1000",
+            expiresOn: "4600",
+            extendedExpiresOn: "4600",
+            tokenType: AuthenticationScheme.POP,
+            lastUpdatedAt: Date.now().toString(),
+        };
+
+        await mockCache.cacheManager.saveCacheRecord(
+            { accessToken: boundPopToken },
+            RANDOM_TEST_GUID,
+            true,
+            0
+        );
+        await mockCache.cacheManager.saveCacheRecord(
+            { accessToken: unboundPopToken },
+            RANDOM_TEST_GUID,
+            true,
+            0
+        );
+
+        const matchingToken = mockCache.cacheManager.getAccessToken(
+            popAccount,
+            {
+                authority: "https://login.microsoftonline.com/pop_tid",
+                correlationId: RANDOM_TEST_GUID,
+                scopes: ["pop.bound.scope"],
+                authenticationScheme: AuthenticationScheme.POP,
+                popKid: "pop-kid-1",
+            }
+        );
+        expect(matchingToken).not.toBeNull();
+        expect(matchingToken?.keyId).toBe("pop-kid-1");
+
+        const mismatchedToken = mockCache.cacheManager.getAccessToken(
+            popAccount,
+            {
+                authority: "https://login.microsoftonline.com/pop_tid",
+                correlationId: RANDOM_TEST_GUID,
+                scopes: ["pop.bound.scope"],
+                authenticationScheme: AuthenticationScheme.POP,
+                popKid: "pop-kid-2",
+            }
+        );
+        expect(mismatchedToken).toBeNull();
+
+        const missingEntityKeyIdToken = mockCache.cacheManager.getAccessToken(
+            popAccount,
+            {
+                authority: "https://login.microsoftonline.com/pop_tid",
+                correlationId: RANDOM_TEST_GUID,
+                scopes: ["pop.unbound.scope"],
+                authenticationScheme: AuthenticationScheme.POP,
+                popKid: "pop-kid-1",
+            }
+        );
+        expect(missingEntityKeyIdToken).toBeNull();
+
+        const omittedPopKidToken = mockCache.cacheManager.getAccessToken(
+            popAccount,
+            {
+                authority: "https://login.microsoftonline.com/pop_tid",
+                correlationId: RANDOM_TEST_GUID,
+                scopes: ["pop.bound.scope"],
+                authenticationScheme: AuthenticationScheme.POP,
+            }
+        );
+        expect(omittedPopKidToken).not.toBeNull();
+        expect(omittedPopKidToken?.secret).toBe(
+            "synthetic-pop-access-token-bound"
+        );
     });
 });

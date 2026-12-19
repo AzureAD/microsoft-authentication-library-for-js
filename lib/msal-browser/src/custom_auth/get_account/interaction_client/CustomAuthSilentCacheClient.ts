@@ -12,6 +12,7 @@ import {
     ClientAuthError,
     ClientAuthErrorCodes,
     ClientConfiguration,
+    ClaimsUtils,
     CommonSilentFlowRequest,
     RefreshTokenClient,
     ServerTelemetryManager,
@@ -35,12 +36,20 @@ export class CustomAuthSilentCacheClient extends CustomAuthInteractionClientBase
      *   If no refresh token is found or it is expired, then throws error.
      * If forceRefresh is set to true, then skips token cache lookup and fetches a new token using refresh token
      *   If no refresh token is found or it is expired, then throws error.
-     * @param silentRequest The silent request object.
+     * @param request The silent request object.
      * @returns {Promise<AuthenticationResult>} The promise that resolves to an AuthenticationResult.
      */
     override async acquireToken(
-        silentRequest: CommonSilentFlowRequest
+        request: CommonSilentFlowRequest
     ): Promise<AuthenticationResult> {
+        const silentRequest = {
+            ...request,
+            claims: ClaimsUtils.mergeClientCapabilities(
+                request.claims,
+                this.config.auth.clientCapabilities,
+                request.correlationId
+            ),
+        };
         const correlationId = silentRequest.correlationId || this.correlationId;
         const telemetryManager = initializeServerTelemetryManager(
             PublicApiId.ACCOUNT_GET_ACCESS_TOKEN,

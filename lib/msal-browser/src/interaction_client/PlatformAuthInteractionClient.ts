@@ -150,7 +150,11 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
         this.platformAuthProvider = provider;
         this.nativeStorageManager = nativeStorageImpl;
         this.silentCacheClient = new SilentCacheClient(
-            config,
+            {
+                ...config,
+                // Broker requests already carry their effective capabilities.
+                auth: { ...config.auth, clientCapabilities: [] },
+            },
             this.nativeStorageManager,
             browserCrypto,
             logger,
@@ -371,6 +375,7 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
                 this.correlationId
             ).asArray(),
             account: cachedAccount,
+            claims: request.claims,
             forceRefresh: false,
             ...this.createSilentCacheTokenBindingParameters(request),
             resource: request.extraParameters?.resource,
@@ -1182,9 +1187,6 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
             response.scope,
             request.scope
         );
-        const additionalCacheKeyComponents = request.attributeTokens
-            ? { attribute_tokens: request.attributeTokens }
-            : undefined;
         const cachedAccessToken = CacheHelpers.createAccessTokenEntity(
             homeAccountIdentifier,
             environment,
@@ -1202,7 +1204,7 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
                 : (request.tokenType as Constants.AuthenticationScheme),
             undefined,
             request.keyId,
-            additionalCacheKeyComponents
+            CacheHelpers.getAccessTokenCacheKeyComponents(request)
         );
         if (request.extraParameters?.resource) {
             cachedAccessToken.resource = request.extraParameters.resource;
@@ -1318,12 +1320,6 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
 
         const canonicalAuthority = await this.getCanonicalAuthority(request);
 
-        // ignore config claims if skipBrokerClaims is set to true and this is a brokered authentication flow
-        const configClaims =
-            request.skipBrokerClaims && !!request.embeddedClientId
-                ? undefined
-                : this.config.auth.clientCapabilities;
-
         const { scopes, claims } = request;
         const dpopNonce =
             request.authenticationScheme ===
@@ -1341,7 +1337,10 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
 
         const mergedClaims = RequestParameterBuilder.buildMergedClaims(
             claims,
-            configClaims?.length ? configClaims : undefined
+            this.config.auth.clientCapabilities,
+            this.correlationId,
+            undefined,
+            request
         );
 
         const hasAttributeTokens = !!request.attributeTokens?.length;

@@ -201,7 +201,8 @@ export type BrowserSystemOptions = SystemOptions & {
      */
     allowRedirectInIframe?: boolean;
     /**
-     * Flag to enable native broker support (e.g. acquiring tokens from WAM on Windows, MacBroker on Mac)
+     * Flag to enable native broker support (e.g. acquiring tokens from WAM on Windows, MacBroker on Mac).
+     * Defaults to true except in OIDC protocol mode. Set to false to disable platform brokering.
      */
     allowPlatformBroker?: boolean;
     /**
@@ -373,7 +374,8 @@ export function buildConfiguration(
         redirectNavigationTimeout: DEFAULT_REDIRECT_TIMEOUT_MS,
         allowRedirectInIframe: false,
         navigatePopups: true,
-        allowPlatformBroker: false,
+        allowPlatformBroker:
+            userInputSystem?.protocolMode !== ProtocolMode.OIDC,
         nativeBrokerHandshakeTimeout:
             userInputSystem?.nativeBrokerHandshakeTimeout ||
             DEFAULT_NATIVE_BROKER_HANDSHAKE_TIMEOUT_MS,
@@ -385,6 +387,9 @@ export function buildConfiguration(
     const providedSystemOptions: Required<BrowserSystemOptions> = {
         ...DEFAULT_BROWSER_SYSTEM_OPTIONS,
         ...userInputSystem,
+        allowPlatformBroker:
+            userInputSystem?.allowPlatformBroker ??
+            DEFAULT_BROWSER_SYSTEM_OPTIONS.allowPlatformBroker,
         loggerOptions: userInputSystem?.loggerOptions || DEFAULT_LOGGER_OPTIONS,
     };
 

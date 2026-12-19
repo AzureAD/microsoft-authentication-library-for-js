@@ -1,3 +1,4 @@
+import { isNonNaaEvent } from "./protocol.js";
 import {
     NESTED_APP_AUTH_HANDLER_NAME,
     NestedAppAuthHost,
@@ -55,7 +56,10 @@ export class WebView2Transport implements NestedAppAuthTransport {
     start(onMessage: (message: unknown) => void): void {
         this.dispose();
         this.listener = (event: WebView2MessageEvent): void => {
-            onMessage(event.data);
+            const data = event.data;
+            if (!isNonNaaEvent(data)) {
+                onMessage(data);
+            }
         };
         this.webview.addEventListener("message", this.listener);
     }
