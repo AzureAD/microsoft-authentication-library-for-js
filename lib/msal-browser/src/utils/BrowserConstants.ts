@@ -3,7 +3,7 @@
  * Licensed under the MIT License.
  */
 
-import { Constants } from "@azure/msal-common/browser";
+import { BrowserApiId, Constants } from "@azure/msal-common/browser";
 import { PopupRequest } from "../request/PopupRequest.js";
 import { RedirectRequest } from "../request/RedirectRequest.js";
 
@@ -113,19 +113,7 @@ export type InMemoryCacheKeys =
  * 800-899 Auth Code Flow
  * 900-999 Misc
  */
-export const ApiId = {
-    acquireTokenRedirect: 861,
-    acquireTokenPopup: 862,
-    ssoSilent: 863,
-    acquireTokenSilent_authCode: 864,
-    handleRedirectPromise: 865,
-    acquireTokenByCode: 866,
-    acquireTokenSilent_silentFlow: 61,
-    logout: 961,
-    logoutPopup: 962,
-    hydrateCache: 963,
-    loadExternalTokens: 964,
-} as const;
+export const ApiId = BrowserApiId;
 export type ApiId = (typeof ApiId)[keyof typeof ApiId];
 
 /**

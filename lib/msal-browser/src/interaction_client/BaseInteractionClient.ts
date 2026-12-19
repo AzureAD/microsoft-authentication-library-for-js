@@ -39,6 +39,29 @@ import { AuthenticationResult } from "../response/AuthenticationResult.js";
 import { ClearCacheRequest } from "../request/ClearCacheRequest.js";
 import { IPlatformAuthHandler } from "../broker/nativeBroker/IPlatformAuthHandler.js";
 import { TokenBindingKeyManager } from "../crypto/TokenBindingKeyManager.js";
+import * as BrowserAuthErrorCodes from "../error/BrowserAuthErrorCodes.js";
+import * as BrowserConfigurationAuthErrorCodes from "../error/BrowserConfigurationAuthErrorCodes.js";
+import * as NativeAuthErrorCodes from "../error/NativeAuthErrorCodes.js";
+import * as NativeStatusCodes from "../broker/nativeBroker/NativeStatusCodes.js";
+import { AsymmetricEarSubErrors } from "../error/AsymmetricEarSubErrors.js";
+
+const browserDiagnosticCodes = [
+    ...Object.values(BrowserAuthErrorCodes),
+    ...Object.values(BrowserConfigurationAuthErrorCodes),
+    ...Object.values(NativeAuthErrorCodes),
+    ...Object.values(NativeStatusCodes),
+    "OSError",
+    AsymmetricEarSubErrors.RequestInitializationFailed,
+    AsymmetricEarSubErrors.RequestEncodingFailed,
+    AsymmetricEarSubErrors.InvalidPrivateKey,
+    AsymmetricEarSubErrors.PrivateKeyImportFailed,
+    AsymmetricEarSubErrors.InvalidPublicKeyCoordinates,
+    AsymmetricEarSubErrors.InvalidJweFormatOrHeader,
+    AsymmetricEarSubErrors.ContentEncryptionKeyDerivationFailed,
+    AsymmetricEarSubErrors.JweDecryptionFailed,
+    AsymmetricEarSubErrors.RequestApvMismatch,
+    AsymmetricEarSubErrors.InvalidDecryptedResponsePayload,
+];
 
 export abstract class BaseInteractionClient {
     protected config: BrowserConfiguration;
@@ -153,7 +176,12 @@ export function initializeServerTelemetryManager(
         wrapperVer: browserStorage.getWrapperMetadata()[1],
     };
 
-    return new ServerTelemetryManager(telemetryPayload, browserStorage);
+    return new ServerTelemetryManager(
+        telemetryPayload,
+        browserStorage,
+        browserDiagnosticCodes,
+        "browser"
+    );
 }
 
 /**

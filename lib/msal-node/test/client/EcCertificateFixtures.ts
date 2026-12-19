@@ -78,13 +78,17 @@ function certificate(
     issuerKey: string,
     subjectName: string,
     issuerName: string,
-    usage?: number,
+    usage?: number | Buffer,
     spki = createPublicKey(subjectKey).export({ format: "der", type: "spki" })
 ): string {
     const rsaIssuer = createPrivateKey(issuerKey).asymmetricKeyType === "rsa";
     const algorithm = rsaIssuer
         ? sequence(oid("2a864886f70d01010b"), der(0x05, Buffer.alloc(0)))
         : sequence(oid("2a8648ce3d040302"));
+    const usageBytes = Buffer.isBuffer(usage)
+        ? usage
+        : Buffer.from([usage ?? 0]);
+    const last = usageBytes[usageBytes.length - 1];
     const extensions =
         usage === undefined
             ? []
@@ -99,8 +103,10 @@ function certificate(
                                   der(
                                       0x03,
                                       Buffer.from([
-                                          31 - Math.clz32(usage & -usage),
-                                          usage,
+                                          last
+                                              ? 31 - Math.clz32(last & -last)
+                                              : 0,
+                                          ...usageBytes,
                                       ])
                                   )
                               )
@@ -129,6 +135,20 @@ function certificate(
             algorithm,
             der(0x03, Buffer.concat([Buffer.from([0]), signature]))
         )
+    );
+}
+
+/** Wraps an ephemeral subject key in a certificate issued by the fixture RSA CA. */
+export function rsaIssuedCertificate(
+    subjectKey: string,
+    usage?: Buffer
+): string {
+    return certificate(
+        subjectKey,
+        key("rsa-issuer"),
+        "leaf",
+        "RSA issuer",
+        usage
     );
 }
 

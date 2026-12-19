@@ -6,6 +6,7 @@
 import * as ClientAssertionUtils from "./utils/ClientAssertionUtils.js";
 
 export { ClientAssertionUtils };
+export { NodeApiId } from "./telemetry/server/TelemetryApiId.js";
 
 export {
     IAppTokenProvider,

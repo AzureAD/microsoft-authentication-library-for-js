@@ -9,9 +9,54 @@ import { AuthError } from "../../error/AuthError.js";
 import { ServerTelemetryRequest } from "./ServerTelemetryRequest.js";
 import { ServerTelemetryEntity } from "../../cache/entities/ServerTelemetryEntity.js";
 import { RegionDiscoveryMetadata } from "../../authority/RegionDiscoveryMetadata.js";
+import * as AuthErrorCodes from "../../error/AuthErrorCodes.js";
+import * as CacheErrorCodes from "../../error/CacheErrorCodes.js";
+import * as ClientAuthErrorCodes from "../../error/ClientAuthErrorCodes.js";
+import * as ClientConfigurationErrorCodes from "../../error/ClientConfigurationErrorCodes.js";
+import * as InteractionRequiredAuthErrorCodes from "../../error/InteractionRequiredAuthErrorCodes.js";
+import { InteractionRequiredAuthSubErrorMessage } from "../../error/InteractionRequiredAuthError.js";
+import * as JoseHeaderErrorCodes from "../../error/JoseHeaderErrorCodes.js";
+import { getTelemetryApiId } from "./TelemetryApiId.js";
+
+const diagnosticCodes = [
+    ...Object.values(AuthErrorCodes),
+    ...Object.values(CacheErrorCodes),
+    ...Object.values(ClientAuthErrorCodes),
+    ...Object.values(ClientConfigurationErrorCodes),
+    ...Object.values(InteractionRequiredAuthErrorCodes),
+    ...InteractionRequiredAuthSubErrorMessage,
+    ...Object.values(JoseHeaderErrorCodes),
+    Constants.INVALID_GRANT_ERROR,
+    Constants.CLIENT_MISMATCH_ERROR,
+    Constants.AUTHORIZATION_PENDING,
+    "access_denied",
+    "invalid_client",
+    "invalid_request",
+    "invalid_scope",
+    "invalid_resource",
+    "unauthorized_client",
+    "unsupported_grant_type",
+    "unsupported_response_type",
+    "server_error",
+    "temporarily_unavailable",
+    "expired_token",
+    "slow_down",
+    "authorization_declined",
+    "account_selection_required",
+];
 
 const skuGroupSeparator = ",";
 const skuValueSeparator = "|";
+
+/** MSER uses an empty correlation field when no dashed provider GUID is available. */
+function getTelemetryCorrelationId(value: unknown): string {
+    return typeof value === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            value
+        )
+        ? value
+        : "";
+}
 
 type SkuParams = {
     libraryName?: string;
@@ -76,7 +121,7 @@ function setSku(params: {
 /** @internal */
 export class ServerTelemetryManager {
     private cacheManager: CacheManager;
-    private apiId: number;
+    private apiId: number | undefined;
     private correlationId: string;
     private telemetryCacheKey: string;
     private wrapperSKU: String;
@@ -89,10 +134,12 @@ export class ServerTelemetryManager {
 
     constructor(
         telemetryRequest: ServerTelemetryRequest,
-        cacheManager: CacheManager
+        cacheManager: CacheManager,
+        private readonly platformDiagnosticCodes: readonly string[] = [],
+        private readonly platform?: "browser" | "node"
     ) {
         this.cacheManager = cacheManager;
-        this.apiId = telemetryRequest.apiId;
+        this.apiId = getTelemetryApiId(telemetryRequest.apiId, this.platform);
         this.correlationId = telemetryRequest.correlationId;
         this.wrapperSKU = telemetryRequest.wrapperSKU || "";
         this.wrapperVer = telemetryRequest.wrapperVer || "";
@@ -107,6 +154,9 @@ export class ServerTelemetryManager {
      * API to add MSER Telemetry to request
      */
     generateCurrentRequestHeaderValue(): string {
+        if (this.apiId === undefined) {
+            return "";
+        }
         const request = `${this.apiId}${Constants.SERVER_TELEM_VALUE_SEPARATOR}${this.cacheOutcome}`;
         const platformFieldsArr = [this.wrapperSKU, this.wrapperVer];
         const nativeBrokerErrorCode = this.getNativeBrokerErrorCode();
@@ -169,32 +219,27 @@ export class ServerTelemetryManager {
     cacheFailedRequest(error: unknown): void {
         try {
             const lastRequests = this.getLastRequests();
-            if (
-                lastRequests.errors.length >=
-                Constants.SERVER_TELEM_MAX_CACHED_ERRORS
-            ) {
-                // Remove a cached error to make room, first in first out
-                lastRequests.failedRequests.shift(); // apiId
-                lastRequests.failedRequests.shift(); // correlationId
-                lastRequests.errors.shift();
-            }
-
-            lastRequests.failedRequests.push(this.apiId, this.correlationId);
-
-            if (error instanceof Error && !!error && error.toString()) {
-                if (error instanceof AuthError) {
-                    if (error.subError) {
-                        lastRequests.errors.push(error.subError);
-                    } else if (error.errorCode) {
-                        lastRequests.errors.push(error.errorCode);
-                    } else {
-                        lastRequests.errors.push(error.toString());
-                    }
-                } else {
-                    lastRequests.errors.push(error.toString());
+            if (this.apiId !== undefined) {
+                if (
+                    lastRequests.errors.length >=
+                    Constants.SERVER_TELEM_MAX_CACHED_ERRORS
+                ) {
+                    // Remove a cached error to make room, first in first out
+                    lastRequests.failedRequests.splice(0, 2);
+                    lastRequests.errors.shift();
                 }
-            } else {
-                lastRequests.errors.push(Constants.SERVER_TELEM_UNKNOWN_ERROR);
+
+                lastRequests.failedRequests.push(
+                    this.apiId,
+                    getTelemetryCorrelationId(this.correlationId)
+                );
+                lastRequests.errors.push(
+                    this.getDiagnosticCode(
+                        error instanceof AuthError
+                            ? error.subError || error.errorCode
+                            : undefined
+                    )
+                );
             }
 
             this.cacheManager.setServerTelemetry(
@@ -214,7 +259,9 @@ export class ServerTelemetryManager {
      */
     incrementCacheHits(): number {
         const lastRequests = this.getLastRequests();
-        lastRequests.cacheHits += 1;
+        if (lastRequests.cacheHits < Number.MAX_SAFE_INTEGER) {
+            lastRequests.cacheHits += 1;
+        }
 
         this.cacheManager.setServerTelemetry(
             this.telemetryCacheKey,
@@ -238,7 +285,58 @@ export class ServerTelemetryManager {
             this.correlationId
         ) as ServerTelemetryEntity;
 
-        return lastRequests || initialValue;
+        if (
+            !lastRequests ||
+            !Array.isArray(lastRequests.errors) ||
+            !Array.isArray(lastRequests.failedRequests)
+        ) {
+            return initialValue;
+        }
+
+        // Normalize legacy telemetry before sizing headers, sending, or re-persisting.
+        const { cacheHits } = lastRequests;
+        const normalized: ServerTelemetryEntity = {
+            failedRequests: [],
+            cacheHits: Number.isSafeInteger(cacheHits)
+                ? Math.max(0, cacheHits)
+                : 0,
+            errors: [],
+            nativeBrokerErrorCode: lastRequests.nativeBrokerErrorCode
+                ? this.getDiagnosticCode(lastRequests.nativeBrokerErrorCode)
+                : undefined,
+        };
+        // Each error corresponds to exactly two fields at the same record index.
+        const count = Math.min(
+            lastRequests.errors.length,
+            Math.floor(lastRequests.failedRequests.length / 2)
+        );
+        for (let i = 0; i < count; i++) {
+            const apiId = getTelemetryApiId(
+                lastRequests.failedRequests[2 * i],
+                this.platform
+            );
+            if (apiId !== undefined) {
+                normalized.failedRequests.push(
+                    apiId,
+                    getTelemetryCorrelationId(
+                        lastRequests.failedRequests[2 * i + 1]
+                    )
+                );
+                normalized.errors.push(
+                    this.getDiagnosticCode(lastRequests.errors[i])
+                );
+            }
+        }
+        return normalized;
+    }
+
+    /** Return the library-owned constant, never the incoming error text. */
+    private getDiagnosticCode(value: unknown): string {
+        return (
+            diagnosticCodes.find((code) => code === value) ||
+            this.platformDiagnosticCodes.find((code) => code === value) ||
+            Constants.SERVER_TELEM_UNKNOWN_ERROR
+        );
     }
 
     /**
@@ -347,7 +445,9 @@ export class ServerTelemetryManager {
 
     setNativeBrokerErrorCode(errorCode: string): void {
         const lastRequests = this.getLastRequests();
-        lastRequests.nativeBrokerErrorCode = errorCode;
+        lastRequests.nativeBrokerErrorCode = errorCode
+            ? this.getDiagnosticCode(errorCode)
+            : undefined;
         this.cacheManager.setServerTelemetry(
             this.telemetryCacheKey,
             lastRequests,

@@ -7062,8 +7062,9 @@ describe("PublicClientApplication.ts Class Unit Tests", () => {
                 expect(failureObj.failedRequests[0]).toEqual(
                     ApiId.acquireTokenSilent_silentFlow
                 );
-                expect(failureObj.errors[0]).toEqual(testError.errorCode);
-                expect(e).toEqual(testError);
+                expect(failureObj.errors[0]).toBe("unknown_error");
+                expect(e).toBe(testError);
+                expect(testError.errorCode).toBe("create_login_url_error");
             }
         });
 
@@ -7125,8 +7126,8 @@ describe("PublicClientApplication.ts Class Unit Tests", () => {
                 expect(failureObj.failedRequests[0]).toEqual(
                     ApiId.acquireTokenSilent_silentFlow
                 );
-                expect(failureObj.errors[0]).toEqual(testError.errorCode);
-                expect(e).toEqual(testError);
+                expect(failureObj.errors[0]).toBe("unknown_error");
+                expect(e).toBe(testError);
             }
         });
 

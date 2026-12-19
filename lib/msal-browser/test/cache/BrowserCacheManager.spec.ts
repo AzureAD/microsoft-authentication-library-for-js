@@ -40,7 +40,11 @@ import {
     Constants,
     CredentialEntity,
     AccountFilter,
+    AuthError,
+    RequestParameterBuilder,
+    AADServerParamKeys,
 } from "@azure/msal-common/browser";
+import { initializeServerTelemetryManager } from "../../src/interaction_client/BaseInteractionClient.js";
 import {
     ApiId,
     apiIdToName,
@@ -4339,6 +4343,216 @@ describe("BrowserCacheManager tests", () => {
             });
 
             describe("ServerTelemetry", () => {
+                it.each(["sessionStorage", "localStorage"] as const)(
+                    "validates fresh and cached failed-request pairs in %s and headers",
+                    (location) => {
+                        const clientId = TEST_CONFIG.MSAL_CLIENT_ID;
+                        const storage = window[location];
+                        const key = `server-telemetry-${clientId}`;
+                        const sentinel = "harmless_pair_sentinel";
+                        const guid = TEST_CONFIG.CORRELATION_ID;
+                        const providerGuid =
+                            "AAAAAAAA-1111-0000-0000-000000000001";
+                        const managerFor = (id: number, cid: string) =>
+                            initializeServerTelemetryManager(
+                                id,
+                                clientId,
+                                cid,
+                                location === "sessionStorage"
+                                    ? browserSessionStorage
+                                    : browserLocalStorage,
+                                logger
+                            );
+                        storage.setItem(
+                            key,
+                            JSON.stringify({
+                                failedRequests: [
+                                    "100206",
+                                    providerGuid,
+                                    "100083",
+                                    guid,
+                                    771,
+                                    guid,
+                                    100224,
+                                    guid,
+                                    sentinel,
+                                    guid,
+                                    61,
+                                    sentinel,
+                                    862,
+                                    guid,
+                                    961,
+                                ],
+                                errors: [
+                                    "invalid_grant",
+                                    "invalid_request",
+                                    "invalid_client",
+                                    "access_denied",
+                                    "invalid_client",
+                                    "invalid_scope",
+                                    "login_required",
+                                    "server_error",
+                                ],
+                                cacheHits: 7,
+                            })
+                        );
+                        const manager = managerFor(61, guid);
+                        const expectedPairs = [
+                            100206,
+                            providerGuid,
+                            100083,
+                            guid,
+                            61,
+                            "",
+                            862,
+                            guid,
+                        ];
+                        const expectedErrors = [
+                            "invalid_grant",
+                            "invalid_request",
+                            "invalid_scope",
+                            "login_required",
+                        ];
+                        expect(manager.generateLastRequestHeaderValue()).toBe(
+                            `5|7|${expectedPairs.join(
+                                ","
+                            )}|${expectedErrors.join(",")}|4,0`
+                        );
+                        const failure = new AuthError("access_denied", guid);
+                        for (const id of [
+                            sentinel as unknown as number,
+                            100224,
+                            771,
+                        ]) {
+                            const invalidApi = managerFor(id, guid);
+                            invalidApi.cacheFailedRequest(failure);
+                            expect(
+                                invalidApi.generateCurrentRequestHeaderValue()
+                            ).toBe("");
+                        }
+                        expect(JSON.parse(storage.getItem(key)!)).toMatchObject(
+                            {
+                                failedRequests: expectedPairs,
+                                errors: expectedErrors,
+                                cacheHits: 7,
+                            }
+                        );
+                        for (const cid of [`${guid}${sentinel}`, ""]) {
+                            managerFor(61, cid).cacheFailedRequest(failure);
+                            expectedPairs.push(61, "");
+                            expectedErrors.push("access_denied");
+                        }
+                        managerFor(100223, providerGuid).cacheFailedRequest(
+                            failure
+                        );
+                        expectedPairs.push(100223, providerGuid);
+                        expectedErrors.push("access_denied");
+                        expect(JSON.parse(storage.getItem(key)!)).toMatchObject(
+                            {
+                                failedRequests: expectedPairs,
+                                errors: expectedErrors,
+                                cacheHits: 7,
+                            }
+                        );
+                        const headers = new Map<string, string>();
+                        RequestParameterBuilder.addServerTelemetry(
+                            headers,
+                            manager
+                        );
+                        expect(
+                            headers.get(AADServerParamKeys.X_CLIENT_LAST_TELEM)
+                        ).toBe(
+                            `5|7|${expectedPairs.join(
+                                ","
+                            )}|${expectedErrors.join(",")}|7,0`
+                        );
+                        expect(storage.getItem(key)).not.toContain(sentinel);
+                    }
+                );
+
+                it.each(["sessionStorage", "localStorage"] as const)(
+                    "keeps malformed counts and unrecognized error text out of %s and request headers",
+                    (location) => {
+                        const clientId = TEST_CONFIG.MSAL_CLIENT_ID;
+                        const correlationId = TEST_CONFIG.CORRELATION_ID;
+                        const key = `server-telemetry-${clientId}`;
+                        const storage = window[location];
+                        const marker = "harmless_telemetry_sentinel";
+                        const manager = initializeServerTelemetryManager(
+                            61,
+                            clientId,
+                            correlationId,
+                            location === "sessionStorage"
+                                ? browserSessionStorage
+                                : browserLocalStorage,
+                            logger
+                        );
+                        storage.setItem(
+                            key,
+                            JSON.stringify({
+                                failedRequests: [61, correlationId],
+                                errors: [marker],
+                                nativeBrokerErrorCode: marker,
+                                cacheHits: marker,
+                            })
+                        );
+                        expect(manager.generateLastRequestHeaderValue()).toBe(
+                            `5|0|61,${correlationId}|unknown_error|1,0`
+                        );
+                        expect(
+                            manager.generateCurrentRequestHeaderValue()
+                        ).toContain("broker_error=unknown_error");
+                        expect(manager.incrementCacheHits()).toBe(1);
+                        expect(storage.getItem(key)).not.toContain(marker);
+                        manager.setNativeBrokerErrorCode(marker);
+                        expect(
+                            JSON.parse(storage.getItem(key)!)
+                                .nativeBrokerErrorCode
+                        ).toBe("unknown_error");
+                        for (const error of [
+                            new AuthError(
+                                "invalid_grant",
+                                correlationId,
+                                "",
+                                marker
+                            ),
+                            new AuthError(marker, correlationId),
+                            new AuthError("", correlationId, marker),
+                            new Error(marker),
+                            new AuthError(
+                                "user_cancelled",
+                                correlationId,
+                                marker
+                            ),
+                        ]) {
+                            manager.cacheFailedRequest(error);
+                        }
+                        manager.setNativeBrokerErrorCode("PageException");
+                        const expected = [
+                            ...Array(5).fill("unknown_error"),
+                            "user_cancelled",
+                        ];
+                        const persisted = JSON.parse(storage.getItem(key)!);
+                        expect(persisted.errors).toEqual(expected);
+                        expect(persisted.cacheHits).toBe(1);
+                        const headers = new Map<string, string>();
+                        RequestParameterBuilder.addServerTelemetry(
+                            headers,
+                            manager
+                        );
+                        expect(
+                            headers.get(AADServerParamKeys.X_CLIENT_LAST_TELEM)
+                        ).toContain(`|${expected.join(",")}|6,0`);
+                        expect(
+                            headers.get(AADServerParamKeys.X_CLIENT_CURR_TELEM)
+                        ).toContain("broker_error=PageException");
+                        expect([...headers.values()].join(" ")).not.toContain(
+                            marker
+                        );
+                        expect(storage.getItem(key)).not.toContain(marker);
+                    }
+                );
+
                 it("getServerTelemetry returns null if key not in cache", () => {
                     const key = "not-in-cache";
                     expect(

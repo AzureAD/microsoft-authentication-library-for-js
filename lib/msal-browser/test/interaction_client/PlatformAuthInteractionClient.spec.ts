@@ -3659,7 +3659,7 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 cacheHits: 0,
                 errors: [],
                 failedRequests: [],
-                nativeBrokerErrorCode: "test_native_error_code",
+                nativeBrokerErrorCode: "unknown_error",
             });
         });
 
@@ -3705,7 +3705,7 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 cacheHits: 0,
                 errors: [],
                 failedRequests: [],
-                nativeBrokerErrorCode: "test_native_error_code",
+                nativeBrokerErrorCode: "unknown_error",
             });
 
             await platformAuthInteractionClient.acquireToken({
@@ -5433,10 +5433,7 @@ describe("PlatformAuthInteractionClient Tests", () => {
                             `server-telemetry-${TEST_CONFIG.MSAL_CLIENT_ID}`
                         ) || ""
                     )
-                ).toHaveProperty(
-                    "nativeBrokerErrorCode",
-                    "test_native_error_code"
-                );
+                ).toHaveProperty("nativeBrokerErrorCode", "unknown_error");
                 done();
                 return Promise.resolve(true);
             });
@@ -5514,7 +5511,7 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 cacheHits: 0,
                 errors: [],
                 failedRequests: [],
-                nativeBrokerErrorCode: "test_native_error_code",
+                nativeBrokerErrorCode: "unknown_error",
             });
 
             await platformAuthInteractionClient.acquireTokenRedirect(

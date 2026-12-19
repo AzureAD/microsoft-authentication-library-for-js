@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Limit server telemetry to recognized SDK API IDs and diagnostic codes, and validate cached request pairs and cache-hit counts [#9038](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9038)",
+  "packageName": "@azure/msal-common",
+  "email": "90415114+gladjohn@users.noreply.github.com",
+  "dependentChangeType": "patch"
+}

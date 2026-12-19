@@ -46,13 +46,18 @@ import {
     getClientAssertionCallback,
 } from "./ClientTestUtils.js";
 import { buildAccountFromIdTokenClaims } from "msal-test-utils";
-import { Constants, MSAL_FORCE_REGION } from "../../src/utils/Constants.js";
+import {
+    ApiId,
+    Constants,
+    MSAL_FORCE_REGION,
+} from "../../src/utils/Constants.js";
 import jwt from "jsonwebtoken";
 import { NodeAuthError } from "../../src/error/NodeAuthError.js";
 import { CommonClientCredentialRequest } from "../../src/request/CommonClientCredentialRequest.js";
 import * as NodeClientAuthErrorCodes from "../../src/error/ClientAuthErrorCodes.js";
 import { ClientApplication } from "../../src/client/ClientApplication.js";
 import { ClientCredentialClient } from "../../src/client/ClientCredentialClient.js";
+import { NodeStorage } from "../../src/cache/NodeStorage.js";
 
 jest.mock("jsonwebtoken");
 
@@ -712,6 +717,66 @@ describe("ConfidentialClientApplication", () => {
                 expect(regionMatch).toBeNull();
             });
         });
+
+        test.each([
+            [new Error("harmless_telemetry_sentinel"), "unknown_error"],
+            [
+                new NodeAuthError(
+                    "invalid_assertion",
+                    "",
+                    "harmless_telemetry_sentinel"
+                ),
+                "invalid_assertion",
+            ],
+        ] as const)(
+            "rethrows the original exception but caches only its diagnostic code",
+            async (error, code) => {
+                const correlationId = "app-supplied-non-guid";
+                jest.spyOn(
+                    NodeStorage.prototype,
+                    "getServerTelemetry"
+                ).mockReturnValue({
+                    failedRequests: [862, "", "772", "", 9999999, ""],
+                    errors: [
+                        "invalid_client",
+                        "invalid_grant",
+                        "invalid_scope",
+                    ],
+                    cacheHits: 0,
+                });
+                const write = jest.spyOn(
+                    NodeStorage.prototype,
+                    "setServerTelemetry"
+                );
+                const acquire = jest
+                    .spyOn(ClientCredentialClient.prototype, "acquireToken")
+                    .mockRejectedValue(error);
+                const client = new ConfidentialClientApplication(config);
+                await expect(
+                    client.acquireTokenByClientCredential({
+                        scopes: TEST_CONSTANTS.DEFAULT_GRAPH_SCOPE,
+                        correlationId,
+                    })
+                ).rejects.toBe(error);
+                expect(acquire).toHaveBeenCalledWith(
+                    expect.objectContaining({ correlationId })
+                );
+                expect(error.message).toContain("harmless_telemetry_sentinel");
+                expect(write.mock.lastCall?.[1].failedRequests).toEqual([
+                    ApiId.acquireTokenByOBO,
+                    "",
+                    ApiId.acquireTokenByClientCredential,
+                    "",
+                ]);
+                expect(write.mock.lastCall?.[1].errors).toEqual([
+                    "invalid_grant",
+                    code,
+                ]);
+                expect(JSON.stringify(write.mock.calls)).not.toContain(
+                    "harmless_telemetry_sentinel"
+                );
+            }
+        );
 
         test("acquireTokenByClientCredential request does not contain OIDC scopes", async () => {
             const request: ClientCredentialRequest = {

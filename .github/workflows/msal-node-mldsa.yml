@@ -1,0 +1,68 @@
+name: MSAL Node native ML-DSA
+on:
+    pull_request:
+        paths:
+            - "lib/msal-node/**"
+            - "lib/msal-common/**"
+            - ".github/workflows/msal-node-mldsa.yml"
+            - "package-lock.json"
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    sign-and-verify:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                node: ["20.19.5", "24.23.0"]
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+                  ref: ${{ github.event.pull_request.head.sha || github.sha }}
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: "20.19.5"
+            - if: matrix.node == '24.23.0'
+              run: echo "MSAL_BASELINE_NODE=$(command -v node)" >> "$GITHUB_ENV"
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              if: matrix.node == '24.23.0'
+              with:
+                  node-version: "24.23.0"
+            - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+              if: matrix.node == '24.23.0'
+              with:
+                  distribution: temurin
+                  java-version: "25"
+            - run: npm ci --workspace=lib/msal-common --workspace=lib/msal-node --include-workspace-root --ignore-scripts --no-audit --no-fund
+            - run: npm run build:all --workspace=lib/msal-node
+            - name: Node functional regression suite
+              run: |
+                  npm test --workspace=lib/msal-node -- --testMatch '**/test/**/*.spec.ts' --runInBand --silent --json --outputFile="$GITHUB_WORKSPACE/unit-results.json"
+                  node -e 'const r=require("./unit-results.json"); console.log(`Functional (Node ${process.version}): ${r.numPassedTests} passed, ${r.numFailedTests} failed, ${r.numPendingTests} skipped`)' >> "$GITHUB_STEP_SUMMARY"
+              env:
+                  MSAL_REQUIRE_MLDSA: ${{ matrix.node == '24.23.0' && '1' || '0' }}
+            - name: Pack once and test the installed ESM and CJS exports
+              if: matrix.node == '24.23.0'
+              run: |
+                  consumer="$(dirname "$GITHUB_WORKSPACE")/consumer-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+                  mkdir "$consumer"
+                  npm pack --workspace=lib/msal-node --ignore-scripts --pack-destination "$consumer" --silent
+                  cp lib/msal-node/test/integration/packed-mldsa.mjs lib/msal-node/test/client/{EcCertificateFixtures.ts,VerifyMlDsa.java} "$consumer/"
+                  rev=$(git rev-parse HEAD)
+                  cd "$consumer"
+                  printf '{"private":true,"type":"module"}\n' > package.json
+                  npm install --install-links --ignore-scripts --no-audit --no-fund ./*.tgz "$GITHUB_WORKSPACE/lib/msal-common"
+                  npm ls --install-links @azure/msal-node @azure/msal-common
+                  set -o pipefail
+                  node --test --test-reporter=tap packed-mldsa.mjs | tee consumer.tap
+                  {
+                      echo "Packed consumer (ESM + CJS), commit \`$rev\`, Node $(node -v)"
+                      echo '```'
+                      sha256sum ./*.tgz
+                      grep -E '^# (tests|pass|fail|skipped) ' consumer.tap
+                      echo '```'
+                  } | tee -a "$GITHUB_STEP_SUMMARY"

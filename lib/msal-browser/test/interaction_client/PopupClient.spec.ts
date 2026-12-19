@@ -1206,8 +1206,8 @@ describe("PopupClient", () => {
                 expect(failureObj.failedRequests[0]).toEqual(
                     ApiId.acquireTokenPopup
                 );
-                expect(failureObj.errors[0]).toEqual(testError.errorCode);
-                expect(e).toEqual(testError);
+                expect(failureObj.errors[0]).toBe("unknown_error");
+                expect(e).toBe(testError);
             }
         });
 
@@ -1781,8 +1781,8 @@ describe("PopupClient", () => {
                 ) as ServerTelemetryEntity;
                 expect(failureObj.failedRequests).toHaveLength(2);
                 expect(failureObj.failedRequests[0]).toEqual(ApiId.logoutPopup);
-                expect(failureObj.errors[0]).toEqual(testError.errorCode);
-                expect(e).toEqual(testError);
+                expect(failureObj.errors[0]).toBe("unknown_error");
+                expect(e).toBe(testError);
             }
         });
 
