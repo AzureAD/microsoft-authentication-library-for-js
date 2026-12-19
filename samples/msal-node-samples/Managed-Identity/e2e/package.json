@@ -4,7 +4,7 @@
     "description": "End-to-end managed identity token acquisition tests for msal-node, run on the self-hosted Azure VM (IMDS) and Azure Arc pools.",
     "private": true,
     "scripts": {
-        "build:package": "cd ../../../.. && npm run build:all --workspace=lib/msal-node",
+        "build:package": "cd ../../../.. && npm run build:all --workspace=@azure/msal-node",
         "test:e2e": "jest"
     },
     "dependencies": {

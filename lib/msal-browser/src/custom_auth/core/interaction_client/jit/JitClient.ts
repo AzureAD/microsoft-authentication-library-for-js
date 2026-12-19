@@ -173,7 +173,8 @@ export class JitClient extends CustomAuthInteractionClientBase {
             tokenResponse.correlation_id ||
                 continueResponse.correlation_id ||
                 correlationId,
-            apiId
+            apiId,
+            tokenRequest.claims
         );
 
         return createJitCompletedResult({

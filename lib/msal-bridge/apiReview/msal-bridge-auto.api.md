@@ -20,6 +20,8 @@ export class DefaultNestedAppAuthBridge implements NestedAppAuthBridge {
     postMessage(message: string): void;
     // (undocumented)
     removeEventListener(name: string, callback: NestedAppAuthMessageListener): void;
+    // (undocumented)
+    subscribeConnectionState(callback: NestedAppAuthConnectionListener): () => void;
 }
 
 // @public
@@ -31,15 +33,13 @@ export const NESTED_APP_AUTH_HANDLER_NAME = "nestedAppAuth";
 // @public
 export interface NestedAppAuthBridge {
     // (undocumented)
-    __dispatch(message: unknown): void;
-    // (undocumented)
     addEventListener(name: string, callback: NestedAppAuthMessageListener): void;
-    // (undocumented)
-    dispose(): void;
     // (undocumented)
     postMessage(message: string): void;
     // (undocumented)
     removeEventListener(name: string, callback: NestedAppAuthMessageListener): void;
+    // (undocumented)
+    subscribeConnectionState?(callback: NestedAppAuthConnectionListener): () => void;
 }
 
 // @public
@@ -54,12 +54,16 @@ export interface NestedAppAuthBridgeOptions {
     // (undocumented)
     maxMessageLength?: number;
     // (undocumented)
-    replaceExisting?: boolean;
-    // (undocumented)
     transport?: NestedAppAuthTransport;
     // (undocumented)
     window?: Window;
 }
+
+// @public
+export type NestedAppAuthConnectionListener = (event: {
+    state: "disconnected" | "disposed";
+    error?: Error;
+}) => void;
 
 // @public
 export type NestedAppAuthHost = "auto" | "wkwebview" | "webview2";
@@ -74,7 +78,7 @@ export interface NestedAppAuthTransport {
     // (undocumented)
     postMessage(message: string): void;
     // (undocumented)
-    start(onMessage: (message: unknown) => void): void;
+    start(onMessage: (message: unknown) => void, onDisconnect?: (error?: Error) => void): void;
 }
 
 // @public

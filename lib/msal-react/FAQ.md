@@ -4,8 +4,8 @@
 **[Compatibility](#compatibility)**
 
 1. [What browsers are supported?](#what-browsers-are-supported)
-1. [What versions of React are supported?](#what-versions-of-React-are-supported)
-1. [Does @azure/msal-react support Server Side Rendering (SSR) or static site generation?](#does-azuremsal-react-support-Server-Side-Rendering-SSR-or-static-site-generation)
+1. [What versions of React are supported?](#what-versions-of-react-are-supported)
+1. [Does @azure/msal-react support Server Side Rendering (SSR) or static site generation?](#does-azuremsal-react-support-server-side-rendering-ssr-or-static-site-generation)
 1. [Does @azure/msal-react support class components?](#does-azuremsal-react-support-class-components)
 1. [Can @azure/msal-react be used with Microsoft Graph JavaScript SDK?](#can-azuremsal-react-be-used-with-microsoft-graph-javascript-sdk)
 
@@ -15,7 +15,7 @@
 1. [What can I do outside of @azure/msal-react context?](#what-can-i-do-outside-of-azuremsal-react-context)
 1. [How do I implement self-service sign-up?](#how-do-i-implement-self-service-sign-up)
 
-**[B2C](#B2C)**
+**[B2C](#b2c)**
 
 1. [How do I handle the forgot password flow in a react app?](#how-do-i-handle-the-forgot-password-flow-in-a-react-app)
 
