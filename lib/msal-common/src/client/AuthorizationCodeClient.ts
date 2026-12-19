@@ -50,10 +50,13 @@ import {
     executePostToTokenEndpoint,
 } from "../protocol/Token.js";
 import { createDiscoveredInstance } from "../authority/AuthorityFactory.js";
+import { InstanceDiscoveryMetadata } from "../authority/AuthorityMetadata.js";
 import { ServerTelemetryManager } from "../telemetry/server/ServerTelemetryManager.js";
 import { Logger } from "../logger/Logger.js";
 import { ICrypto } from "../crypto/ICrypto.js";
 import { CacheManager } from "../cache/CacheManager.js";
+import { ICacheManager } from "../cache/interface/ICacheManager.js";
+import { AuthorityMetadataEntity } from "../cache/entities/AuthorityMetadataEntity.js";
 import { INetworkModule } from "../network/INetworkModule.js";
 import { version, name } from "../packageMetadata.js";
 
@@ -624,20 +627,347 @@ export class AuthorizationCodeClient {
      * @param cloudInstanceHostName - cloud instance host name from authorization code payload
      * @param correlationId - request correlation id
      */
+    private isValidBareHostName(hostName: string): boolean {
+        if (
+            !hostName ||
+            hostName.length > 253 ||
+            /[\s/\\?#@:%]/.test(hostName) ||
+            hostName.startsWith(".") ||
+            hostName.endsWith(".")
+        ) {
+            return false;
+        }
+
+        const labels = hostName.split(".");
+        if (labels.length === 0) {
+            return false;
+        }
+
+        const labelRegex = /^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$/;
+        for (const label of labels) {
+            if (!labelRegex.test(label)) {
+                return false;
+            }
+        }
+
+        if (/^\d+$/.test(labels[labels.length - 1])) {
+            return false;
+        }
+
+        return true;
+    }
+
+    private static readonly BUILTIN_TRUSTED_CLOUD_HOSTS: ReadonlyMap<
+        string,
+        string
+    > = new Map(
+        InstanceDiscoveryMetadata.metadata.flatMap((entry) => {
+            const preferredNetwork = entry.preferred_network.toLowerCase();
+            const entries: Array<[string, string]> = [
+                [preferredNetwork, preferredNetwork],
+            ];
+            for (const alias of entry.aliases) {
+                entries.push([alias.toLowerCase(), preferredNetwork]);
+            }
+            return entries;
+        })
+    );
+
+    private parseKnownAuthorityHost(authority: string): string | null {
+        const trimmed = authority.trim();
+        if (!trimmed) {
+            return null;
+        }
+        try {
+            const parsed = new URL(
+                trimmed.includes("://") ? trimmed : `https://${trimmed}`
+            );
+            if (
+                parsed.protocol !== "https:" ||
+                (parsed.port !== "" && parsed.port !== "443") ||
+                parsed.username !== "" ||
+                parsed.password !== ""
+            ) {
+                return null;
+            }
+            const host = parsed.hostname.toLowerCase();
+            return this.isValidBareHostName(host) ? host : null;
+        } catch {
+            return null;
+        }
+    }
+
+    private buildTrustedCloudHosts(): {
+        trustedHosts: Map<string, string>;
+        initialAuthorityCloud: string | null;
+    } {
+        const trustedHosts = new Map<string, string>(
+            AuthorizationCodeClient.BUILTIN_TRUSTED_CLOUD_HOSTS
+        );
+
+        const rawCloudDiscoveryMetadata =
+            this.authority?.options?.cloudDiscoveryMetadata;
+        if (rawCloudDiscoveryMetadata) {
+            try {
+                const parsed = JSON.parse(rawCloudDiscoveryMetadata);
+                if (Array.isArray(parsed?.metadata)) {
+                    for (const entry of parsed.metadata) {
+                        if (
+                            typeof entry?.preferred_network !== "string" ||
+                            !this.isValidBareHostName(entry.preferred_network)
+                        ) {
+                            continue;
+                        }
+                        const preferredNetwork =
+                            entry.preferred_network.toLowerCase();
+                        trustedHosts.set(preferredNetwork, preferredNetwork);
+                        if (Array.isArray(entry.aliases)) {
+                            for (const alias of entry.aliases) {
+                                if (
+                                    typeof alias === "string" &&
+                                    this.isValidBareHostName(alias)
+                                ) {
+                                    trustedHosts.set(
+                                        alias.toLowerCase(),
+                                        preferredNetwork
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch {
+                // Ignore malformed cloudDiscoveryMetadata; fail closed via remaining trusted sources.
+            }
+        }
+
+        let initialAuthorityCloud: string | null = null;
+        const rawInitialAuthority =
+            typeof this.authority?.canonicalAuthority === "string"
+                ? this.authority.canonicalAuthority
+                : typeof this.authority?.hostnameAndPort === "string"
+                ? this.authority.hostnameAndPort
+                : "";
+        if (rawInitialAuthority) {
+            const initialHost =
+                this.parseKnownAuthorityHost(rawInitialAuthority);
+            if (initialHost) {
+                if (!trustedHosts.has(initialHost)) {
+                    trustedHosts.set(initialHost, initialHost);
+                }
+                initialAuthorityCloud =
+                    trustedHosts.get(initialHost) ?? initialHost;
+            }
+        }
+
+        const knownAuthorities = this.authority?.options?.knownAuthorities;
+        if (Array.isArray(knownAuthorities)) {
+            for (const knownAuthority of knownAuthorities) {
+                if (typeof knownAuthority !== "string") {
+                    continue;
+                }
+                const knownHost = this.parseKnownAuthorityHost(knownAuthority);
+                if (knownHost && !trustedHosts.has(knownHost)) {
+                    const mappedCloud =
+                        this.resolveTrustedCloud(
+                            knownHost,
+                            trustedHosts,
+                            initialAuthorityCloud
+                        ) ?? knownHost;
+                    trustedHosts.set(knownHost, mappedCloud);
+                }
+            }
+        }
+
+        return { trustedHosts, initialAuthorityCloud };
+    }
+
+    private createStagingCacheManager(): {
+        cacheManager: ICacheManager;
+        commit: () => void;
+    } {
+        const baseCacheManager = this.cacheManager;
+        let committed = false;
+        const stagedWrites: Array<{
+            key: string;
+            entity: AuthorityMetadataEntity;
+            correlationId: string;
+        }> = [];
+
+        const cacheManager: ICacheManager = Object.assign(
+            Object.create(baseCacheManager),
+            {
+                getAuthorityMetadataByAlias(
+                    host: string,
+                    correlationId: string
+                ): AuthorityMetadataEntity | null {
+                    const existing =
+                        baseCacheManager.getAuthorityMetadataByAlias(
+                            host,
+                            correlationId
+                        );
+                    if (!existing || committed) {
+                        return existing;
+                    }
+                    return {
+                        ...existing,
+                        aliases: Array.isArray(existing.aliases)
+                            ? [...existing.aliases]
+                            : [],
+                    };
+                },
+                generateAuthorityMetadataCacheKey(authority: string): string {
+                    return baseCacheManager.generateAuthorityMetadataCacheKey(
+                        authority
+                    );
+                },
+                setAuthorityMetadata(
+                    key: string,
+                    entity: AuthorityMetadataEntity,
+                    correlationId: string
+                ): void {
+                    if (committed) {
+                        baseCacheManager.setAuthorityMetadata(
+                            key,
+                            entity,
+                            correlationId
+                        );
+                        return;
+                    }
+                    stagedWrites.push({ key, entity, correlationId });
+                },
+            }
+        );
+
+        return {
+            cacheManager,
+            commit: () => {
+                committed = true;
+                for (const write of stagedWrites) {
+                    baseCacheManager.setAuthorityMetadata(
+                        write.key,
+                        write.entity,
+                        write.correlationId
+                    );
+                }
+                stagedWrites.length = 0;
+            },
+        };
+    }
+
+    private resolveTrustedCloud(
+        host: string,
+        trustedHosts: ReadonlyMap<string, string>,
+        initialAuthorityCloud: string | null
+    ): string | undefined {
+        const mapped = trustedHosts.get(host);
+        if (mapped) {
+            return mapped;
+        }
+        if (
+            initialAuthorityCloud &&
+            typeof this.authority?.discoveryComplete === "function" &&
+            this.authority.discoveryComplete() &&
+            typeof this.authority?.isAlias === "function" &&
+            this.authority.isAlias(host)
+        ) {
+            return initialAuthorityCloud;
+        }
+        return undefined;
+    }
+
     private async updateTokenEndpointAuthority(
         cloudInstanceHostName: string,
         correlationId: string
     ): Promise<void> {
-        const cloudInstanceAuthorityUri = `https://${cloudInstanceHostName}/${this.authority.tenant}/`;
+        if (
+            !this.isValidBareHostName(cloudInstanceHostName) ||
+            typeof URL !== "function"
+        ) {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.endpointResolutionError,
+                correlationId
+            );
+        }
+
+        const normalizedHostName = cloudInstanceHostName.toLowerCase();
+        const { trustedHosts, initialAuthorityCloud } =
+            this.buildTrustedCloudHosts();
+        const expectedCloud = this.resolveTrustedCloud(
+            normalizedHostName,
+            trustedHosts,
+            initialAuthorityCloud
+        );
+        if (!expectedCloud) {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.endpointResolutionError,
+                correlationId
+            );
+        }
+
+        const cloudInstanceAuthorityUri = `https://${normalizedHostName}/${this.authority.tenant}/`;
+        let parsedHostName: string;
+        try {
+            parsedHostName = new URL(
+                cloudInstanceAuthorityUri
+            ).hostname.toLowerCase();
+        } catch {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.endpointResolutionError,
+                correlationId
+            );
+        }
+        if (parsedHostName !== normalizedHostName) {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.endpointResolutionError,
+                correlationId
+            );
+        }
+
+        const stagingCache = this.createStagingCacheManager();
         const cloudInstanceAuthority = await createDiscoveredInstance(
             cloudInstanceAuthorityUri,
             this.networkClient,
-            this.cacheManager,
+            stagingCache.cacheManager,
             this.authority.options,
             this.logger,
             correlationId,
             this.performanceClient
         );
+
+        let resolvedTokenEndpointUrl: URL;
+        try {
+            resolvedTokenEndpointUrl = new URL(
+                cloudInstanceAuthority.tokenEndpoint
+            );
+        } catch {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.endpointResolutionError,
+                correlationId
+            );
+        }
+        const resolvedTokenHost =
+            resolvedTokenEndpointUrl.hostname.toLowerCase();
+        const resolvedCloud = this.resolveTrustedCloud(
+            resolvedTokenHost,
+            trustedHosts,
+            initialAuthorityCloud
+        );
+        if (
+            resolvedTokenEndpointUrl.protocol !== "https:" ||
+            (resolvedTokenEndpointUrl.port !== "" &&
+                resolvedTokenEndpointUrl.port !== "443") ||
+            resolvedTokenEndpointUrl.username !== "" ||
+            resolvedTokenEndpointUrl.password !== "" ||
+            !resolvedCloud ||
+            resolvedCloud !== expectedCloud
+        ) {
+            throw createClientAuthError(
+                ClientAuthErrorCodes.endpointResolutionError,
+                correlationId
+            );
+        }
+        stagingCache.commit();
         this.authority = cloudInstanceAuthority;
     }
 }

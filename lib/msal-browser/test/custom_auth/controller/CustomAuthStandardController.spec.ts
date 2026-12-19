@@ -34,6 +34,9 @@ import {
 import { CustomAuthFlowScenarioV2 } from "../../../src/custom_auth/core/auth_flow/v2/CustomAuthFlowScenarioV2.js";
 import { CustomAuthResultV2 } from "../../../src/custom_auth/core/auth_flow/v2/CustomAuthResultV2.js";
 import { InvalidArgumentError } from "../../../src/custom_auth/core/error/InvalidArgumentError.js";
+import { RefreshTokenClient } from "@azure/msal-common/browser";
+import { SignInContinuationState } from "../../../src/custom_auth/sign_in/auth_flow/state/SignInContinuationState.js";
+import { SignInScenario } from "../../../src/custom_auth/sign_in/auth_flow/SignInScenario.js";
 
 jest.mock(
     "../../../src/custom_auth/core/network_client/custom_auth_api/CustomAuthApiClient.js",
@@ -43,6 +46,7 @@ jest.mock(
             requestChallenge: jest.fn(),
             requestTokensWithPassword: jest.fn(),
             requestTokensWithOTP: jest.fn(),
+            requestTokenWithContinuationToken: jest.fn(),
             requestAuthMethods: jest.fn(),
         };
         let signUpApiClient = {
@@ -311,6 +315,211 @@ describe("CustomAuthStandardController", () => {
                         "Error: invalid_argument: The argument 'inputs.username' is invalid."
                     ),
                     correlationId
+                );
+            }
+        );
+    });
+
+    describe("configured client capabilities", () => {
+        const correlationId = "correlation-id";
+        const scopes = ["User.Read"];
+        const claims = '{"access_token":{"xms_cc":{"values":["CP1"]}}}';
+
+        beforeEach(() => {
+            controller["customAuthConfig"].auth.clientCapabilities = ["CP1"];
+        });
+
+        afterEach(() => {
+            controller["browserStorage"].clear(correlationId);
+            jest.restoreAllMocks();
+        });
+
+        async function expectCachedToken(
+            account: CustomAuthAccountData
+        ): Promise<void> {
+            const refreshSpy = jest
+                .spyOn(
+                    RefreshTokenClient.prototype,
+                    "acquireTokenByRefreshToken"
+                )
+                .mockRejectedValue(new Error("Unexpected refresh request"));
+            jest.mocked(global.fetch).mockClear();
+
+            const silent = await account.getAccessToken({
+                scopes,
+                forceRefresh: false,
+            });
+
+            expect(silent.error).toBeUndefined();
+            expect(silent.data?.accessToken).toBe(
+                TestServerTokenResponse.access_token
+            );
+            expect(silent.data?.fromCache).toBe(true);
+            expect(refreshSpy).not.toHaveBeenCalled();
+            expect(global.fetch).not.toHaveBeenCalled();
+        }
+
+        it.each([true, false])(
+            "sends CP1 and reuses V1 sign-in tokens (upfront password: %s)",
+            async (upfrontPassword) => {
+                signInApiClient.initiate.mockResolvedValue({
+                    continuation_token: "ct-start",
+                });
+                signInApiClient.requestChallenge.mockResolvedValue({
+                    challenge_type: ChallengeType.PASSWORD,
+                    correlation_id: correlationId,
+                    continuation_token: "ct-password",
+                });
+                signInApiClient.requestTokensWithPassword.mockResolvedValue(
+                    TestServerTokenResponse
+                );
+
+                const result = await controller.signIn({
+                    correlationId,
+                    username: "test@test.com",
+                    password: upfrontPassword ? "test-password" : undefined,
+                    scopes,
+                });
+                expect(result.error).toBeUndefined();
+                let account = result.data;
+                if (!upfrontPassword) {
+                    if (!result.isPasswordRequired()) {
+                        throw new Error("Expected password-required state");
+                    }
+                    const completed = await result.state.submitPassword(
+                        "test-password"
+                    );
+                    expect(completed.error).toBeUndefined();
+                    account = completed.data;
+                }
+
+                expect(
+                    signInApiClient.requestTokensWithPassword
+                ).toHaveBeenCalledWith(expect.objectContaining({ claims }));
+                expect(account).toBeDefined();
+                await expectCachedToken(account!);
+            }
+        );
+
+        it("sends CP1 and reuses V1 continuation sign-in tokens", async () => {
+            signInApiClient.requestTokenWithContinuationToken.mockResolvedValue(
+                TestServerTokenResponse
+            );
+            const state = new SignInContinuationState({
+                correlationId,
+                username: "test@test.com",
+                continuationToken: "ct-sign-up",
+                signInScenario: SignInScenario.SignInAfterSignUp,
+                config: controller["customAuthConfig"],
+                logger: controller["logger"],
+                signInClient: controller["signInClient"],
+                cacheClient: controller["cacheClient"],
+                jitClient: controller["jitClient"],
+                mfaClient: controller["mfaClient"],
+            });
+
+            const result = await state.signIn({ scopes });
+
+            expect(result.error).toBeUndefined();
+            expect(
+                signInApiClient.requestTokenWithContinuationToken
+            ).toHaveBeenCalledWith(expect.objectContaining({ claims }));
+            expect(result.data).toBeDefined();
+            await expectCachedToken(result.data!);
+        });
+
+        it("sends CP1 and reuses V2 sign-in tokens through password continuation", async () => {
+            const authorizeSpy = jest
+                .spyOn(
+                    CustomAuthApiClientV2.prototype,
+                    "authorizeChallengeStart"
+                )
+                .mockResolvedValue({
+                    continuationToken: "ct-entry",
+                    signInHref: "https://spasamples.ciamlogin.com/sign-in",
+                });
+            jest.spyOn(
+                CustomAuthApiClientV2.prototype,
+                "signInStart"
+            ).mockResolvedValue({
+                continuationToken: "ct-start",
+                authenticationFactor: "singleFactor",
+                methods: [
+                    {
+                        id: "password",
+                        type: "password",
+                        challengeHref:
+                            "https://spasamples.ciamlogin.com/challenge",
+                    },
+                ],
+            });
+            jest.spyOn(
+                CustomAuthApiClientV2.prototype,
+                "requestChallenge"
+            ).mockResolvedValue({
+                nextAction: "verify",
+                type: "password",
+                continuationToken: "ct-password",
+                verifyHref: "https://spasamples.ciamlogin.com/verify",
+            });
+            jest.spyOn(
+                CustomAuthApiClientV2.prototype,
+                "verifyChallenge"
+            ).mockResolvedValue({
+                nextAction: "continue",
+                continuationToken: "ct-complete",
+                continueHref: "https://spasamples.ciamlogin.com/continue",
+            });
+            const completeSpy = jest
+                .spyOn(CustomAuthApiClientV2.prototype, "completeWithTokens")
+                .mockResolvedValue(TestServerTokenResponse);
+
+            const result = await controller.signInV2({
+                correlationId,
+                username: "test@test.com",
+                scopes,
+            });
+
+            expect(result.error).toBeUndefined();
+            expect(authorizeSpy).toHaveBeenCalledWith(
+                expect.objectContaining({ correlationId }),
+                expect.arrayContaining(scopes),
+                claims
+            );
+            if (!result.isPasswordRequired()) {
+                throw new Error("Expected V2 password-required state");
+            }
+            const completed = await result.state.submitPassword(
+                "test-password"
+            );
+            expect(completed.error).toBeUndefined();
+            expect(completeSpy).toHaveBeenCalledTimes(1);
+            expect(completed.data).toBeDefined();
+            await expectCachedToken(completed.data!);
+        });
+
+        it.each(["signUpV2", "resetPasswordV2"] as const)(
+            "sends CP1 at %s entry for subsequent sign-in continuations",
+            async (method) => {
+                const authorizeSpy = jest
+                    .spyOn(
+                        CustomAuthApiClientV2.prototype,
+                        "authorizeChallengeStart"
+                    )
+                    .mockRejectedValue(
+                        new Error("Stop at the network boundary")
+                    );
+
+                await controller[method]({
+                    correlationId,
+                    username: "test@test.com",
+                    scopes,
+                });
+
+                expect(authorizeSpy).toHaveBeenCalledWith(
+                    expect.objectContaining({ correlationId }),
+                    expect.arrayContaining(scopes),
+                    claims
                 );
             }
         );

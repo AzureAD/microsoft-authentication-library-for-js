@@ -2,7 +2,7 @@
 
 ***
 
-**[BrowserConfigurationAuthErrors](#Browserconfigurationautherrors)**
+**[BrowserConfigurationAuthErrors](#browserconfigurationautherrors)**
 
 1. [stubbed_public_client_application_called](#stubbed_public_client_application_called)
 

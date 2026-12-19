@@ -98,7 +98,6 @@ Exported types are `NestedAppAuthBridge`, `NestedAppAuthBridgeOptions`,
 | `host?: "auto" \| "wkwebview" \| "webview2"` | `auto`; detects WKWebView before WebView2                     |
 | `handlerName?: string`                       | `nestedAppAuth`, for WKWebView                                |
 | `maxMessageLength?: number`                  | 1,048,576 JavaScript string characters; positive safe integer |
-| `replaceExisting?: boolean`                  | False; reuses an existing active global                       |
 | `transport?: NestedAppAuthTransport`         | Injected transport takes precedence over host detection       |
 
 The `host` option selects a built-in transport only when no transport is injected.
@@ -125,20 +124,30 @@ const bridge = new DefaultNestedAppAuthBridge(transport);
 ```
 
 The interface has `postMessage(message: string): void`,
-`start(onMessage: (message: unknown) => void): void`, and `dispose(): void`.
+`start(onMessage: (message: unknown) => void, onDisconnect?: (error?: Error) => void): void`, and `dispose(): void`.
 `start` connects incoming messages to the supplied callback.
 
 ## Wire and Lifecycle
 
-Outgoing strings pass through unchanged, including opaque non-JSON strings.
-Incoming strings are unchanged; other values use `JSON.stringify`. Undefined or
-otherwise nonserializable results throw. Both directions enforce the length limit.
-This package does not parse NAA, generate init responses, interpret methods, map
-tokens/errors, track requests, or implement timers, cancellation, replay registries,
-or concurrency limits. The native host owns NAA processing and security policy.
+The bridge checks the length and JSON envelope before sending or delivering a
+message. Requests require `NestedAppAuthRequest`, a nonblank `requestId`, and
+`GetInitContext`, `GetToken`, or `GetTokenPopup`. Token requests also require
+nonblank `tokenParams.clientId` and `correlationId` and a string `scope`.
+Responses require `NestedAppAuthResponse`, a nonblank `requestId`, boolean
+`success`, and an error object on failure. Invalid messages throw. Valid strings
+pass through unchanged; incoming objects use `JSON.stringify`. WebView2 ignores
+unrelated typed host events, but validates ambiguous messages. The native host
+still owns authentication and token processing.
 
-The bridge supports `postMessage`, `addEventListener("message", callback)`,
-`removeEventListener("message", callback)`, `__dispatch`, and `dispose`.
+`subscribeConnectionState` returns an unsubscribe function. MSAL Browser uses
+this optional hook to reject pending requests on disposal or disconnect. An
+injected transport can report a disconnect via the second callback to `start`.
+A transport send failure also closes the bridge. Invalid responses throw without
+closing the bridge or settling pending requests. The bridge does not replay requests.
+
+The shared interface requires `postMessage`, `addEventListener("message", callback)`
+and `removeEventListener("message", callback)`. Only the owner of a
+`DefaultNestedAppAuthBridge` should call its `__dispatch` and `dispose` methods.
 Both listener methods accept `name: string`; names other than `"message"` are ignored.
 Listeners are deduplicated and delivered from a snapshot. A throwing listener does
 not block later subscribers. Each listener receives the same immutable string.
@@ -150,14 +159,12 @@ after `dispose`.
 
 Disposal is idempotent, clears subscribers, and detaches the WebView2 listener. It
 does not delete or rewrite the global. Posting, subscribing, or dispatching after
-disposal throws. Reinstalling a locally disposed bridge creates a fresh bridge;
-unknown third-party globals are reused unless replacement is requested.
-
-Replacement resolves the transport and validates the message limit before disposing
-the old bridge, then starts the replacement. Unsupported hosts and invalid limits
-leave the previous bridge active. If transport startup fails, the error propagates
-and the previous bridge remains disposed; there is no rollback. Injected transports
-are responsible for exception-safe startup and cleanup.
+disposal throws. Installation returns the existing global for the lifetime of
+the document, including host-provided or disposed bridges. The `replaceExisting`
+option has been removed. After disconnect or disposal, restore host readiness and
+reload the document to install a new bridge. Injected transports must tolerate
+disposal after a partial start. Recursive installation on the same window is
+rejected; a failed initial installation can be retried.
 
 There are no old `installNativeBridge`, `createProtocol`, `validateNativeRequest`,
 `MsalBridge`, or `MsalBridgeFacade` compatibility exports. Consumers of those APIs

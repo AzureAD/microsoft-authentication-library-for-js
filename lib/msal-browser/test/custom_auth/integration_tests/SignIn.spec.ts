@@ -27,6 +27,29 @@ import { MfaSubmitChallengeResult } from "../../../src/custom_auth/core/auth_flo
 describe("Sign in", () => {
     let app: CustomAuthPublicClientApplication;
     const correlationId = "test-correlation-id";
+    const capabilityClaims = JSON.stringify({
+        access_token: { xms_cc: { values: ["CP1"] } },
+    });
+
+    function expectCapabilityCache(): void {
+        const controller = app[
+            "customAuthController"
+        ] as CustomAuthStandardController;
+        const cache = controller["browserStorage"];
+        const account = app.getAllAccounts()[0];
+        const request = {
+            authority: customAuthConfig.auth.authority!,
+            correlationId,
+            scopes: TestServerTokenResponse.scope.split(" "),
+        };
+        expect(cache.getAccessToken(account, request)).toBeNull();
+        expect(
+            cache.getAccessToken(account, {
+                ...request,
+                claims: capabilityClaims,
+            })?.secret
+        ).toBe(TestServerTokenResponse.access_token);
+    }
 
     beforeEach(async () => {
         app = (await CustomAuthPublicClientApplication.create(
@@ -435,6 +458,7 @@ describe("Sign in", () => {
 
         const claims = JSON.stringify({
             access_token: {
+                xms_cc: { values: ["CP1"] },
                 acrs: {
                     essential: true,
                     value: "c1",
@@ -456,6 +480,26 @@ describe("Sign in", () => {
         expect(result.isCompleted()).toBe(true);
         expect(result.data).toBeDefined();
         expect(result.data).toBeInstanceOf(CustomAuthAccountData);
+        const controller = app[
+            "customAuthController"
+        ] as CustomAuthStandardController;
+        const cache = controller["browserStorage"];
+        const account = app.getAllAccounts()[0];
+        const cacheRequest = {
+            authority: customAuthConfig.auth.authority!,
+            correlationId,
+            scopes: TestServerTokenResponse.scope.split(" "),
+        };
+        expect(cache.getAccessToken(account, cacheRequest)).toBeNull();
+        expect(
+            cache.getAccessToken(account, { ...cacheRequest, claims })?.secret
+        ).toBe(TestServerTokenResponse.access_token);
+        const tokenRequest = new URLSearchParams(
+            (fetch as jest.Mock).mock.calls[2][1].body
+        );
+        expect(
+            JSON.parse(tokenRequest.get("claims")!).access_token.xms_cc.values
+        ).toEqual(["CP1"]);
     });
 
     it("should handle JIT registration required after signIn() and complete flow with email verification", async () => {
@@ -551,6 +595,7 @@ describe("Sign in", () => {
             username: "test@test.com",
             password: "password",
             correlationId: correlationId,
+            claims: capabilityClaims,
         };
 
         const result = await app.signIn(signInInputs);
@@ -603,6 +648,7 @@ describe("Sign in", () => {
         expect(submitResult.error).toBeUndefined();
         expect(submitResult.isCompleted()).toBe(true);
         expect(submitResult.data).toBeInstanceOf(CustomAuthAccountData);
+        expectCapabilityCache();
     });
 
     it("should handle JIT registration required after submitPassword() and complete flow with email verification", async () => {
@@ -1369,6 +1415,7 @@ describe("Sign in", () => {
             username: "test@test.com",
             password: "password",
             correlationId: correlationId,
+            claims: capabilityClaims,
         };
 
         const result = await app.signIn(signInInputs);
@@ -1414,6 +1461,7 @@ describe("Sign in", () => {
         expect(submitChallengeResult.data).toBeInstanceOf(
             CustomAuthAccountData
         );
+        expectCapabilityCache();
     });
 
     it("should handle MFA required after submitCode() and complete flow", async () => {

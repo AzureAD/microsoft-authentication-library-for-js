@@ -60,38 +60,8 @@ export class ClientCredentialClient extends BaseClient {
     public async acquireToken(
         request: CommonClientCredentialRequest
     ): Promise<AuthenticationResult | null> {
-        // Build additional cache key components for cache isolation
-        let additionalCacheKeyComponents: Record<string, string> | undefined;
-        if (request.fmiPath) {
-            additionalCacheKeyComponents = {
-                ...additionalCacheKeyComponents,
-                fmi_path: request.fmiPath,
-            };
-        }
-        /*
-         * Client-originated claims participate in the cache key (unlike server-issued `claims`,
-         * which bypasses the cache). Identical claims values are served from cache; different
-         * values produce separate cache entries. Gate on `!isEmptyObj` (not just `trim()`) so an
-         * empty/whitespace or empty-object (`{}`) value - which contributes nothing to the request
-         * body - does not fragment the cache from an omitted `claimsFromClient`.
-         */
-        if (
-            request.claimsFromClient &&
-            !StringUtils.isEmptyObj(request.claimsFromClient)
-        ) {
-            additionalCacheKeyComponents = {
-                ...additionalCacheKeyComponents,
-                client_claims: request.claimsFromClient,
-            };
-        }
-
         if (request.skipCache || !StringUtils.isEmptyObj(request.claims)) {
-            return this.executeTokenRequest(
-                request,
-                this.authority,
-                /* refreshAccessToken */ undefined,
-                additionalCacheKeyComponents
-            );
+            return this.executeTokenRequest(request, this.authority);
         }
 
         const [cachedAuthenticationResult, lastCacheOutcome] =
@@ -101,8 +71,7 @@ export class ClientCredentialClient extends BaseClient {
                 this.cryptoUtils,
                 this.authority,
                 this.cacheManager,
-                this.serverTelemetryManager,
-                additionalCacheKeyComponents
+                this.serverTelemetryManager
             );
 
         if (cachedAuthenticationResult) {
@@ -121,20 +90,14 @@ export class ClientCredentialClient extends BaseClient {
                 await this.executeTokenRequest(
                     request,
                     this.authority,
-                    refreshAccessToken,
-                    additionalCacheKeyComponents
+                    refreshAccessToken
                 );
             }
 
             // return the cached token
             return cachedAuthenticationResult;
         } else {
-            return this.executeTokenRequest(
-                request,
-                this.authority,
-                /* refreshAccessToken */ undefined,
-                additionalCacheKeyComponents
-            );
+            return this.executeTokenRequest(request, this.authority);
         }
     }
 
@@ -147,8 +110,7 @@ export class ClientCredentialClient extends BaseClient {
         cryptoUtils: ICrypto,
         authority: Authority,
         cacheManager: CacheManager,
-        serverTelemetryManager?: ServerTelemetryManager | null,
-        additionalCacheKeyComponents?: Record<string, string>
+        serverTelemetryManager?: ServerTelemetryManager | null
     ): Promise<[AuthenticationResult | null, Constants.CacheOutcome]> {
         const clientConfiguration = config as ClientConfiguration;
         const managedIdentityConfiguration =
@@ -178,8 +140,7 @@ export class ClientCredentialClient extends BaseClient {
                 clientConfiguration.authOptions.clientId,
             new ScopeSet(request.scopes || [], request.correlationId),
             cacheManager,
-            request.correlationId,
-            additionalCacheKeyComponents
+            request
         );
 
         if (
@@ -255,9 +216,9 @@ export class ClientCredentialClient extends BaseClient {
         id: string,
         scopeSet: ScopeSet,
         cacheManager: CacheManager,
-        correlationId: string,
-        additionalCacheKeyComponents?: Record<string, string>
+        request: CommonClientCredentialRequest
     ): AccessTokenEntity | null {
+        const correlationId = request.correlationId;
         const accessTokenFilter: CredentialFilter = {
             homeAccountId: "",
             environment:
@@ -269,7 +230,8 @@ export class ClientCredentialClient extends BaseClient {
                 scopeSet.asArray(),
                 correlationId
             ),
-            additionalCacheKeyComponents: additionalCacheKeyComponents,
+            additionalCacheKeyComponents:
+                cacheManager.getAccessTokenCacheKeyComponents(request),
         };
 
         const accessTokens = cacheManager.getAccessTokensByFilter(
@@ -295,8 +257,7 @@ export class ClientCredentialClient extends BaseClient {
     private async executeTokenRequest(
         request: CommonClientCredentialRequest,
         authority: Authority,
-        refreshAccessToken?: boolean,
-        additionalCacheKeyComponents?: Record<string, string>
+        refreshAccessToken?: boolean
     ): Promise<AuthenticationResult | null> {
         let serverTokenResponse: ServerAuthorizationTokenResponse;
         let reqTimestamp: number;
@@ -388,13 +349,7 @@ export class ClientCredentialClient extends BaseClient {
             this.authority,
             reqTimestamp,
             request,
-            ApiId.acquireTokenByClientCredential,
-            undefined, // authCodePayload
-            undefined, // userAssertionHash
-            undefined, // handlingRefreshTokenResponse
-            undefined, // forceCacheRefreshTokenResponse
-            undefined, // serverRequestId
-            additionalCacheKeyComponents
+            ApiId.acquireTokenByClientCredential
         );
 
         return tokenResponse;

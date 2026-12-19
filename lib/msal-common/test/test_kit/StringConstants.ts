@@ -332,6 +332,7 @@ export const PREFERRED_CACHE_ALIAS = "login.windows.net";
 export const ADFS_AUTHORITY = "myadfs.com/adfs";
 
 export const DEFAULT_TENANT_DISCOVERY_RESPONSE = {
+    status: 200,
     body: {
         tenant_discovery_endpoint:
             "https://login.microsoftonline.com/common/v2.0/.well-known/openid-configuration",

@@ -16,6 +16,26 @@ export async function switchToVersionAndVerifyCacheWasUsed(
     page: puppeteer.Page,
     screenshot: Screenshot
 ) {
+    return switchToVersionAndVerifyTokenSource(version, page, screenshot, true);
+}
+
+/**
+ * Verifies schema upgrades renew the access token using the shared refresh token.
+ */
+export async function switchToVersionAndVerifyRefreshWasUsed(
+    version: string,
+    page: puppeteer.Page,
+    screenshot: Screenshot
+) {
+    return switchToVersionAndVerifyTokenSource(version, page, screenshot, false);
+}
+
+async function switchToVersionAndVerifyTokenSource(
+    version: string,
+    page: puppeteer.Page,
+    screenshot: Screenshot,
+    fromCache: boolean
+) {
     const networkRequests: puppeteer.HTTPRequest[] = [];
     const requestListener = (request: puppeteer.HTTPRequest) => {
         if (
@@ -46,8 +66,21 @@ export async function switchToVersionAndVerifyCacheWasUsed(
             .wait();
         const authData = JSON.parse(authDataText || "");
 
-        expect(authData.fromCache).toBe(true);
-        expect(networkRequests.map((request) => request.url())).toEqual([]);
+        expect(authData.fromCache).toBe(fromCache);
+        if (fromCache) {
+            expect(networkRequests.map((request) => request.url())).toEqual([]);
+        } else {
+            expect(
+                networkRequests.some((request) =>
+                    request.url().includes("/token")
+                )
+            ).toBe(true);
+            expect(
+                networkRequests.some((request) =>
+                    request.url().includes("/authorize")
+                )
+            ).toBe(false);
+        }
     } finally {
         page.off("request", requestListener);
     }
