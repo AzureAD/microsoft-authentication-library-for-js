@@ -8,6 +8,10 @@ If you are coming from MSAL v4, you can follow this guide to update your code to
 
 ## API Breaking Changes
 
+### Platform broker default
+
+Platform broker support is now enabled by default for compatible protocols. Applications that previously omitted `system.allowPlatformBroker` may now acquire device-bound tokens through an available platform broker. Set `system.allowPlatformBroker` to `false` to retain web-only behavior. OIDC mode remains disabled by default, and the experimental DOM API transport still requires explicit opt-in. See [device-bound tokens](./device-bound-tokens.md) for supported environments and behavioral differences.
+
 ### SignedHttpRequest.removeKeys return type has changed
 
 The `removeKeys` function on the `SignedHttpRequest` class now returns `Promise<void>` instead of `Promise<boolean>`. A successful resolution of the promise is now equivalent to what was previously a return value of `true`. If a failure occurs it will now be thrown as an error instead of returning `false`
@@ -37,7 +41,7 @@ await shr
 
 ### TokenCache and loadExternalTokens
 
-MSAL JS API for [loadExternalTokens](../testing.md#the-loadexternaltokens-api) is modified. The changes include:
+MSAL JS API for [loadExternalTokens](./testing.md#the-loadexternaltokens-api) is modified. The changes include:
 
 -   `TokenCache` object and `getTokenCache()` have been removed
 -   The `loadExternalTokens()` API is now a separate export and requires `Configuration` as a parameter
@@ -356,7 +360,7 @@ The setup varies by build system — see the **[Redirect Bridge — Framework-Sp
 | [Vite](./redirect-bridge.md#vite)                                   | Multi-page `rollupOptions.input` |
 | [Webpack](./redirect-bridge.md#webpack)                             | Separate entry + `HtmlWebpackPlugin` |
 | [Next.js](./redirect-bridge.md#nextjs)                              | Page component excluded from `MsalProvider` |
-| [CRA (Create React App)](./redirect-bridge.md#create-react-app-cra) | Static `public/redirect.html` page |
+| [CRA (Create React App)](./redirect-bridge.md#webpack) | Static `public/redirect.html` page |
 | [Express.js](./redirect-bridge.md#expressjs--nodejs-backend)        | Server-side COOP header exclusion |
 
 **See also:** [Redirect URI considerations](./login-user.md#redirecturi-considerations) | [Popup interaction_in_progress errors](./login-user.md#handling-popup-interaction_in_progress-errors) | [MDN: COOP](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Cross-Origin-Opener-Policy)

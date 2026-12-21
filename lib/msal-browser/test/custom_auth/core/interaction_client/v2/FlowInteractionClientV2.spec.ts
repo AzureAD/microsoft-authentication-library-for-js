@@ -399,6 +399,7 @@ describe("FlowInteractionClientV2", () => {
                 continuationToken: "ct-start",
                 scenario: "signUp",
                 scopes: ["User.Read", "openid", "profile", "offline_access"],
+                claims: runtimeInputs.claims,
                 links: {
                     verify: "https://endpoint/signup/verify",
                     resend: "https://endpoint/signup/resend",
@@ -728,6 +729,7 @@ describe("FlowInteractionClientV2", () => {
                 continuationToken: "ct-challenge",
                 scenario: "signIn",
                 scopes: ["User.Read", "openid", "profile", "offline_access"],
+                claims: '{"access_token":{"acrs":{"value":"c4"}}}',
                 links: {
                     challenge: "https://endpoint/password/challenge",
                     verify: "https://endpoint/password/verify",
@@ -1805,7 +1807,8 @@ describe("FlowInteractionClientV2", () => {
                 tokenResponse,
                 continuationState.scopes,
                 correlationId,
-                expect.any(Number)
+                expect.any(Number),
+                undefined
             );
         });
 
@@ -4494,7 +4497,8 @@ describe("FlowInteractionClientV2", () => {
                 tokenResponse,
                 continuationState.scopes,
                 correlationId,
-                expect.any(Number)
+                expect.any(Number),
+                undefined
             );
 
             expect(result.type).toBe(FLOW_COMPLETED_V2);
@@ -4528,7 +4532,8 @@ describe("FlowInteractionClientV2", () => {
                 tokenResponse,
                 continuationState.scopes,
                 correlationId,
-                SIGN_UP_V2_COMPLETE
+                SIGN_UP_V2_COMPLETE,
+                undefined
             );
         });
 

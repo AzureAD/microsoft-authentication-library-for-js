@@ -187,7 +187,7 @@ async function signInViaRelay(
             parameters.append(name, value);
         }
     }
-    expect(parameters.getAll("pocd")).toEqual(["1"]);
+    expect(parameters.getAll("pocd")).toEqual([]);
 
     const idp = await idpPromise;
 
@@ -525,7 +525,7 @@ describe.each([1, 2] as const)(
                 }
                 const logout = new URL(request.url);
                 expect(logout.pathname).toMatch(/\/logout$/);
-                expect(logout.searchParams.getAll("pocd")).toEqual(["1"]);
+                expect(logout.searchParams.getAll("pocd")).toEqual([]);
                 expect(
                     logout.searchParams.get("post_logout_redirect_uri")
                 ).toBe(`${APP_ORIGIN}/redirect`);

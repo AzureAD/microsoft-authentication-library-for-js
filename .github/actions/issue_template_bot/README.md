@@ -36,7 +36,7 @@ If a previously checked selection is unchecked the bot will take the following a
 
 ## Configuration
 
-The bot is configured via a json file located [here](#.github/issue_template_bot.json)
+The bot is configured via a json file located [here](../../issue_template_bot.json)
 
 Schema:
 ```javascript

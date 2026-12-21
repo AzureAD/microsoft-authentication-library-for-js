@@ -87,6 +87,7 @@ import { SignUpPasswordRequiredState } from "../sign_up/auth_flow/state/SignUpPa
 import { ResetPasswordCodeRequiredState } from "../reset_password/auth_flow/state/ResetPasswordCodeRequiredState.js";
 import { StandardController } from "../../controllers/StandardController.js";
 import { name } from "../../packageMetadata.js";
+import { ClaimsUtils } from "@azure/msal-common/browser";
 
 /*
  * Controller for standard native auth operations.
@@ -266,6 +267,11 @@ export class CustomAuthStandardController
                     correlationId
                 );
             }
+            const claims = ClaimsUtils.mergeClientCapabilities(
+                signInInputs.claims,
+                this.customAuthConfig.auth.clientCapabilities,
+                correlationId
+            );
 
             // start the signin flow
             const signInStartParams: SignInStartParams = {
@@ -310,7 +316,7 @@ export class CustomAuthStandardController
                         username: signInInputs.username,
                         codeLength: startResult.codeLength,
                         scopes: signInInputs.scopes ?? [],
-                        claims: signInInputs.claims,
+                        claims,
                     })
                 );
             } else if (
@@ -340,7 +346,7 @@ export class CustomAuthStandardController
                             mfaClient: this.mfaClient,
                             username: signInInputs.username,
                             scopes: signInInputs.scopes ?? [],
-                            claims: signInInputs.claims,
+                            claims,
                         })
                     );
                 }
@@ -360,7 +366,7 @@ export class CustomAuthStandardController
                     continuationToken: startResult.continuationToken,
                     password: signInInputs.password,
                     username: signInInputs.username,
-                    claims: signInInputs.claims,
+                    claims,
                 };
 
                 const submitPasswordResult =
@@ -407,7 +413,7 @@ export class CustomAuthStandardController
                             authMethods: submitPasswordResult.authMethods,
                             username: signInInputs.username,
                             scopes: signInInputs.scopes ?? [],
-                            claims: signInInputs.claims,
+                            claims,
                         })
                     );
                 } else if (
@@ -431,6 +437,7 @@ export class CustomAuthStandardController
                             cacheClient: this.cacheClient,
                             scopes: signInInputs.scopes ?? [],
                             authMethods: submitPasswordResult.authMethods ?? [],
+                            claims,
                         })
                     );
                 } else {
@@ -675,7 +682,11 @@ export class CustomAuthStandardController
                 correlationId,
                 username: inputs.username,
                 scopes: inputs.scopes,
-                claims: inputs.claims,
+                claims: ClaimsUtils.mergeClientCapabilities(
+                    inputs.claims,
+                    this.customAuthConfig.auth.clientCapabilities,
+                    correlationId
+                ),
             });
 
             this.logger.verbose(
@@ -768,7 +779,11 @@ export class CustomAuthStandardController
                 correlationId,
                 username: inputs.username,
                 scopes: inputs.scopes,
-                claims: inputs.claims,
+                claims: ClaimsUtils.mergeClientCapabilities(
+                    inputs.claims,
+                    this.customAuthConfig.auth.clientCapabilities,
+                    correlationId
+                ),
             });
 
             if (result.type === FLOW_PASSWORD_REQUIRED_V2) {
@@ -881,7 +896,11 @@ export class CustomAuthStandardController
                 correlationId,
                 username: inputs.username,
                 scopes: inputs.scopes,
-                claims: inputs.claims,
+                claims: ClaimsUtils.mergeClientCapabilities(
+                    inputs.claims,
+                    this.customAuthConfig.auth.clientCapabilities,
+                    correlationId
+                ),
                 attributes: inputs.attributes,
             });
 

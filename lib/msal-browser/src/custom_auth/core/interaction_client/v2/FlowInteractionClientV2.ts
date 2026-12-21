@@ -190,6 +190,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             continuationToken: startResult.continuationToken,
             scenario: CustomAuthFlowScenarioV2.SignIn,
             scopes,
+            claims: parameters.claims,
             links: {},
         };
         const methods = startResult.methods.map((method) => ({
@@ -293,6 +294,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                     continuationToken: startResult.continuationToken,
                     scenario: CustomAuthFlowScenarioV2.SignUp,
                     scopes,
+                    claims: parameters.claims,
                     links: {
                         verify: startResult.verifyHref,
                         resend: startResult.resendHref,
@@ -315,6 +317,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                 continuationToken: startResult.continuationToken,
                 scenario: CustomAuthFlowScenarioV2.SignIn,
                 scopes,
+                claims: parameters.claims,
                 links: {},
                 signUp: {
                     purpose: "existingAccount",
@@ -432,6 +435,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             continuationToken: startResult.continuationToken,
             scenario: CustomAuthFlowScenarioV2.PasswordReset,
             scopes,
+            claims: parameters.claims,
             links: {},
         };
         const methods = startResult.methods.map((method) => ({
@@ -735,6 +739,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                     continuationToken: verifyResult.continuationToken,
                     scenario: continuationState.scenario,
                     scopes: continuationState.scopes,
+                    claims: continuationState.claims,
                     links: { update: verifyResult.updateHref },
                 },
             });
@@ -961,6 +966,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                     continuationToken: pollResult.continuationToken,
                     scenario: continuationState.scenario,
                     scopes: continuationState.scopes,
+                    claims: continuationState.claims,
                     links: {},
                 },
                 methods: pollResult.methods.map((method) => ({
@@ -984,6 +990,7 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
                     continuationToken: pollResult.continuationToken,
                     scenario: continuationState.scenario,
                     scopes: continuationState.scopes,
+                    claims: continuationState.claims,
                     links: { continue: pollResult.continueHref },
                 },
             });
@@ -1048,7 +1055,8 @@ export class FlowInteractionClientV2 extends InteractionClientBaseV2 {
             tokenResponse,
             continuationState.scopes,
             correlationId,
-            apiId
+            apiId,
+            continuationState.claims
         );
 
         this.logger.verbose(

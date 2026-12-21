@@ -1896,6 +1896,7 @@ describe("SilentIframeClient", () => {
                     },
                     system: {
                         protocolMode: ProtocolMode.EAR,
+                        allowPlatformBroker: false,
                     },
                 });
                 await pca.initialize();

@@ -1065,6 +1065,35 @@ describe("RequestParameterBuilder unit tests", () => {
     });
 
     describe("addClaims with skipBrokerClaims tests", () => {
+        it.each([
+            { embeddedClientId: "nested-client-id" },
+            {
+                extraParameters: {
+                    [AADServerParamKeys.BROKER_CLIENT_ID]: "broker-client-id",
+                },
+            },
+        ])(
+            "uses explicit broker context before broker parameters are added: %j",
+            (brokerContext) => {
+                const parameters = new Map<string, string>();
+                RequestParameterBuilder.addClaims(
+                    parameters,
+                    "",
+                    undefined,
+                    ["CP1"],
+                    true,
+                    undefined,
+                    { ...brokerContext, skipBrokerClaims: true }
+                );
+                expect(
+                    parameters.has(AADServerParamKeys.BROKER_CLIENT_ID)
+                ).toBe(false);
+                expect(
+                    JSON.parse(parameters.get(AADServerParamKeys.CLAIMS)!)
+                ).toEqual(JSON.parse(DEFAULT_OPTIONAL_ID_TOKEN_CLAIMS));
+            }
+        );
+
         it("includes clientCapabilities when BROKER_CLIENT_ID is present but skipBrokerClaims is not set", () => {
             const parameters = new Map<string, string>();
             // Add broker params first

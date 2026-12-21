@@ -61,7 +61,8 @@ export class SignInCodeRequiredState extends SignInState<SignInCodeRequiredState
 
             const nextState = this.handleSignInResult(
                 submitCodeResult,
-                this.stateParameters.scopes
+                this.stateParameters.scopes,
+                this.stateParameters.claims
             );
 
             if (nextState.error) {
@@ -124,6 +125,7 @@ export class SignInCodeRequiredState extends SignInState<SignInCodeRequiredState
                     username: this.stateParameters.username,
                     codeLength: result.codeLength,
                     scopes: this.stateParameters.scopes,
+                    claims: this.stateParameters.claims,
                 })
             );
         } catch (error) {

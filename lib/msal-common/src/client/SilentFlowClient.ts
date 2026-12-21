@@ -19,7 +19,6 @@ import { ResponseHandler } from "../response/ResponseHandler.js";
 import { CacheRecord } from "../cache/entities/CacheRecord.js";
 import { AuthenticationScheme, CacheOutcome } from "../utils/Constants.js";
 import { IPerformanceClient } from "../telemetry/performance/IPerformanceClient.js";
-import { StringUtils } from "../utils/StringUtils.js";
 import { extractTokenClaims } from "../account/AuthToken.js";
 import { TokenClaims } from "../account/TokenClaims.js";
 import * as PerformanceEvents from "../telemetry/performance/PerformanceEvents.js";
@@ -34,6 +33,7 @@ import { CacheManager } from "../cache/CacheManager.js";
 import { INetworkModule } from "../network/INetworkModule.js";
 import { ServerTelemetryManager } from "../telemetry/server/ServerTelemetryManager.js";
 import { version, name } from "../packageMetadata.js";
+import { StringUtils } from "../utils/StringUtils.js";
 
 /** @internal */
 export class SilentFlowClient {
@@ -98,9 +98,14 @@ export class SilentFlowClient {
         request: CommonSilentFlowRequest
     ): Promise<[AuthenticationResult, CacheOutcome]> {
         let lastCacheOutcome: CacheOutcome = CacheOutcome.NOT_APPLICABLE;
-
-        if (request.forceRefresh || !StringUtils.isEmptyObj(request.claims)) {
-            // Must refresh due to present force_refresh flag.
+        if (
+            request.forceRefresh ||
+            this.cacheManager.hasAdditionalClaims(request) ||
+            // Preserve broker renewal for nonempty claims, including ID-token claims.
+            (request.embeddedClientId &&
+                !StringUtils.isEmptyObj(request.claims))
+        ) {
+            // Must refresh when forced or when claims require a new token.
             this.setCacheOutcome(
                 CacheOutcome.FORCE_REFRESH_OR_CLAIMS,
                 request.correlationId

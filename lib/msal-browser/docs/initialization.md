@@ -23,7 +23,7 @@ We are introducing a `CreatePCA` pattern in MSAL JS, to allow for apps to choose
 
 ### Standard Configuration
 
-If you are using MSAL.js in a single-page application, you should import msal-browser to create an [IPublicClientApplication](.\lib\msal-browser\src\app\IPublicClientApplication.ts) instance with `createStandardPublicClientApplication`. This function will create a PublicClientApplication instance with the standard configuration.
+If you are using MSAL.js in a single-page application, you should import msal-browser to create an [IPublicClientApplication](../src/app/IPublicClientApplication.ts) instance with `createStandardPublicClientApplication`. This function will create a PublicClientApplication instance with the standard configuration.
 
 ```javascript
 import * as msal from "@azure/msal-browser";
@@ -53,6 +53,7 @@ const nestablePca = msal.createNestablePublicClientApplication({
 
 Please note the below guidance before opting in for Nested app authentication:
 
+-   If the host provides `window.nestedAppAuthBridge`, wait for the host to finish initializing the bridge before calling `createNestablePublicClientApplication`. Keep the same bridge instance for the lifetime of the document so MSAL continues to receive responses.
 -   When `standardPcaFactory` is omitted, `createNestablePublicClientApplication` preserves the default behavior and falls back to `createStandardPublicClientApplication` if the nested app bridge is unavailable or the Hub is not configured to support nested app authentication.
 -   Wrapper libraries and subclasses can customize instantiation with the optional `pcaFactory` and `standardPcaFactory` parameters: `pcaFactory` is invoked only when the nested app bridge is available (receiving `(configuration, controller)`), while `standardPcaFactory` synchronously supplies the fallback `IPublicClientApplication` instance (receiving `(configuration)`). In both cases, `createNestablePublicClientApplication` awaits `initialize(...)` on the returned instance before resolving.
 -   If an application does not want to be Nested App, it should use `createStandardPublicClientApplication` instead.

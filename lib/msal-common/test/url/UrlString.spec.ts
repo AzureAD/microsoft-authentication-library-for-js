@@ -80,6 +80,16 @@ describe("UrlString.ts Class Unit Tests", () => {
         expect(() => urlObj.validateAsUri()).not.toThrow();
     });
 
+    it("preserves UrlString construction, parsing, and validation for redirect URIs with query and fragment", () => {
+        const redirectUrl =
+            "https://app.contoso.com/callback?code=123#state=abc";
+        const urlObj = new UrlString(redirectUrl, "test-correlation-id");
+        expect(() => urlObj.validateAsUri()).not.toThrow();
+        const components = urlObj.getUrlComponents();
+        expect(components.HostNameAndPort).toBe("app.contoso.com");
+        expect(components.QueryString).toBe("code=123");
+    });
+
     it.each([
         "https://example.com\\.ciamlogin.com/common",
         "https://example.com\\@tenant.ciamlogin.com/common",
