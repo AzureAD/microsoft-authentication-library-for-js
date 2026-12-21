@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797021787899,
+  "lastUpdate": 1797892253515,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25899,6 +25899,44 @@ window.BENCHMARK_DATA = {
             "range": "±1.00%",
             "unit": "ops/sec",
             "extra": "235 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "sampada.iithawk@gmail.com",
+            "name": "Sampada",
+            "username": "PingaleSampada"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b9df6af6a0c4f5dc7081df0e3964a9bf4e0e4430",
+          "message": "Sync MSAL.js public source and six published package versions (#9067)\n\nSync the public source mirror after the npm release of Browser 5.32.0,\nCommon 16.18.1, Angular 6.4.1, React 5.9.1, Node 7.2.5 and Node\nExtensions 5.6.5.\n\nIncludes the corresponding source, tests, changelogs, API reports and\nlockfile updates. Bridge source is synchronized without a version bump.\nThe public root `README.md` and `contributing.md` are unchanged.\n\nVerified file parity with the 3P source folder except for those two\ndocuments, checked the six package versions, and ran `git diff --check`.\nThis PR does not publish packages or create tags.\n\n```\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-ide\ntype: chore\nagent-tool: copilot-chat\nagent-model: n/a\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n```\n\n---------\n\nCo-authored-by: Sampada <spingale@microsoft.com>",
+          "timestamp": "2026-12-21T14:20:51-08:00",
+          "tree_id": "901b2dd0289af6265606733a84657bb663e0f3a6",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/b9df6af6a0c4f5dc7081df0e3964a9bf4e0e4430"
+        },
+        "date": 1797892249374,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 488880,
+            "range": "±1.07%",
+            "unit": "ops/sec",
+            "extra": "224 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 529285,
+            "range": "±0.72%",
+            "unit": "ops/sec",
+            "extra": "239 samples"
           }
         ]
       }
