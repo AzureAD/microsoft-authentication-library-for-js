@@ -1,0 +1,42 @@
+{
+    "name": "@azure/msal-bridge",
+    "entries": [
+        {
+            "date": "Sat, 19 Dec 2026 02:28:59 GMT",
+            "version": "1.0.0-beta.1",
+            "tag": "@azure/msal-bridge_v1.0.0-beta.1",
+            "comments": {
+                "prerelease": [
+                    {
+                        "author": "msaljsbuilds@microsoft.com",
+                        "package": "@azure/msal-bridge",
+                        "commit": "1a91930a4ca76ac471b1a82e5ac4459785bbb2f6",
+                        "comment": "Mark package for prerelease (beta)"
+                    }
+                ],
+                "minor": [
+                    {
+                        "author": "spingale@microsoft.com",
+                        "package": "@azure/msal-bridge",
+                        "commit": "ddae6f39d67a531c9128bc2863fe4733155ae67f",
+                        "comment": "Add portable MSAL Bridge package for Nested App Authentication in WKWebView and WebView2 hosts. [#8929](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8929)"
+                    },
+                    {
+                        "author": "spingale@microsoft.com",
+                        "package": "@azure/msal-bridge",
+                        "commit": "082282d10a9f900e7e0db4ac23792b25068ed6fb",
+                        "comment": "Validate NAA messages, notify callers on disconnect or disposal, and reuse the installed bridge for the document lifetime instead of supporting replaceExisting. [#39](https://msft.ghe.com/security/msal-javascript/pull/39)"
+                    }
+                ],
+                "patch": [
+                    {
+                        "author": "spingale@microsoft.com",
+                        "package": "@azure/msal-bridge",
+                        "commit": "0d42f8660f5c9dc0e3795f358a3a66e79ff9b638",
+                        "comment": "Set public npm access for MSAL Bridge. [#90](https://msft.ghe.com/security/msal-javascript/pull/90)"
+                    }
+                ]
+            }
+        }
+    ]
+}
