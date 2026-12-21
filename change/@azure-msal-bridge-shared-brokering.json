@@ -1,0 +1,7 @@
+{
+    "type": "minor",
+    "comment": "Validate NAA messages, notify callers on disconnect or disposal, and reuse the installed bridge for the document lifetime instead of supporting replaceExisting. [#39](https://msft.ghe.com/security/msal-javascript/pull/39)",
+    "packageName": "@azure/msal-bridge",
+    "email": "spingale@microsoft.com",
+    "dependentChangeType": "patch"
+}

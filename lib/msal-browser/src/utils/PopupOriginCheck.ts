@@ -23,8 +23,13 @@ export function allAncestorsSameOrigin(win: Window): boolean {
             return false;
         }
         let current: Window = win;
+        const visited = new Set<Window>();
         // `window.parent` is self-referential at the top level, never falsy.
         while (current !== current.parent) {
+            if (visited.has(current)) {
+                return false;
+            }
+            visited.add(current);
             current = current.parent;
             // Throws SecurityError if this ancestor is cross-origin.
             void current.location.href;
@@ -36,8 +41,7 @@ export function allAncestorsSameOrigin(win: Window): boolean {
 }
 
 /**
- * Returns `true` when the top-level window has no opener, or one that is
- * same-origin with it.
+ * Returns `true` when every top-level opener and its ancestors are same-origin.
  *
  * Reads the opener from `win.top`, not `win`: a framed document always reports
  * `window.opener === null` and would pass while the top window's untrusted
@@ -45,20 +49,26 @@ export function allAncestorsSameOrigin(win: Window): boolean {
  */
 export function topOpenerIsSameOriginOrAbsent(win: Window): boolean {
     try {
-        const top = win.top;
-        if (!top) {
-            // Detached from its browsing context; treat as unsafe.
-            return false;
+        let current = win;
+        const visited = new Set<Window>();
+        while (!visited.has(current)) {
+            visited.add(current);
+            if (!allAncestorsSameOrigin(current)) {
+                return false;
+            }
+            const top = current.top;
+            if (!top) {
+                return false;
+            }
+            const opener = top.opener as Window | null | undefined;
+            if (!opener) {
+                return true;
+            }
+            // Throws SecurityError if any transitive opener is cross-origin.
+            void opener.location.href;
+            current = opener;
         }
-
-        const opener = top.opener as Window | null | undefined;
-        if (!opener || opener === top) {
-            return true;
-        }
-
-        // Throws SecurityError if the opener is cross-origin.
-        void opener.location.href;
-        return true;
+        return false;
     } catch {
         return false;
     }

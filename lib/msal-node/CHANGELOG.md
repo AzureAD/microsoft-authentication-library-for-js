@@ -1,8 +1,19 @@
 # Change Log - @azure/msal-node
 
-<!-- This log was last generated on Wed, 02 Dec 2026 00:30:54 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 18 Dec 2026 07:21:20 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 7.2.5
+
+Fri, 18 Dec 2026 07:21:20 GMT
+
+### Patches
+
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Require jsonwebtoken 9.0.3 or later to avoid the Node.js 26 startup crash from older locked JWT dependencies [#9047](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9047) (apaara@microsoft.com)
+- Derive FMI and client-claims cache partitions from requests for both lookup and persistence [#34](https://msft.ghe.com/security/msal-javascript/pull/34) (undefined)
+- Bump @azure/msal-common to v16.18.1
 
 ## 7.2.4
 

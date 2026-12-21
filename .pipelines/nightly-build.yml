@@ -16,7 +16,13 @@ jobs:
       displayName: "Build MSAL.js"
       pool:
           vmImage: "windows-latest"
+      variables:
+          Codeql.SourceRoot: $(Build.SourcesDirectory)/microsoft-authentication-library-for-js
       steps:
+          - checkout: self
+            path: s
+            submodules: false
+
           - task: CodeQL3000Init@0
 
           - task: NodeTool@0
@@ -28,11 +34,13 @@ jobs:
             displayName: "Install Dependencies"
             inputs:
                 command: "ci"
+                workingDir: "microsoft-authentication-library-for-js"
 
           - task: Npm@1
             displayName: "Build Libraries"
             inputs:
                 command: "custom"
+                workingDir: "microsoft-authentication-library-for-js"
                 customCommand: "run build --workspace=lib/** --workspace=extensions/msal-node-extensions"
 
           - task: Npm@1
@@ -40,6 +48,7 @@ jobs:
             continueOnError: true
             inputs:
                 command: "custom"
+                workingDir: "microsoft-authentication-library-for-js"
                 customCommand: "run test --workspace=lib/** --workspace=extensions/msal-node-extensions"
 
           - task: CodeQL3000Finalize@0
@@ -60,6 +69,10 @@ jobs:
           name: MISEManagedIdentity
       timeoutInMinutes: 60
       steps:
+          - checkout: self
+            path: s
+            submodules: false
+
           - task: NodeTool@0
             displayName: "Install Node.js"
             inputs:
@@ -70,29 +83,32 @@ jobs:
           # rewrites the lockfile's npmjs URLs to it).
           - script: npm config set registry https://packagefeedproxy.microsoft.io/npm/
             displayName: "Point npm at the internal mirror"
+            workingDirectory: "microsoft-authentication-library-for-js"
 
           - task: Npm@1
             displayName: "Install Dependencies"
             inputs:
                 command: "ci"
+                workingDir: "microsoft-authentication-library-for-js"
 
           - task: Npm@1
             displayName: "Build msal-node from source"
             inputs:
                 command: "custom"
+                workingDir: "microsoft-authentication-library-for-js"
                 customCommand: "run build:all --workspace=lib/msal-node"
 
           - task: Npm@1
             displayName: "Install MI E2E package"
             inputs:
                 command: "install"
-                workingDir: "samples/msal-node-samples/Managed-Identity/e2e"
+                workingDir: "microsoft-authentication-library-for-js/samples/msal-node-samples/Managed-Identity/e2e"
 
           - task: Npm@1
             displayName: "Run MI E2E (IMDS)"
             inputs:
                 command: "custom"
-                workingDir: "samples/msal-node-samples/Managed-Identity/e2e"
+                workingDir: "microsoft-authentication-library-for-js/samples/msal-node-samples/Managed-Identity/e2e"
                 customCommand: "run test:e2e"
             env:
                 MSAL_TEST_MI_IMDS: "1"
@@ -102,7 +118,7 @@ jobs:
             condition: succeededOrFailed()
             inputs:
                 testResultsFormat: "JUnit"
-                testResultsFiles: "samples/msal-node-samples/Managed-Identity/e2e/test-results/junit-mi-e2e.xml"
+                testResultsFiles: "microsoft-authentication-library-for-js/samples/msal-node-samples/Managed-Identity/e2e/test-results/junit-mi-e2e.xml"
                 failTaskOnFailedTests: true
                 testRunTitle: "MI E2E - IMDS"
 
@@ -121,6 +137,10 @@ jobs:
           name: MISEAZUREARC
       timeoutInMinutes: 60
       steps:
+          - checkout: self
+            path: s
+            submodules: false
+
           - task: NodeTool@0
             displayName: "Install Node.js"
             inputs:
@@ -128,29 +148,32 @@ jobs:
 
           - script: npm config set registry https://packagefeedproxy.microsoft.io/npm/
             displayName: "Point npm at the internal mirror"
+            workingDirectory: "microsoft-authentication-library-for-js"
 
           - task: Npm@1
             displayName: "Install Dependencies"
             inputs:
                 command: "ci"
+                workingDir: "microsoft-authentication-library-for-js"
 
           - task: Npm@1
             displayName: "Build msal-node from source"
             inputs:
                 command: "custom"
+                workingDir: "microsoft-authentication-library-for-js"
                 customCommand: "run build:all --workspace=lib/msal-node"
 
           - task: Npm@1
             displayName: "Install MI E2E package"
             inputs:
                 command: "install"
-                workingDir: "samples/msal-node-samples/Managed-Identity/e2e"
+                workingDir: "microsoft-authentication-library-for-js/samples/msal-node-samples/Managed-Identity/e2e"
 
           - task: Npm@1
             displayName: "Run MI E2E (Azure Arc)"
             inputs:
                 command: "custom"
-                workingDir: "samples/msal-node-samples/Managed-Identity/e2e"
+                workingDir: "microsoft-authentication-library-for-js/samples/msal-node-samples/Managed-Identity/e2e"
                 customCommand: "run test:e2e"
 
           - task: PublishTestResults@2
@@ -158,6 +181,6 @@ jobs:
             condition: succeededOrFailed()
             inputs:
                 testResultsFormat: "JUnit"
-                testResultsFiles: "samples/msal-node-samples/Managed-Identity/e2e/test-results/junit-mi-e2e.xml"
+                testResultsFiles: "microsoft-authentication-library-for-js/samples/msal-node-samples/Managed-Identity/e2e/test-results/junit-mi-e2e.xml"
                 failTaskOnFailedTests: true
                 testRunTitle: "MI E2E - Azure Arc"

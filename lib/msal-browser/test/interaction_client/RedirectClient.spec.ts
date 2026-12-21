@@ -89,6 +89,7 @@ import {
 import { BrowserPerformanceClient } from "../../src/telemetry/BrowserPerformanceClient.js";
 import { version } from "../../src/packageMetadata.js";
 import * as CacheKeys from "../../src/cache/CacheKeys.js";
+import { ClientAuthErrorCodes } from "@azure/msal-common/browser";
 
 jest.mock("@azure/msal-common/browser", () => ({
     ...jest.requireActual("@azure/msal-common/browser"),
@@ -141,6 +142,9 @@ describe("RedirectClient", () => {
         pca = new PublicClientApplication({
             auth: {
                 clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+            },
+            system: {
+                allowPlatformBroker: false,
             },
             telemetry: {
                 application: {
@@ -686,6 +690,108 @@ describe("RedirectClient", () => {
                 expect(new URL(result!.authority).hostname).toBe(expectedHost);
             }
         );
+
+        it.each([
+            "evil.com",
+            "login.microsoftonline.com.evil.com",
+            "evil-login.microsoftonline.com",
+            "https://login.microsoftonline.us:443",
+        ])(
+            "rejects untrusted cloud_instance_host_name %p during handleRedirectPromise without sending discovery or token POST to untrusted host",
+            async (untrustedHost) => {
+                pca.getConfiguration().auth.instanceAware = true;
+                const sendGetRequestSpy = jest
+                    .spyOn(FetchClient.prototype, "sendGetRequestAsync")
+                    .mockImplementation((url): any => {
+                        if (url.includes("discovery/instance")) {
+                            return DEFAULT_TENANT_DISCOVERY_RESPONSE;
+                        } else if (
+                            url.includes(".well-known/openid-configuration")
+                        ) {
+                            return DEFAULT_OPENID_CONFIG_RESPONSE;
+                        }
+                    });
+                const sendPostRequestSpy = jest.spyOn(
+                    FetchClient.prototype,
+                    "sendPostRequestAsync"
+                );
+                browserStorage.setInteractionInProgress(true);
+
+                await expect(
+                    redirectClient.handleRedirectPromise(
+                        {
+                            ...testRequest,
+                            extraQueryParameters: { instance_aware: "true" },
+                        },
+                        TEST_CONFIG.TEST_VERIFIER,
+                        rootMeasurement,
+                        {
+                            hash: `${
+                                TEST_HASHES.TEST_SUCCESS_CODE_HASH_REDIRECT
+                            }&cloud_instance_host_name=${encodeURIComponent(
+                                untrustedHost
+                            )}`,
+                            navigateToLoginRequestUrl: false,
+                        }
+                    )
+                ).rejects.toMatchObject({
+                    errorCode: ClientAuthErrorCodes.endpointResolutionError,
+                });
+
+                for (const [url] of sendGetRequestSpy.mock.calls) {
+                    expect(url).not.toContain(untrustedHost);
+                }
+                expect(sendPostRequestSpy).not.toHaveBeenCalled();
+            }
+        );
+
+        it("normalizes mixed-case valid sovereign cloud_instance_host_name during handleRedirectPromise", async () => {
+            pca.getConfiguration().auth.instanceAware = true;
+            jest.spyOn(
+                FetchClient.prototype,
+                "sendGetRequestAsync"
+            ).mockImplementation((url): any => {
+                if (url.includes("discovery/instance")) {
+                    return DEFAULT_TENANT_DISCOVERY_RESPONSE;
+                } else if (url.includes(".well-known/openid-configuration")) {
+                    return DEFAULT_OPENID_CONFIG_RESPONSE;
+                }
+            });
+            const sendPostRequestSpy = jest
+                .spyOn(FetchClient.prototype, "sendPostRequestAsync")
+                .mockResolvedValue({
+                    headers: {},
+                    status: 200,
+                    body: {
+                        token_type: TEST_CONFIG.TOKEN_TYPE_BEARER,
+                        scope: TEST_CONFIG.DEFAULT_SCOPES.join(" "),
+                        expires_in: TEST_TOKEN_LIFETIMES.DEFAULT_EXPIRES_IN,
+                        access_token: TEST_TOKENS.ACCESS_TOKEN,
+                        refresh_token: TEST_TOKENS.REFRESH_TOKEN,
+                        id_token: TEST_TOKENS.IDTOKEN_V2,
+                    },
+                });
+            browserStorage.setInteractionInProgress(true);
+
+            const result = await redirectClient.handleRedirectPromise(
+                testRequest,
+                TEST_CONFIG.TEST_VERIFIER,
+                rootMeasurement,
+                {
+                    hash: `${TEST_HASHES.TEST_SUCCESS_CODE_HASH_REDIRECT}&cloud_instance_host_name=LOGIN.MICROSOFTONLINE.US`,
+                    navigateToLoginRequestUrl: false,
+                }
+            );
+
+            expect(sendPostRequestSpy).toHaveBeenCalledTimes(1);
+            const [tokenEndpoint] = sendPostRequestSpy.mock.calls[0];
+            expect(new URL(tokenEndpoint).hostname).toBe(
+                "login.microsoftonline.us"
+            );
+            expect(new URL(result!.authority).hostname).toBe(
+                "login.microsoftonline.us"
+            );
+        });
 
         it("gets hash from cache and processes response", async () => {
             window.sessionStorage.setItem(
@@ -3276,6 +3382,9 @@ describe("RedirectClient", () => {
                         clientId: TEST_CONFIG.MSAL_CLIENT_ID,
                         onRedirectNavigate: onRedirectNavigateFalse,
                     },
+                    system: {
+                        allowPlatformBroker: false,
+                    },
                     telemetry: {
                         application: {
                             appName: TEST_CONFIG.applicationName,
@@ -3317,6 +3426,9 @@ describe("RedirectClient", () => {
                     auth: {
                         clientId: TEST_CONFIG.MSAL_CLIENT_ID,
                         onRedirectNavigate: onRedirectNavigateTrue,
+                    },
+                    system: {
+                        allowPlatformBroker: false,
                     },
                     telemetry: {
                         application: {
