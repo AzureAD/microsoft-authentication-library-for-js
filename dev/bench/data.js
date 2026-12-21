@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797892253515,
+  "lastUpdate": 1797892258488,
   "repoUrl": "https://github.com/AzureAD/microsoft-authentication-library-for-js",
   "entries": {
     "msal-node client-credential Regression Test": [
@@ -25937,6 +25937,44 @@ window.BENCHMARK_DATA = {
             "range": "±0.72%",
             "unit": "ops/sec",
             "extra": "239 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "shylasummers@users.noreply.github.com",
+            "name": "shylasummers",
+            "username": "shylasummers"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "938f667eed711064b2a9ba84c5a95724e27641c1",
+          "message": "Remove ID4S and custom auth approval ownership overrides (#9068)\n\n## Summary\nRemove the ID4S and custom auth CODEOWNERS overrides so all eight\naffected paths inherit `@AzureAD/msal-js-public-client` ownership. This\ncovers custom auth source, tests and sample; MSAL Node and samples; and\nconfidential-client benchmark workflows and regression tests.\n\nKeep the `/change/` exclusion, required code-owner reviews, approval\ncounts, and CI checks unchanged. This changes ownership on `dev` when\nmerged; it does not modify LTS branches.\n\n## Validation\n- `git diff --check` passed.\n- Verified that CODEOWNERS retains only the default MSAL.js team owner\nand the existing changefile exclusion; all eight former override paths\ninherit the default owner.\n- No runtime code changed; builds and unit tests are not applicable.\n\n<!-- BEGIN pr-telemetry -->\nassistance: agentic-cli\ntype: infra\nagent-tool: copilot-cli\nagent-model: gpt-6.1-sol\nwork-item: AB#n/a\n<!-- END pr-telemetry -->\n\nCopilot-Session: 7ac5de81-e5d8-4bad-b03e-d1abff570612",
+          "timestamp": "2026-12-21T22:21:24Z",
+          "tree_id": "c10287e4bc3f95a7a4e145005b898f3786ab5796",
+          "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js/commit/938f667eed711064b2a9ba84c5a95724e27641c1"
+        },
+        "date": 1797892253314,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsFirstItemInTheCache",
+            "value": 499180,
+            "range": "±1.16%",
+            "unit": "ops/sec",
+            "extra": "234 samples"
+          },
+          {
+            "name": "ConfidentialClientApplication#acquireTokenByClientCredential-fromCache-resourceIsLastItemInTheCache",
+            "value": 487600,
+            "range": "±1.00%",
+            "unit": "ops/sec",
+            "extra": "235 samples"
           }
         ]
       }
