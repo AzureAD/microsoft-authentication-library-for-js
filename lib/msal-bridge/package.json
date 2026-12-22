@@ -11,7 +11,7 @@
         "url": "https://github.com/AzureAD/microsoft-authentication-library-for-js.git",
         "directory": "lib/msal-bridge"
     },
-    "version": "1.0.0-beta.1",
+    "version": "1.0.0",
     "publishConfig": {
         "access": "public"
     },
