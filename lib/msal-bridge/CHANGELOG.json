@@ -2,6 +2,21 @@
     "name": "@azure/msal-bridge",
     "entries": [
         {
+            "date": "Tue, 22 Dec 2026 17:41:38 GMT",
+            "version": "1.0.0",
+            "tag": "@azure/msal-bridge_v1.0.0",
+            "comments": {
+                "patch": [
+                    {
+                        "author": "sameera.gajjarapu@microsoft.com",
+                        "package": "@azure/msal-bridge",
+                        "commit": "00844b45e8c906ff6dadf093f63f9cf23d21e62b",
+                        "comment": "Promote MSAL Bridge from beta to the mainline 1.0.0 release [#101](https://msft.ghe.com/security/msal-javascript/pull/101)"
+                    }
+                ]
+            }
+        },
+        {
             "date": "Sat, 19 Dec 2026 02:28:59 GMT",
             "version": "1.0.0-beta.1",
             "tag": "@azure/msal-bridge_v1.0.0-beta.1",
@@ -25,7 +40,7 @@
                         "author": "spingale@microsoft.com",
                         "package": "@azure/msal-bridge",
                         "commit": "082282d10a9f900e7e0db4ac23792b25068ed6fb",
-                        "comment": "Validate NAA messages, notify callers on disconnect or disposal, and reuse the installed bridge for the document lifetime instead of supporting replaceExisting. [#39](https://msft.ghe.com/security/msal-javascript/pull/39)"
+                        "comment": "Validate NAA messages, notify callers on disconnect or disposal, and reuse the installed bridge for the document lifetime instead of supporting replaceExisting."
                     }
                 ],
                 "patch": [
@@ -33,7 +48,7 @@
                         "author": "spingale@microsoft.com",
                         "package": "@azure/msal-bridge",
                         "commit": "0d42f8660f5c9dc0e3795f358a3a66e79ff9b638",
-                        "comment": "Set public npm access for MSAL Bridge. [#90](https://msft.ghe.com/security/msal-javascript/pull/90)"
+                        "comment": "Set public npm access for MSAL Bridge."
                     }
                 ]
             }
