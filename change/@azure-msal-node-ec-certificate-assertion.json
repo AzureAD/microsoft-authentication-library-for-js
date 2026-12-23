@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "Automatically sign EC certificate assertions from the existing clientCertificate configuration [#9037](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9037)",
+  "packageName": "@azure/msal-node",
+  "email": "223556219+Copilot@users.noreply.github.com",
+  "dependentChangeType": "none"
+}
