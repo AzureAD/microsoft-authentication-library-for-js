@@ -34,7 +34,8 @@ const cachePlugin = require("../../cachePlugin.js")(TEST_CACHE_LOCATION);
 // Load scenario configuration
 const config = require("../config/B2C-Local.json");
 
-describe("Auth Code B2C Tests (local account)", () => {
+// Temporarily disabled pending migration away from the msidlabb2c test tenant.
+describe.skip("Auth Code B2C Tests (local account)", () => {
     jest.retryTimes(RETRY_TIMES);
     jest.setTimeout(90000);
     let browser: puppeteer.Browser;

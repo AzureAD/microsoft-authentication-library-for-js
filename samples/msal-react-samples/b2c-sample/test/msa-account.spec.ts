@@ -13,7 +13,8 @@ import {
 
 const SCREENSHOT_BASE_FOLDER_NAME = `${__dirname}/screenshots/msa-account-tests`;
 
-describe("B2C user-flow tests (msa account)", () => {
+// Temporarily disabled pending migration away from the msidlabb2c test tenant.
+describe.skip("B2C user-flow tests (msa account)", () => {
     jest.retryTimes(RETRY_TIMES);
     let browser: puppeteer.Browser;
     let context: puppeteer.BrowserContext;

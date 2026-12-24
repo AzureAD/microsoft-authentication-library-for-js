@@ -30,7 +30,8 @@ import path from "path";
 const SCREENSHOT_BASE_FOLDER_NAME = path.join(__dirname, "../../../test/screenshots/customizable-e2e-test/browserB2C");
 let sampleHomeUrl = "";
 
-describe("B2C Tests", () => {
+// Temporarily disabled pending migration away from the msidlabb2c test tenant.
+describe.skip("B2C Tests", () => {
     let browser: puppeteer.Browser;
     let context: puppeteer.BrowserContext;
     let page: puppeteer.Page;

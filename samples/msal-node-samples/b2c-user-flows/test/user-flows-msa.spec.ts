@@ -34,7 +34,8 @@ const cachePlugin = require("../../cachePlugin.js")(TEST_CACHE_LOCATION);
 // Load scenario configuration
 const config = require("../config/B2C-MSA.json");
 
-describe("B2C User Flow Tests", () => {
+// Temporarily disabled pending migration away from the msidlabb2c test tenant.
+describe.skip("B2C User Flow Tests", () => {
     jest.retryTimes(RETRY_TIMES);
     jest.setTimeout(90000);
     let browser: puppeteer.Browser;
