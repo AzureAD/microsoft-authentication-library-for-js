@@ -9,6 +9,8 @@ import {
     createAuthError,
     createClientAuthError,
     Constants,
+    Logger,
+    buildStaticAuthorityOptions,
 } from "@azure/msal-common";
 import {
     AUTHENTICATION_RESULT,
@@ -30,6 +32,8 @@ import { DeviceCodeClient } from "../../src/client/DeviceCodeClient.js";
 import { mockNetworkClient } from "../utils/MockNetworkClient.js";
 import { CommonDeviceCodeRequest } from "../../src/request/CommonDeviceCodeRequest.js";
 import * as NodeClientAuthErrorCodes from "../../src/error/ClientAuthErrorCodes.js";
+import { NodeStorage } from "../../src/cache/NodeStorage.js";
+import { CryptoProvider } from "../../src/crypto/CryptoProvider.js";
 
 describe("DeviceCodeClient unit tests", () => {
     let createTokenRequestBodySpy: jest.SpyInstance;
@@ -110,6 +114,15 @@ describe("DeviceCodeClient unit tests", () => {
 
         it("Acquires a token successfully", async () => {
             let deviceCodeResponse = null;
+            const storage = new NodeStorage(
+                new Logger({}),
+                TEST_CONFIG.MSAL_CLIENT_ID,
+                new CryptoProvider(),
+                buildStaticAuthorityOptions({
+                    authority: TEST_CONFIG.validAuthority,
+                })
+            );
+            config.storageInterface = storage;
             const request: CommonDeviceCodeRequest = {
                 authority: TEST_CONFIG.validAuthority,
                 correlationId: "test-correlationId",
@@ -119,10 +132,20 @@ describe("DeviceCodeClient unit tests", () => {
                 ],
                 deviceCodeCallback: (response) =>
                     (deviceCodeResponse = response),
+                extraParameters: {
+                    client_id: "not-the-device-code-client",
+                },
             };
 
             const client = new DeviceCodeClient(config);
-            await client.acquireToken(request);
+            const issued = (await client.acquireToken(request))!;
+            expect(
+                storage.getAccessToken(issued.account!, {
+                    authority: request.authority,
+                    correlationId: request.correlationId,
+                    scopes: request.scopes,
+                })?.secret
+            ).toBe(issued.accessToken);
 
             // Check that deviceCodeCallback was called with the right arguments
             expect(deviceCodeResponse).toEqual(DEVICE_CODE_RESPONSE);

@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Isolate cached MSAL Node user access tokens by broker and client context.",
+  "packageName": "@azure/msal-node",
+  "email": "lodorsey@microsoft.com",
+  "dependentChangeType": "patch"
+}

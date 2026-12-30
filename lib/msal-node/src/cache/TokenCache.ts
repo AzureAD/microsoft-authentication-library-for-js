@@ -86,6 +86,12 @@ export class TokenCache implements ISerializableTokenCache, ITokenCache {
         } else {
             this.logger.trace("No cache snapshot to merge", "");
         }
+        // Do not write ambiguous entries back for an older reader to reuse.
+        for (const [key, token] of Object.entries(finalState.AccessToken)) {
+            if (this.storage.isLegacyUserAccessToken(token)) {
+                delete finalState.AccessToken[key];
+            }
+        }
         this.cacheHasChanged = false;
 
         return JSON.stringify(finalState);

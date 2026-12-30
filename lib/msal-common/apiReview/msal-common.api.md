@@ -829,7 +829,7 @@ export abstract class CacheManager implements ICacheManager {
     getAccessTokenCacheKeyComponents(request: Pick<BaseAuthRequest, "claims" | "attributeTokens" | "correlationId"> & {
         fmiPath?: string;
         claimsFromClient?: string;
-    }): Record<string, string> | undefined;
+    }, context?: number | "silentLookup"): Record<string, string> | undefined;
     abstract getAccessTokenCredential(accessTokenKey: string, correlationId: string): AccessTokenEntity | null;
     getAccessTokensByFilter(filter: CredentialFilter, correlationId: string): AccessTokenEntity[];
     abstract getAccount(accountKey: string, correlationId: string): AccountEntity | null;
