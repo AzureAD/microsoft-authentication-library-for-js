@@ -1,6 +1,6 @@
 {
   "type": "patch",
-  "comment": "Isolate cached MSAL Node user access tokens by broker and client context.",
+  "comment": "Isolate cached MSAL Node user access tokens by broker and client context. [#9074](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9074)",
   "packageName": "@azure/msal-node",
   "email": "lodorsey@microsoft.com",
   "dependentChangeType": "patch"
