@@ -729,6 +729,60 @@ describe("PublicClientApplication", () => {
                 }
             );
 
+            it("keeps the original client and broker when parameters change during the POST", async () => {
+                const extraParameters = { client_id: "original-client" };
+                const extraQueryParameters = { brk_client_id: "original-host" };
+                const original = {
+                    extraParameters: { ...extraParameters },
+                    extraQueryParameters: { ...extraQueryParameters },
+                };
+                const networkClient = mockNetworkClient(
+                    DEFAULT_OPENID_CONFIG_RESPONSE.body,
+                    createAuthenticationResultWithoutNonce()
+                );
+                const post = jest
+                    .spyOn(networkClient, "sendPostRequestAsync")
+                    .mockImplementationOnce(async () => {
+                        extraParameters.client_id = "next-client";
+                        extraQueryParameters.brk_client_id = "next-host";
+                        return createAuthenticationResultWithoutNonce();
+                    });
+                const app = new PublicClientApplication({
+                    auth: {
+                        clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+                        authority: TEST_CONSTANTS.AUTHORITY,
+                    },
+                    system: { networkClient },
+                });
+                const scopes = TEST_CONSTANTS.DEFAULT_GRAPH_SCOPE;
+                const issued = await app.acquireTokenByCode({
+                    extraParameters,
+                    extraQueryParameters,
+                    scopes,
+                    code: TEST_CONSTANTS.AUTHORIZATION_CODE,
+                    redirectUri: TEST_CONSTANTS.REDIRECT_URI,
+                });
+
+                const [url, options] = post.mock.calls[0];
+                expect(
+                    new URLSearchParams(options?.body).get("client_id")
+                ).toBe(original.extraParameters.client_id);
+                expect(new URL(url).searchParams.get("brk_client_id")).toBe(
+                    original.extraQueryParameters.brk_client_id
+                );
+                await expect(
+                    app.acquireTokenSilent({
+                        ...original,
+                        account: issued.account!,
+                        scopes,
+                    })
+                ).resolves.toMatchObject({
+                    accessToken: issued.accessToken,
+                    fromCache: true,
+                });
+                expect(post).toHaveBeenCalledTimes(1);
+            });
+
             test.each(["standalone", "embedded"] as const)(
                 "misses ambiguous legacy tokens on upgrade and downgrade (%s)",
                 async (partition) => {

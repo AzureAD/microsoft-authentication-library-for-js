@@ -663,6 +663,13 @@ export abstract class ClientApplication {
 
         return {
             ...authRequest,
+            // Keep the outgoing request and the later cache write on the same partition.
+            extraParameters: authRequest.extraParameters
+                ? { ...authRequest.extraParameters }
+                : undefined,
+            extraQueryParameters: authRequest.extraQueryParameters
+                ? { ...authRequest.extraQueryParameters }
+                : undefined,
             scopes: [
                 ...((authRequest && authRequest.scopes) || []),
                 ...Constants.OIDC_DEFAULT_SCOPES,
