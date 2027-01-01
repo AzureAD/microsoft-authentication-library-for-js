@@ -26,6 +26,7 @@ import { version as packageVersion } from "../../packageMetadata.js";
 const IMDS_TOKEN_PATH: string = "/metadata/identity/oauth2/token";
 const DEFAULT_IMDS_ENDPOINT: string = `http://169.254.169.254${IMDS_TOKEN_PATH}`;
 const IMDS_API_VERSION: string = "2018-02-01";
+const TRAILING_SLASHES: RegExp = /\/+$/;
 
 /**
  * Managed Identity source implementation for Azure Instance Metadata Service (IMDS).
@@ -74,7 +75,8 @@ export class Imds extends BaseManagedIdentitySource {
      * This method checks for the presence of the AZURE_POD_IDENTITY_AUTHORITY_HOST environment
      * variable, which is used in Azure Kubernetes Service (AKS) environments with Azure AD
      * Pod Identity. If found, it uses that endpoint; otherwise, it falls back to the standard
-     * IMDS endpoint (169.254.169.254).
+     * IMDS endpoint (169.254.169.254). Any trailing slashes on the environment variable value
+     * are ignored.
      *
      * @param logger - Logger instance for recording endpoint discovery and validation
      * @param nodeStorage - NodeStorage instance for token caching
@@ -113,14 +115,16 @@ export class Imds extends BaseManagedIdentitySource {
             validatedIdentityEndpoint = Imds.getValidatedEnvVariableUrlString(
                 ManagedIdentityEnvironmentVariableNames.AZURE_POD_IDENTITY_AUTHORITY_HOST,
                 `${
+                    // The environment variable may be configured with trailing slash(es) (e.g. http://169.254.169.254/), which would otherwise be duplicated because IMDS_TOKEN_PATH begins with a slash.
                     process.env[
                         ManagedIdentityEnvironmentVariableNames
                             .AZURE_POD_IDENTITY_AUTHORITY_HOST
-                    ]
+                    ]?.replace(TRAILING_SLASHES, "")
                 }${IMDS_TOKEN_PATH}`,
                 ManagedIdentitySourceNames.IMDS,
                 logger
-            );
+                // UrlString.canonicalizeUri() appends a trailing slash, which is removed so the endpoint matches DEFAULT_IMDS_ENDPOINT.
+            ).replace(TRAILING_SLASHES, "");
         } else {
             logger.info(
                 `[Managed Identity] Unable to find ${ManagedIdentityEnvironmentVariableNames.AZURE_POD_IDENTITY_AUTHORITY_HOST} environment variable for ${ManagedIdentitySourceNames.IMDS}, using the default endpoint.`,
