@@ -4,6 +4,8 @@
  */
 
 import {
+    AADServerParamKeys,
+    BaseAuthRequest,
     TokenKeys,
     AccountEntity,
     IdTokenEntity,
@@ -33,8 +35,16 @@ import {
     InMemoryCache,
     JsonCache,
     CacheKVStore,
+    SerializedAccessTokenEntity,
 } from "./serializer/SerializerTypes.js";
-import { generateAccountKey, generateCredentialKey } from "./CacheHelpers.js";
+import {
+    computeAdditionalCacheKeyHash,
+    generateAccountKey,
+    generateCredentialKey,
+} from "./CacheHelpers.js";
+import { ApiId } from "../utils/Constants.js";
+
+const USER_ACCESS_TOKEN_PARTITION_VERSION = "node_user_at_partition_version";
 
 /**
  * This class implements Storage for node, reading cache from user specified storage location or an  extension library
@@ -213,6 +223,89 @@ export class NodeStorage extends CacheManager {
         additionalCacheKeyHash?: string
     ): string {
         return generateCredentialKey(credential, additionalCacheKeyHash);
+    }
+
+    /**
+     * Marks user access tokens and adds the broker host and effective token
+     * client for flows that support nested app requests.
+     */
+    override getAccessTokenCacheKeyComponents(
+        request: Parameters<
+            CacheManager["getAccessTokenCacheKeyComponents"]
+        >[0] &
+            Pick<
+                BaseAuthRequest,
+                "embeddedClientId" | "extraParameters" | "extraQueryParameters"
+            >,
+        context?: number | "silentLookup"
+    ): Record<string, string> | undefined {
+        const baseComponents = super.getAccessTokenCacheKeyComponents(request);
+        switch (context) {
+            case ApiId.acquireTokenByDeviceCode:
+            case ApiId.acquireTokenByUsernamePassword:
+            case ApiId.acquireTokenByUserFederatedIdentityCredential:
+                // These grants use the configured token client, not overrides.
+                return {
+                    ...baseComponents,
+                    [USER_ACCESS_TOKEN_PARTITION_VERSION]: "1",
+                };
+            case "silentLookup":
+            case ApiId.acquireTokenSilent:
+            case ApiId.acquireTokenByCode:
+            case ApiId.acquireTokenByRefreshToken:
+                break;
+            default:
+                return baseComponents;
+        }
+
+        const { CLIENT_ID, BROKER_CLIENT_ID } = AADServerParamKeys;
+        const tokenClientId =
+            request.embeddedClientId ||
+            request.extraParameters?.[CLIENT_ID] ||
+            this.clientId;
+        const bodyBrokerClientId = request.embeddedClientId
+            ? this.clientId
+            : request.extraParameters?.[BROKER_CLIENT_ID];
+        // Embedded requests set the configured host in both body and query.
+        const queryBrokerClientId = request.embeddedClientId
+            ? undefined
+            : request.extraQueryParameters?.[BROKER_CLIENT_ID];
+        const brokerClientId = bodyBrokerClientId || queryBrokerClientId;
+
+        return {
+            ...baseComponents,
+            [USER_ACCESS_TOKEN_PARTITION_VERSION]: "1",
+            ...((brokerClientId || tokenClientId !== this.clientId) && {
+                [CLIENT_ID]: tokenClientId,
+            }),
+            ...(brokerClientId && { [BROKER_CLIENT_ID]: brokerClientId }),
+            ...(queryBrokerClientId &&
+                queryBrokerClientId !== brokerClientId && {
+                    query_brk_client_id: queryBrokerClientId,
+                }),
+        };
+    }
+
+    /** Keeps partition keys identical when written or reconstructed in Node. */
+    protected override async getCacheKeySuffix(
+        components: Record<string, string>
+    ): Promise<string> {
+        return components[USER_ACCESS_TOKEN_PARTITION_VERSION]
+            ? computeAdditionalCacheKeyHash(components)
+            : super.getCacheKeySuffix(components);
+    }
+
+    /** Identifies older user access tokens that cannot safely be reclassified. */
+    isLegacyUserAccessToken(token: SerializedAccessTokenEntity): boolean {
+        return (
+            !!token?.home_account_id &&
+            typeof token.client_id === "string" &&
+            token.client_id.toLowerCase() === this.clientId.toLowerCase() &&
+            !token.userAssertionHash &&
+            !token.additionalCacheKeyComponents?.[
+                USER_ACCESS_TOKEN_PARTITION_VERSION
+            ]
+        );
     }
 
     generateAccountKey(account: AccountInfo): string {

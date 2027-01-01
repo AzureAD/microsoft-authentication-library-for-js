@@ -74,6 +74,7 @@ import { HttpClient } from "../../src/network/HttpClient.js";
 import { MockStorageClass } from "./ClientTestUtils.js";
 import { Constants } from "../../src/utils/Constants.js";
 import { NodeStorage } from "../../src/cache/NodeStorage.js";
+import { generateCredentialKey } from "../../src/cache/CacheHelpers.js";
 import { TokenCache } from "../../src/index.js";
 import { buildAccountFromIdTokenClaims } from "msal-test-utils";
 import * as AuthorizeProtocol from "../../src/protocol/Authorize.js";
@@ -532,6 +533,374 @@ describe("PublicClientApplication", () => {
     });
 
     describe("acquireTokenSilent tests", () => {
+        describe("nested app access-token cache partitions", () => {
+            const partitions = {
+                standalone: {
+                    options: {},
+                    clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+                    brokerId: null,
+                },
+                embedded: {
+                    options: {
+                        embeddedClientId: "embedded-client",
+                        extraParameters: {
+                            client_id: "ignored-client",
+                            brk_client_id: "ignored-host",
+                        },
+                        extraQueryParameters: { brk_client_id: "ignored-host" },
+                    },
+                    clientId: "embedded-client",
+                    brokerId: TEST_CONFIG.MSAL_CLIENT_ID,
+                    queryBrokerId: TEST_CONFIG.MSAL_CLIENT_ID,
+                },
+                sibling: {
+                    options: {
+                        extraParameters: {
+                            client_id: "sibling-client",
+                            brk_client_id: TEST_CONFIG.MSAL_CLIENT_ID,
+                        },
+                    },
+                    clientId: "sibling-client",
+                    brokerId: TEST_CONFIG.MSAL_CLIENT_ID,
+                },
+                otherHost: {
+                    options: {
+                        extraParameters: {
+                            client_id: "embedded-client",
+                            brk_client_id: "other-host",
+                        },
+                    },
+                    clientId: "embedded-client",
+                    brokerId: "other-host",
+                },
+                directClient: {
+                    options: {
+                        extraParameters: { client_id: "embedded-client" },
+                    },
+                    clientId: "embedded-client",
+                    brokerId: null,
+                },
+                queryBroker: {
+                    options: {
+                        extraParameters: { client_id: "embedded-client" },
+                        extraQueryParameters: { brk_client_id: "query-host" },
+                    },
+                    clientId: "embedded-client",
+                    brokerId: null,
+                    queryBrokerId: "query-host",
+                },
+                conflictingHost: {
+                    options: {
+                        extraParameters: {
+                            client_id: "embedded-client",
+                            brk_client_id: TEST_CONFIG.MSAL_CLIENT_ID,
+                        },
+                        extraQueryParameters: { brk_client_id: "other-host" },
+                    },
+                    clientId: "embedded-client",
+                    brokerId: TEST_CONFIG.MSAL_CLIENT_ID,
+                    queryBrokerId: "other-host",
+                },
+            };
+
+            test.each([
+                ["standalone", "embedded"],
+                ["embedded", "standalone"],
+                ["embedded", "sibling"],
+                ["embedded", "otherHost"],
+                ["embedded", "conflictingHost"],
+                ["embedded", "directClient"],
+                ["directClient", "queryBroker"],
+            ] as const)(
+                "separates %s from %s and reuses both saved tokens",
+                async (initial, next) => {
+                    const initialPartition = partitions[initial];
+                    const nextPartition = partitions[next];
+                    const refreshed = createAuthenticationResultWithoutNonce();
+                    refreshed.body.access_token = "refreshed-access-token";
+                    const networkClient = mockNetworkClient(
+                        DEFAULT_OPENID_CONFIG_RESPONSE.body,
+                        refreshed
+                    );
+                    const post = jest
+                        .spyOn(networkClient, "sendPostRequestAsync")
+                        .mockResolvedValueOnce(
+                            createAuthenticationResultWithoutNonce()
+                        );
+                    const config: Configuration = {
+                        auth: {
+                            clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+                            authority: TEST_CONSTANTS.AUTHORITY,
+                        },
+                        system: { networkClient },
+                    };
+                    const app = new PublicClientApplication(config);
+                    const scopes = TEST_CONSTANTS.DEFAULT_GRAPH_SCOPE;
+                    const issued = await app.acquireTokenByCode({
+                        ...initialPartition.options,
+                        scopes,
+                        code: TEST_CONSTANTS.AUTHORIZATION_CODE,
+                        redirectUri: TEST_CONSTANTS.REDIRECT_URI,
+                    });
+                    const account = issued.account!;
+                    const renewed = await app.acquireTokenSilent({
+                        ...nextPartition.options,
+                        account,
+                        scopes,
+                    });
+
+                    expect(renewed).toMatchObject({
+                        accessToken: refreshed.body.access_token,
+                        fromCache: false,
+                    });
+                    expect(post).toHaveBeenCalledTimes(2);
+                    for (const [index, partition] of [
+                        initialPartition,
+                        nextPartition,
+                    ].entries()) {
+                        const body = new URLSearchParams(
+                            post.mock.calls[index][1]?.body
+                        );
+                        expect(body.get("client_id")).toBe(partition.clientId);
+                        expect(body.get("brk_client_id")).toBe(
+                            partition.brokerId
+                        );
+                        const url = new URL(post.mock.calls[index][0]);
+                        expect(url.searchParams.get("brk_client_id")).toBe(
+                            "queryBrokerId" in partition
+                                ? partition.queryBrokerId
+                                : null
+                        );
+                    }
+
+                    const serialized = app.getTokenCache().serialize();
+                    const entries = Object.entries(
+                        NodeStorage.generateInMemoryCache(serialized)
+                            .accessTokens
+                    );
+                    expect(entries).toHaveLength(2);
+                    for (const [key, token] of entries) {
+                        expect(key).toBe(generateCredentialKey(token));
+                    }
+
+                    const restored = new PublicClientApplication(config);
+                    restored.getTokenCache().deserialize(serialized);
+                    for (const [partition, token] of [
+                        [initial, issued],
+                        [next, renewed],
+                    ] as const) {
+                        const requests: Partial<SilentFlowRequest>[] = [
+                            partitions[partition].options,
+                        ];
+                        if (partition === "embedded") {
+                            requests.push(
+                                {
+                                    extraParameters: {
+                                        client_id: "embedded-client",
+                                        brk_client_id:
+                                            TEST_CONFIG.MSAL_CLIENT_ID,
+                                    },
+                                },
+                                {
+                                    extraParameters: {
+                                        client_id: "embedded-client",
+                                    },
+                                    extraQueryParameters: {
+                                        brk_client_id:
+                                            TEST_CONFIG.MSAL_CLIENT_ID,
+                                    },
+                                }
+                            );
+                        }
+                        for (const options of requests) {
+                            await expect(
+                                restored.acquireTokenSilent({
+                                    ...options,
+                                    account,
+                                    scopes,
+                                })
+                            ).resolves.toMatchObject({
+                                accessToken: token.accessToken,
+                                fromCache: true,
+                            });
+                        }
+                    }
+                    expect(post).toHaveBeenCalledTimes(2);
+                }
+            );
+
+            it("keeps the original client and broker when parameters change during the POST", async () => {
+                const extraParameters = { client_id: "original-client" };
+                const extraQueryParameters = { brk_client_id: "original-host" };
+                const original = {
+                    extraParameters: { ...extraParameters },
+                    extraQueryParameters: { ...extraQueryParameters },
+                };
+                const networkClient = mockNetworkClient(
+                    DEFAULT_OPENID_CONFIG_RESPONSE.body,
+                    createAuthenticationResultWithoutNonce()
+                );
+                const post = jest
+                    .spyOn(networkClient, "sendPostRequestAsync")
+                    .mockImplementationOnce(async () => {
+                        extraParameters.client_id = "next-client";
+                        extraQueryParameters.brk_client_id = "next-host";
+                        return createAuthenticationResultWithoutNonce();
+                    });
+                const app = new PublicClientApplication({
+                    auth: {
+                        clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+                        authority: TEST_CONSTANTS.AUTHORITY,
+                    },
+                    system: { networkClient },
+                });
+                const scopes = TEST_CONSTANTS.DEFAULT_GRAPH_SCOPE;
+                const issued = await app.acquireTokenByCode({
+                    extraParameters,
+                    extraQueryParameters,
+                    scopes,
+                    code: TEST_CONSTANTS.AUTHORIZATION_CODE,
+                    redirectUri: TEST_CONSTANTS.REDIRECT_URI,
+                });
+
+                const [url, options] = post.mock.calls[0];
+                expect(
+                    new URLSearchParams(options?.body).get("client_id")
+                ).toBe(original.extraParameters.client_id);
+                expect(new URL(url).searchParams.get("brk_client_id")).toBe(
+                    original.extraQueryParameters.brk_client_id
+                );
+                await expect(
+                    app.acquireTokenSilent({
+                        ...original,
+                        account: issued.account!,
+                        scopes,
+                    })
+                ).resolves.toMatchObject({
+                    accessToken: issued.accessToken,
+                    fromCache: true,
+                });
+                expect(post).toHaveBeenCalledTimes(1);
+            });
+
+            test.each(["standalone", "embedded"] as const)(
+                "misses ambiguous legacy tokens on upgrade and downgrade (%s)",
+                async (partition) => {
+                    const refreshed = createAuthenticationResultWithoutNonce();
+                    refreshed.body.access_token = "refreshed-access-token";
+                    const networkClient = mockNetworkClient(
+                        DEFAULT_OPENID_CONFIG_RESPONSE.body,
+                        refreshed
+                    );
+                    const post = jest
+                        .spyOn(networkClient, "sendPostRequestAsync")
+                        .mockResolvedValueOnce(
+                            createAuthenticationResultWithoutNonce()
+                        );
+                    const clientId = TEST_CONFIG.MSAL_CLIENT_ID;
+                    const authority = TEST_CONSTANTS.AUTHORITY;
+                    const config: Configuration = {
+                        auth: { clientId, authority },
+                        system: { networkClient },
+                    };
+                    const scopes = TEST_CONSTANTS.DEFAULT_GRAPH_SCOPE;
+                    const seed = new PublicClientApplication(config);
+                    await seed.acquireTokenByCode({
+                        scopes,
+                        code: TEST_CONSTANTS.AUTHORIZATION_CODE,
+                        redirectUri: TEST_CONSTANTS.REDIRECT_URI,
+                    });
+                    const legacy = NodeStorage.generateInMemoryCache(
+                        seed.getTokenCache().serialize()
+                    );
+                    const ambiguous = Object.values(legacy.accessTokens)[0];
+                    delete ambiguous.additionalCacheKeyComponents;
+                    const unrelated = [
+                        { ...ambiguous, homeAccountId: "" },
+                        { ...ambiguous, clientId: "unrelated-client" },
+                        {
+                            ...ambiguous,
+                            target: "other.scope",
+                            userAssertionHash: "obo-assertion",
+                        },
+                    ];
+                    legacy.accessTokens = Object.fromEntries(
+                        [ambiguous, ...unrelated].map((token) => [
+                            generateCredentialKey(token),
+                            token,
+                        ])
+                    );
+
+                    const upgraded = new PublicClientApplication(config);
+                    const cache = upgraded.getTokenCache();
+                    cache.deserialize(
+                        JSON.stringify(NodeStorage.generateJsonCache(legacy))
+                    );
+                    const account = (await cache.getAllAccounts())[0];
+                    const request = {
+                        ...partitions[partition].options,
+                        account,
+                        scopes,
+                    };
+                    await expect(
+                        upgraded.acquireTokenSilent(request)
+                    ).resolves.toMatchObject({
+                        accessToken: refreshed.body.access_token,
+                        fromCache: false,
+                    });
+                    expect(post).toHaveBeenCalledTimes(2);
+                    expect(
+                        new URLSearchParams(post.mock.calls[1][1]?.body).get(
+                            "refresh_token"
+                        )
+                    ).toBe(Object.values(legacy.refreshTokens)[0].secret);
+
+                    const saved = NodeStorage.generateInMemoryCache(
+                        cache.serialize()
+                    );
+                    expect(saved.accessTokens).not.toHaveProperty([
+                        generateCredentialKey(ambiguous),
+                    ]);
+                    for (const token of unrelated) {
+                        expect(
+                            saved.accessTokens[generateCredentialKey(token)]
+                        ).toMatchObject({ secret: token.secret });
+                    }
+                    expect(Object.keys(saved.accounts)).toEqual(
+                        Object.keys(legacy.accounts)
+                    );
+                    expect(Object.keys(saved.refreshTokens)).toEqual(
+                        Object.keys(legacy.refreshTokens)
+                    );
+                    expect(Object.keys(saved.idTokens)).toEqual(
+                        Object.keys(legacy.idTokens)
+                    );
+
+                    const olderCache = new NodeStorage(
+                        new Logger({}),
+                        clientId,
+                        new CryptoProvider()
+                    );
+                    olderCache.setInMemoryCache(saved);
+                    jest.spyOn(
+                        olderCache,
+                        "getAccessTokenCacheKeyComponents"
+                    ).mockImplementation((req) =>
+                        CacheManager.prototype.getAccessTokenCacheKeyComponents(
+                            req
+                        )
+                    );
+                    expect(
+                        olderCache.getAccessToken(account, {
+                            ...request,
+                            authority,
+                            correlationId: "downgrade",
+                        })
+                    ).toBeNull();
+                }
+            );
+        });
+
         const setupSilentFlowClientMock = (): jest.SpyInstance => {
             const silentFlowClient = getMsalCommonAutoMock().SilentFlowClient;
             jest.spyOn(msalCommon, "SilentFlowClient").mockImplementation(

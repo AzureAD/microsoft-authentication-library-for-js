@@ -71,7 +71,7 @@ describe("TokenCache tests", () => {
         expect(await tokenCache.getAllAccounts()).toEqual([]);
     });
 
-    it("TokenCache serialize/deserialize", () => {
+    it("TokenCache serializes legacy caches without unmarked user access tokens", () => {
         const cache = require("./cache-test-files/default-cache.json");
         const tokenCache = new TokenCache(storage, logger);
 
@@ -79,7 +79,10 @@ describe("TokenCache tests", () => {
         expect(tokenCache.hasChanged()).toEqual(true);
 
         const tokenCacheAfterSerialization = tokenCache.serialize();
-        expect(JSON.parse(tokenCacheAfterSerialization)).toEqual(cache);
+        expect(JSON.parse(tokenCacheAfterSerialization)).toEqual({
+            ...cache,
+            AccessToken: {},
+        });
         expect(tokenCache.hasChanged()).toEqual(false);
     });
 
@@ -99,7 +102,10 @@ describe("TokenCache tests", () => {
         expect(tokenCache.hasChanged()).toEqual(true);
 
         const tokenCacheAfterSerialization = tokenCache.serialize();
-        expect(JSON.parse(tokenCacheAfterSerialization)).toEqual(cache);
+        expect(JSON.parse(tokenCacheAfterSerialization)).toEqual({
+            ...cache,
+            AccessToken: {},
+        });
         expect(tokenCache.hasChanged()).toEqual(false);
     });
 
@@ -161,9 +167,10 @@ describe("TokenCache tests", () => {
         const accounts = await tokenCache.getAllAccounts();
         expect(msalCommon.TokenCacheContext).toHaveBeenCalled();
         expect(accounts.length).toBe(1);
-        expect(require("./cache-test-files/temp-cache.json")).toEqual(
-            require("./cache-test-files/cache-unrecognized-entities.json")
-        );
+        expect(require("./cache-test-files/temp-cache.json")).toEqual({
+            ...require("./cache-test-files/cache-unrecognized-entities.json"),
+            AccessToken: {},
+        });
 
         // try and clean up
         try {
@@ -268,23 +275,22 @@ describe("TokenCache tests", () => {
         );
     });
 
+    function createCachePlugin(): ICachePlugin {
+        let snapshot = JSON.stringify(
+            require("./cache-test-files/default-cache.json")
+        );
+        return {
+            beforeCacheAccess: async (context) => {
+                context.tokenCache.deserialize(snapshot);
+            },
+            afterCacheAccess: async (context) => {
+                snapshot = context.tokenCache.serialize();
+            },
+        };
+    }
+
     it("overwriteCache should overwrite the in-memory cache with persistent cache if exists", async () => {
-        const cachePath = "./test/cache/cache-test-files/default-cache.json";
-        const beforeCacheAccess = async (context: TokenCacheContext) => {
-            context.tokenCache.deserialize(
-                await promises.readFile(cachePath, Constants.EncodingTypes.UTF8)
-            );
-        };
-        const afterCacheAccess = async (context: TokenCacheContext) => {
-            await promises.writeFile(cachePath, context.tokenCache.serialize());
-        };
-
-        const cachePlugin: ICachePlugin = {
-            beforeCacheAccess,
-            afterCacheAccess,
-        };
-
-        const tokenCache = new TokenCache(storage, logger, cachePlugin);
+        const tokenCache = new TokenCache(storage, logger, createCachePlugin());
 
         const clearSpy = jest.spyOn(NodeStorage.prototype, "clear");
         // persistent cache in CacheKVStore format
@@ -302,22 +308,7 @@ describe("TokenCache tests", () => {
     });
 
     it("overwriteCache should preserve authority metadata", async () => {
-        const cachePath = "./test/cache/cache-test-files/default-cache.json";
-        const beforeCacheAccess = async (context: TokenCacheContext) => {
-            context.tokenCache.deserialize(
-                await promises.readFile(cachePath, Constants.EncodingTypes.UTF8)
-            );
-        };
-        const afterCacheAccess = async (context: TokenCacheContext) => {
-            await promises.writeFile(cachePath, context.tokenCache.serialize());
-        };
-
-        const cachePlugin: ICachePlugin = {
-            beforeCacheAccess,
-            afterCacheAccess,
-        };
-
-        const tokenCache = new TokenCache(storage, logger, cachePlugin);
+        const tokenCache = new TokenCache(storage, logger, createCachePlugin());
 
         // Populate authority metadata in the storage before overwriting
         const authorityMetadataKey =

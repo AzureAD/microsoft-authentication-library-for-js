@@ -63,6 +63,10 @@ Note that the in-memory cache is not scalable for server-side applications and p
 
 ## Persistent cache
 
+MSAL Node's local cache keeps standalone user access tokens separate from nested app access tokens, which are scoped to the broker host and the embedded client. After upgrading, the first silent request may need to renew its access token: older, unmarked user access tokens are not reused because their issuing context is unknown. Accounts, ID tokens, and refresh tokens are retained.
+
+When MSAL Node serializes the cache, it drops unmarked user access tokens for the current client. An older reader may miss the newly marked tokens after a downgrade and can renew them with the retained refresh tokens. Use the cache saved by the upgraded library rather than restoring a pre-upgrade backup.
+
 MSAL Node fires events when the in-memory cache is accessed and apps can choose whether to persist the cache (see: [TokenCacheContext](https://azuread.github.io/microsoft-authentication-library-for-js/ref/classes/_azure_msal_common.tokencachecontext.html)) (e.g. to a file, a SQL database and etc.). This constitutes two actions:
 
 1. Load the cache from persistence to MSAL's memory before accessing the cache

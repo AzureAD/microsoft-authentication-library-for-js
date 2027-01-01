@@ -7,6 +7,8 @@ import {
     AuthenticationResult,
     ClientConfiguration,
     Constants,
+    Logger,
+    buildStaticAuthorityOptions,
 } from "@azure/msal-common";
 import {
     AUTHENTICATION_RESULT_DEFAULT_SCOPES,
@@ -25,6 +27,8 @@ import {
 } from "./ClientTestUtils.js";
 import { mockNetworkClient } from "../utils/MockNetworkClient.js";
 import { CommonUsernamePasswordRequest } from "../../src/request/CommonUsernamePasswordRequest.js";
+import { NodeStorage } from "../../src/cache/NodeStorage.js";
+import { CryptoProvider } from "../../src/crypto/CryptoProvider.js";
 
 describe("Username Password unit tests", () => {
     let createTokenRequestBodySpy: jest.SpyInstance;
@@ -61,6 +65,15 @@ describe("Username Password unit tests", () => {
     });
 
     it("acquires a token", async () => {
+        const storage = new NodeStorage(
+            new Logger({}),
+            TEST_CONFIG.MSAL_CLIENT_ID,
+            new CryptoProvider(),
+            buildStaticAuthorityOptions({
+                authority: TEST_CONFIG.validAuthority,
+            })
+        );
+        config.storageInterface = storage;
         const client = new UsernamePasswordClient(config);
 
         const usernamePasswordRequest: CommonUsernamePasswordRequest = {
@@ -70,6 +83,9 @@ describe("Username Password unit tests", () => {
             password: MOCK_PASSWORD,
             claims: TEST_CONFIG.CLAIMS,
             correlationId: RANDOM_TEST_GUID,
+            extraParameters: {
+                client_id: "not-the-password-grant-client",
+            },
         };
 
         const authResult = (await client.acquireToken(
@@ -89,6 +105,13 @@ describe("Username Password unit tests", () => {
             AUTHENTICATION_RESULT_DEFAULT_SCOPES.body.access_token
         );
         expect(authResult.state).toHaveLength(0);
+        expect(
+            storage.getAccessToken(authResult.account!, {
+                authority: usernamePasswordRequest.authority,
+                correlationId: usernamePasswordRequest.correlationId,
+                scopes: usernamePasswordRequest.scopes,
+            })?.secret
+        ).toBe(authResult.accessToken);
 
         expect(createTokenRequestBodySpy.mock.lastCall[0]).toEqual(
             usernamePasswordRequest

@@ -777,6 +777,7 @@ export abstract class CacheManager implements ICacheManager {
     /**
      * Builds access-token dimensions from semantic request inputs.
      * Node FMI and client claims retain precedence over the attribute-token fallback.
+     * @param context - The acquiring API ID on writes or an account-based silent lookup.
      */
     getAccessTokenCacheKeyComponents(
         request: Pick<
@@ -787,8 +788,10 @@ export abstract class CacheManager implements ICacheManager {
             fmiPath?: string;
             /** Node client-originated claims, excluding empty objects. */
             claimsFromClient?: string;
-        }
+        },
+        context?: number | "silentLookup"
     ): Record<string, string> | undefined {
+        void context;
         const components: Record<string, string> = {};
         if (request.fmiPath) {
             components.fmi_path = request.fmiPath;
@@ -1494,7 +1497,7 @@ export abstract class CacheManager implements ICacheManager {
                 : Constants.CredentialType.ACCESS_TOKEN;
 
         const additionalCacheKeyComponents =
-            this.getAccessTokenCacheKeyComponents(request);
+            this.getAccessTokenCacheKeyComponents(request, "silentLookup");
         const accessTokenFilter: CredentialFilter = {
             homeAccountId: account.homeAccountId,
             environment: account.environment,
