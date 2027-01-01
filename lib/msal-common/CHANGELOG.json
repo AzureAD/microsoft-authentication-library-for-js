@@ -2,19 +2,43 @@
   "name": "@azure/msal-common",
   "entries": [
     {
+      "date": "Fri, 01 Jan 2027 01:15:29 GMT",
+      "version": "16.18.2",
+      "tag": "@azure/msal-common_v16.18.2",
+      "comments": {
+        "none": [
+          {
+            "package": "@azure/msal-common",
+            "commit": "f5bceb1f443f1b702d02a88baede00dd0cc237c4",
+            "comment": "Align Jest test compilation with its CommonJS runtime and isolate shared test configuration."
+          }
+        ],
+        "patch": [
+          {
+            "package": "@azure/msal-common",
+            "commit": "346d5f0292cabd6a277370f68c2a043e3f9169e9",
+            "comment": "Align silent cache selection with the requested resource."
+          },
+          {
+            "package": "@azure/msal-common",
+            "commit": "279835cbdc613e42c4698b7e46346ea0adba2a95",
+            "comment": "Validate endpoint URLs in authority discovery."
+          }
+        ]
+      }
+    },
+    {
       "date": "Fri, 18 Dec 2026 07:21:19 GMT",
       "version": "16.18.1",
       "tag": "@azure/msal-common_v16.18.1",
       "comments": {
         "patch": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c6c28ac9faf50593195c29cb986a8c19633ffdf4",
             "comment": "Require successful, origin-bound discovery responses before trusting custom authority metadata [#24](https://msft.ghe.com/security/msal-javascript/pull/24)"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4e68f2f4d05f691a19de4002e57183cbd9e9e424",
             "comment": "Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)"
@@ -25,19 +49,16 @@
             "comment": "Support clientCapabilities provided on claims request parameter [#34](https://msft.ghe.com/security/msal-javascript/pull/34)"
           },
           {
-            "author": "msaljs@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7aa6d5b21f0c467ff1d58912aff75f31544ef034",
             "comment": "Harden authority URI validation, instance discovery error handling, and cloud instance hostname validation"
           },
           {
-            "author": "msaljs@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e6048d116695362e300c07761923556c5d196d51",
             "comment": "Enforce popKid key-binding in PoP access token cache lookups and include popKid in RequestThumbprint [#31](https://msft.ghe.com/security/msal-javascript/pull/31)"
           },
           {
-            "author": "msaljs@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "948105b4cfa923ea88b807fc3f1e646549828364",
             "comment": "Validate cloud_instance_host_name against trusted cloud metadata and configured authorities before updating token endpoint authority"
@@ -52,7 +73,6 @@
       "comments": {
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5b787c87eee8539e12fbd77a407c4cfd8b5f79f5",
             "comment": "Preserve opaque nonce values and correctly parse authentication header parameters and PoP challenge boundaries. [#9015](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/9015)"
@@ -60,7 +80,6 @@
         ],
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5b787c87eee8539e12fbd77a407c4cfd8b5f79f5",
             "comment": "Add opaque DPoP nonce forwarding and version-aware resource proof support (AB#3677519) [#8819](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8819)"
@@ -75,13 +94,11 @@
       "comments": {
         "minor": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "589ceaf511c4d3b87e1b3192a764b7bf80da412e",
             "comment": "Support asymmetric EAR request metadata [#8970](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8970)"
           },
           {
-            "author": "nugetaad@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "589ceaf511c4d3b87e1b3192a764b7bf80da412e",
             "comment": "Declare popupRelayProtocolVersion as a top-level integer performance telemetry field [#8984](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8984)"
@@ -96,7 +113,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalima.sharda@gmail.com",
             "package": "@azure/msal-common",
             "commit": "ac530e1f9e5f2167b86fe412405c03b8fad0d1a6",
             "comment": "Respect PII logging settings for performance wrapper exception details [#8982](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8982)"
@@ -107,7 +123,6 @@
             "comment": "Omit raw state values from authorization response validation errors [#8955](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8955)"
           },
           {
-            "author": "nugetaad@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ac530e1f9e5f2167b86fe412405c03b8fad0d1a6",
             "comment": "Validate authority and region inputs and honor instance-aware configuration during authorization code redemption [#8959](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8959)"
@@ -122,7 +137,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalima.sharda@gmail.com",
             "package": "@azure/msal-common",
             "commit": "f0dfcc496b0837f4756b3f54ff6a9827fab8e391",
             "comment": "Preserve ID tokens during account-context cleanup and remove them on full account removal [#8971](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8971)"
@@ -137,7 +151,6 @@
       "comments": {
         "minor": [
           {
-            "author": "hectormmg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a8a81410aa8e8973aae7b200d2ae6efe5d6b5f2f",
             "comment": "Export the DPoP proof generator from the browser entry point [#8789](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8789)"
@@ -152,13 +165,11 @@
       "comments": {
         "patch": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "96488ec6e583adbfd2940374c62d9c70e4327165",
             "comment": "Handle response headers case-insensitively [#8916](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8916)"
           },
           {
-            "author": "223556219+Copilot@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "96488ec6e583adbfd2940374c62d9c70e4327165",
             "comment": "Avoid interpreting application routes as authorization responses [#8918](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8918)"
@@ -166,7 +177,6 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "96488ec6e583adbfd2940374c62d9c70e4327165",
             "comment": "Add the pocd (popup origin check done) parameter to authorize and end-session requests, preserving computed parameter precedence [#8793](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8793)"
@@ -181,7 +191,6 @@
       "comments": {
         "patch": [
           {
-            "author": "Sameera.Gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "16a4714f38ba2844f34d154dd59dd8f1402457c9",
             "comment": "Add a bridge type field to performance telemetry [#8864](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8864)"
@@ -196,7 +205,6 @@
       "comments": {
         "none": [
           {
-            "author": "spingale@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "04e2d995de8192a09f6f0d0c75e75dea91226b39",
             "comment": "Upgrade test tooling dependencies to address npm audit findings [#8868](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8868)"
@@ -204,13 +212,11 @@
         ],
         "patch": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "04e2d995de8192a09f6f0d0c75e75dea91226b39",
             "comment": "Include the resource parameter in refresh token requests [#8861](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8861)"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "04e2d995de8192a09f6f0d0c75e75dea91226b39",
             "comment": "Add typed performance fields for platform broker observability [#8824](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8824)"
@@ -225,7 +231,6 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c97d44c4eed672ff43d7b7836a7c82df7795f455",
             "comment": "Enforce bidirectional nonce validation for authorization code token responses [#8801](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8801)"
@@ -240,7 +245,6 @@
       "comments": {
         "patch": [
           {
-            "author": "hectormmg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5931aa70034991a28290b8c2215c25654e1433b8",
             "comment": "Remove the DOM type dependency from public declarations [#8784](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8784)"
@@ -248,19 +252,16 @@
         ],
         "minor": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5931aa70034991a28290b8c2215c25654e1433b8",
             "comment": "Remove legacy environment metadata and legacy authority support [#8794](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8794)"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5931aa70034991a28290b8c2215c25654e1433b8",
             "comment": "Enable support for tenant_region_subscope optional claim [#8765](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8765)"
           },
           {
-            "author": "hectormmg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5931aa70034991a28290b8c2215c25654e1433b8",
             "comment": "Enable public L1 PCA DPoP request, cache, and AuthenticationResult support [#8735](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8735)"
@@ -275,7 +276,6 @@
       "comments": {
         "minor": [
           {
-            "author": "hectormmg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4f0241d6e3fcafeb3aac0a041b867aeae71fe749",
             "comment": "Add internal keyId-bound contracts for DPoP proof generation [#8708](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8708)"
@@ -283,7 +283,6 @@
         ],
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4f0241d6e3fcafeb3aac0a041b867aeae71fe749",
             "comment": "Fix hardcoded China authority metadata to use the preferred partner host [#8762](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8762)"
@@ -298,13 +297,11 @@
       "comments": {
         "minor": [
           {
-            "author": "spingale@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5c53ac62bb060632b340e850e80ceaff950655a7",
             "comment": "Add attribute-tokens support [#8700](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8700)"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5c53ac62bb060632b340e850e80ceaff950655a7",
             "comment": "Support merging client-originated claims into request claims via `addClaims`/`buildMergedClaims` [#8686](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8686)"
@@ -319,7 +316,6 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3e4b83714371d1e9471fc65c7d9c69f1f746f741",
             "comment": "Add optional correlationId and performanceClient to NetworkRequestOptions; add fetchRetryCount to PerformanceEvent [#8732](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8732)"
@@ -334,7 +330,6 @@
       "comments": {
         "patch": [
           {
-            "author": "hectormmg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5d1a16e9103853601886375dbcb15f06a02bc545",
             "comment": "Add internal DPoP proof payload builder (DpopProofGenerator) with RFC 9449 token-endpoint and resource-endpoint claim helpers [#8683](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8683)"
@@ -349,7 +344,6 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aa48c36402b908a4a7ef36a1b254d73fc66e4b3f",
             "comment": "Add invalid_response_mode ClientConfigurationError code [#8694](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8694)"
@@ -364,7 +358,6 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8bb8acbc03c6bf968b8577e7d9e8b0a9b20ca65f",
             "comment": "Add addGlobalFields method to PerformanceClient [#8688](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8688)"
@@ -372,7 +365,6 @@
         ],
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8bb8acbc03c6bf968b8577e7d9e8b0a9b20ca65f",
             "comment": "Include resource in the silent request thumbprint so concurrent MCP token requests for different resources are not deduplicated [#8680](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8680)"
@@ -387,7 +379,6 @@
       "comments": {
         "patch": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f8cf6a4a53416945a15981b8bcee57d7e31b6aed",
             "comment": "Migrate region auto-discovery to the IMDS /compute JSON endpoint (api-version 2021-02-01), reading the location field [#8660](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8660)"
@@ -395,31 +386,26 @@
         ],
         "minor": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f8cf6a4a53416945a15981b8bcee57d7e31b6aed",
             "comment": "Deprecate the max_age request parameter and stop validating the auth_time of returned tokens. maxAge is now a no-op; the unused checkMaxAge helper and the auth_time_not_found/max_age_transpired error codes have been removed [#8664](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8664)"
           },
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f8cf6a4a53416945a15981b8bcee57d7e31b6aed",
             "comment": "Make correlationId a required parameter on AuthError and all derived error classes [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609)"
           },
           {
-            "author": "thnorlin@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f8cf6a4a53416945a15981b8bcee57d7e31b6aed",
             "comment": "Add default idToken claims (signin_state, login_hint) and kmsi on AccountInfo [#8656](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8656)"
           },
           {
-            "author": "avdunn@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f8cf6a4a53416945a15981b8bcee57d7e31b6aed",
             "comment": "Add FMI cache key isolation and FIC grant type support (constants, cache infrastructure, assertion context) [#8614](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8614)"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f8cf6a4a53416945a15981b8bcee57d7e31b6aed",
             "comment": "Add NativeAccountId property to TenantProfile and deprecate top-level AccountEntity property [#8649](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8649)"
@@ -434,13 +420,11 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5fbb1e5e2ecbe3a54d60db17640c2f67220bbe6c",
             "comment": "Add package metadata to loggers and fix SKU name [#8647](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8647)"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5fbb1e5e2ecbe3a54d60db17640c2f67220bbe6c",
             "comment": "Enhance logging functionality by injecting runtime variables into decoded messages [#8644](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8644)"
@@ -448,7 +432,6 @@
         ],
         "none": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5fbb1e5e2ecbe3a54d60db17640c2f67220bbe6c",
             "comment": "Resolve transitive CVEs in 3P samples and tooling [#8630](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8630)"
@@ -456,7 +439,6 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5fbb1e5e2ecbe3a54d60db17640c2f67220bbe6c",
             "comment": "Update API Extractor warning policy and tag internal APIs with @internal [#8653](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8653)"
@@ -471,13 +453,11 @@
       "comments": {
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "faa42ab972f7388b7c4e583b90049006d82dfb79",
             "comment": "Fix logger correlation cache LRU eviction when the empty string correlation ID is least recently used [#8627](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8627)"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "faa42ab972f7388b7c4e583b90049006d82dfb79",
             "comment": "Use in-built URL API to perform URL comparisons adhering to correct MDN and RFC standards [#8625](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8625)"
@@ -485,13 +465,11 @@
         ],
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "faa42ab972f7388b7c4e583b90049006d82dfb79",
             "comment": "Add per-type migration telemetry counter fields to PerformanceEvent [#8628](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8628)"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "faa42ab972f7388b7c4e583b90049006d82dfb79",
             "comment": "Disable ServerTelemetryManager by default [#8600](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8600)"
@@ -506,7 +484,6 @@
       "comments": {
         "minor": [
           {
-            "author": "198982749+Copilot@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "7588af34d25beca61640567b526de3e8aa682d3d",
             "comment": "Rename uxNotAllowed error code to uiNotAllowed [#8608](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8608)"
@@ -514,7 +491,6 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7588af34d25beca61640567b526de3e8aa682d3d",
             "comment": "Fix inverted boolean in tenantProfileMatchesFilter username check [#8621](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8621)"
@@ -529,7 +505,6 @@
       "comments": {
         "patch": [
           {
-            "author": "nicknamer@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "cf5eb296289e2445aee4031c768905b89ab5da16",
             "comment": "Add issuer validation Rule 5: accept issuer hosts explicitly listed in knownAuthorities. Fixes Entra External ID (CIAM) regression where a GUID-based issuer is returned for a name-based authority [#8592](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/8592)"
@@ -544,7 +519,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "738ade62dfbadf845fdf8afbc6d21564f00ac0bb",
             "comment": "Add invalidPlatformBrokerConfiguration error code for DOM-based platform brokering [#8589](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8589)"
@@ -559,7 +533,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c66140125e3e4bdc7acb9199fc0004bb5429b41d",
             "comment": "Add issuer validation check on OIDC discovery from network [#8570](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8570)"
@@ -574,7 +547,6 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b4e498cf6e52136ad1123691138a66f8e9a1a87c",
             "comment": "Remove duplicate typings in the build output [#8557](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8557)"
@@ -589,7 +561,6 @@
       "comments": {
         "patch": [
           {
-            "author": "ruijungao@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7ca7202caaa8f335bf5cec4359de7f664b335d2b",
             "comment": "Fix unstable sort that can result in returning guest account instead of home account [#8477](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8477)"
@@ -604,7 +575,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4ff5911eacefacd2d2cd4f13b6a3a39fd3a3a68c",
             "comment": "Improved account filtering when login hint is provided [#8478](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8478)"
@@ -619,13 +589,11 @@
       "comments": {
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "86735c62f6ab31d7c8341f76b291e4b20c31bd99",
             "comment": "Add ssoCapable field to PerformanceEvent type for SSO capability telemetry."
           },
           {
-            "author": "AzureADGitHubBot@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "86735c62f6ab31d7c8341f76b291e4b20c31bd99",
             "comment": "Add skipBrokerClaims parameter for brokered authentication flows [#8419](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8419)"
@@ -633,13 +601,11 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "86735c62f6ab31d7c8341f76b291e4b20c31bd99",
             "comment": "Add support for client data telemetry with CLI_DATA parameter [#8378](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8378)"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "86735c62f6ab31d7c8341f76b291e4b20c31bd99",
             "comment": "Add Platform broker telemetry [#8488](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8488)"
@@ -654,19 +620,16 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9bde6b8cdb52d3716067590f6cce486f3614e808",
             "comment": "Experimental iframe timeout debugging telemetry [#8470](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8470)"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9bde6b8cdb52d3716067590f6cce486f3614e808",
             "comment": "Track online/offline status change [#8411](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8411)"
           },
           {
-            "author": "ruijungao@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9bde6b8cdb52d3716067590f6cce486f3614e808",
             "comment": "Fix tenant profile loss in cross-tenant B2B scenarios by replacing broken startsWith cache key lookup with entity-level matching via getAccountsFilteredBy [#8471](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8471)"
@@ -681,7 +644,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3de432579bc9a74398e98151bbc28cc41ce1d9b2",
             "comment": "bugfix - added filter validity check in getAccountInfoFilteredBy() [#8105](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8105)"
@@ -689,25 +651,21 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3de432579bc9a74398e98151bbc28cc41ce1d9b2",
             "comment": "Add support for client data telemetry with CLI_DATA parameter [#8378](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8378)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -722,7 +680,6 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "48cd5e0af83a8da6d32df43996b4c2d9ffe1fa4c",
             "comment": "Additional telemetry for monitor_window_timeout errors [#8385](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8385)"
@@ -730,25 +687,21 @@
         ],
         "minor": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "48cd5e0af83a8da6d32df43996b4c2d9ffe1fa4c",
             "comment": "Add MCP Support [#8363](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8363)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -763,25 +716,21 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "923425d0dd179ca57b1dcbc483234bfbf46813db",
             "comment": "Nest dynamic telemetry events [#8357](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8357)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -796,31 +745,26 @@
       "comments": {
         "minor": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "00d7b057e44cf9ee89b358ca8297fa11d18699be",
             "comment": "Remove matchPattern from StringUtils [#8355](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8355)"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0f4a5fc61752e78640ca39f0eec56a4e9462e25b",
             "comment": "Add silentRefreshReason telemetry field to PerformanceEvent #8336"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -828,7 +772,6 @@
         ],
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2b786253d12dc55386899249d3a550894de3db00",
             "comment": "Add interrupted_user to InteractionRequired Error list (#8322)"
@@ -843,31 +786,26 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c3aed9992a3905edb2f231708d64f8680c518c65",
             "comment": "Fix INetworkModule Typedocs [#8277](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8277)"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "fd85d8050a3df8d943a74761d7aab84fbe8d1f49",
             "comment": "[v5] Add new authority metadata [#8310](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8310)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -882,31 +820,26 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "005702b9a3845f80e3ff3c1aef384a13c94524aa",
             "comment": "loadExternalTokens fixes [#8259](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8259)"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "dc372b5862211314de3eece4800e17eb6364da04",
             "comment": "Add cachedByApiId field to AccountEntity for telemetry tracking [#8236](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8236)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -914,7 +847,6 @@
         ],
         "none": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b400c05c152d931d081e5effadba46b5907ad36b",
             "comment": "Disallow major changes #15525"
@@ -929,49 +861,41 @@
       "comments": {
         "major": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c08f10a255c42955dd7e8b9d4f1ae04c7cd52ebf",
             "comment": "Remove encodeExtraQueryParams from config #7701"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8a3036c3e70437b550db20abcca44c7cfb7f95e3",
             "comment": "Configuration changes to AuthOptions #7695"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f3bd4859c5760d4741b6284ee2b1a57d4335b478",
             "comment": "Move requests from MSAL Common to MSAL Node #7790"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "17247ba053cc796667fc3e89f9d38c3e0132b130",
             "comment": "Remove deprecated functions and parameters"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2f3e66e77bf165390f8c74753614ad4cd45cefc9",
             "comment": "Refactor AccountEntity into type #7674"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ce1f583a81ec127db20d4898e72a24fdeb4b33a4",
             "comment": "Remove all requested claims references"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1c40cc18b0e6daeb789f3d41ab51644944d1887c",
             "comment": "Refactor event types and InteractionStatus to be more concise #8009 "
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1de977d13dce2f8a48c1c774c6329334a19d8f14",
             "comment": "Rename fromNativeBroker to fromPlatformBroker #7940"
@@ -979,109 +903,91 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Remove redundant perf client logging #8079"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Implement redirect bridge to support COOP [#8118](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8118)"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Minify logging strings with rollup plugin #8000"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Refactor BaseClient into Token Protocol #8119"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Add support for authorize call using method POST#7997"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Instrument data boundary claim #8074"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7ec45d62b473375d009b014b125eaf4259473d2b",
             "comment": "Cache upgrade & rollback support"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1d43b18aaac03166e635fb3e0b600a192a077740",
             "comment": "Decompose nested telemetry events #7818"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "14622dbe161ee20ee7417681b25e086f39cb2ab8",
             "comment": "Decompose nested constants #7782"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "34a7477ecb1da5e38d1c0ddc0739fc7f9d128625",
             "comment": "Create eslint rule to check all error codes are documented #7860"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "36dc89bede23d89bc73c762104afdb1c222077c8",
             "comment": "Make correlation id mandatory for Logger calls #8071"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "53efb65a915bcdc8b7eca4aca41d77bdbe40931b",
             "comment": "Deprecate claimsBasedCachingEnabled as part of Configuration change #7697"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c0d47302ef0ee80ad5141e4ec6436d974ca16b79",
             "comment": "Remove queue time instrumentation #7747"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "870cc13ef54d46849ce9577e4aa5a47f43e2d3ca",
             "comment": "Add correlationIds to cache APIs #7865"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "87e4a8a0763a0dc73bdf34ceef0e4c3e034c8d1b",
             "comment": "Update AccountInfo construction to include tenant-specific claims #7978"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8a8575e1b4563eb33c48f31da7842cce66d63463",
             "comment": "Instrument timed out and cancelled redirects #7989"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f89c07101780976ed9d0d7ad658802962ff77f81",
             "comment": "Move auth error messages out of the bundle #7744"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7d8fdb6d7756d6d8b730c0f0a03eced064b08fc8",
             "comment": "Format logging strings for future minification #7999"
@@ -1089,97 +995,81 @@
         ],
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4629c8d61820be95499a3e423467affad36fcf83",
             "comment": "Add dist-browser to msal-common files"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "63b58a46024f25de8dd3d0274d1dfb747ed0e404",
             "comment": "Remove beta tag"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4497a579a66fb59081e97834207885c9169f25fd",
             "comment": "Add telemetry for refresh token expiration (cache/network) and offset [#8230](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8230)"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4d980d2d94bd5deeaa7a571e16e96d37fe8010c7",
             "comment": "Use cross-env for environment variable management in build scripts #8191"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "akaliugonna@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "error surfacing changes"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Add new cloud instances to authority metadata #8121"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f18dfab4a0f793e98c1c1556acf367d7e6cbaba1",
             "comment": "Remove RequestValidator class"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5c6d8744ea37bccff3d0202856d7669ee7075734",
             "comment": "Adding new UX_NOT_ALLOWED suberror under InteractionRequired error type #7844"
           },
           {
-            "author": "copilot@github.com",
             "package": "@azure/msal-common",
             "commit": "642c9409d9fa5a64bc67c7a5b200ffb5b4c65de7",
             "comment": "Add normalizeUrlForComparison utility function to handle URL encoding consistently (#7636)"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "405be7bae43f172fd5b3c79f7da3d1adbb443922",
             "comment": "Upgrade/rollback telemetry #7738"
           },
           {
-            "author": "198982749+Copilot@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "642c9409d9fa5a64bc67c7a5b200ffb5b4c65de7",
             "comment": "Fix cache not used for getting token if scopes are empty (PR #7121)"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "24f3394d349672e10a11af0c9dd523381013e80f",
             "comment": "Fix v4 merge errors #7726"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0a29872b77ddacc72cf1361030b75aecc45ed8a3",
             "comment": "remove access tokens synchronously"
@@ -1187,25 +1077,21 @@
         ],
         "prerelease": [
           {
-            "author": "msaljsbuilds@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "db66fe31b1e210f12923c5bab475c4bb0877450d",
             "comment": "Mark package for prerelease (beta)"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Bump to pre-release alpha"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Remove unused AccountEntity Util function [#8122](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8122)"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "KMSI Support #8123"
@@ -1213,31 +1099,26 @@
         ],
         "none": [
           {
-            "author": "198982749+Copilot@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "d1581d98f099d9cd0077a04f82d6834457a08530",
             "comment": "Add security guidance for state parameter usage [#8161](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8161)"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "6a1c1de298c67c91be926a9a628e6df5d6983187",
             "comment": "Update typedoc comments for requests #8218"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "92b3b5adb726fdadaef80b46e95f006ad1aec100",
             "comment": "Merge dev into v5 #7808"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "53f7d511c4abe24e3182f35f70c87de2b6aa3c7a",
             "comment": "Merge dev changes to v5 branch #7748"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7d5be4bc764effb51ebc03fa105033dbcef3d10f",
             "comment": "Allow major change types for v5 updates #7647"
@@ -1252,25 +1133,21 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "efc1ae6546402de6cff2daf8629e0cb070a2c493",
             "comment": "loadExternalTokens fixes [#8242](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8242)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1285,13 +1162,11 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "da207d2d7b2d4673bab44b558c3c7a0c34553fe3",
             "comment": "Add telemetry for RT expiration [#8224](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8224)"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "da207d2d7b2d4673bab44b558c3c7a0c34553fe3",
             "comment": "Track ApiId when setting/getting accounts"
@@ -1299,25 +1174,21 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "da207d2d7b2d4673bab44b558c3c7a0c34553fe3",
             "comment": "Add telemetry support for loading external tokens and related events #8231"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1332,25 +1203,21 @@
       "comments": {
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0a9c566ff0e1c17960f3e7983fd6a010c81d2397",
             "comment": "Add DOM API configuration, #8171"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1365,25 +1232,21 @@
       "comments": {
         "patch": [
           {
-            "author": "akaliugonna@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8c5f422e30152d4970d70da2882b38ffc0224a2c",
             "comment": "error surfacing changes"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1398,25 +1261,21 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5a25c350f0e7a18e1d88ae6393fd6e847595da83",
             "comment": "Respect KMSI"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1431,25 +1290,21 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "eb0997dda46442a5bba6bdee512c47abe3b019d0",
             "comment": "Instrument data boundary claim #8054"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1464,13 +1319,11 @@
       "comments": {
         "patch": [
           {
-            "author": "198982749+Copilot@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "866f2da124aa13700cfe9d14d5a78ddda9d2bf53",
             "comment": "Fix cache not used for getting token if scopes are empty (PR #7121)"
           },
           {
-            "author": "copilot@github.com",
             "package": "@azure/msal-common",
             "commit": "866f2da124aa13700cfe9d14d5a78ddda9d2bf53",
             "comment": "Add normalizeUrlForComparison utility function to handle URL encoding consistently (#7636)"
@@ -1478,25 +1331,21 @@
         ],
         "minor": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "866f2da124aa13700cfe9d14d5a78ddda9d2bf53",
             "comment": "Add Platform Telemetry (PR #7991)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1511,25 +1360,21 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ebcfec14bc4f20e5dad40ba38d491492948cefee",
             "comment": "Instrument timed out or cancelled pre-redirect requests #7984"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1537,7 +1382,6 @@
         ],
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ebcfec14bc4f20e5dad40ba38d491492948cefee",
             "comment": "fixed bug in getAccountFilteredBy API to return null if account filter passed in does not have truthy values #7960"
@@ -1552,31 +1396,26 @@
       "comments": {
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ebef0077979a685e9b6655eca7bd63e578873367",
             "comment": "Update AccountInfo construction to include tenant-specific claims #7949"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ebef0077979a685e9b6655eca7bd63e578873367",
             "comment": "Cache upgrade & rollback support"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1591,25 +1430,21 @@
       "comments": {
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "afeaeddc777577b1b16f0084f5e5f9e4c15ee5e9",
             "comment": "Add support for authorize call using method POST #7920"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1624,25 +1459,21 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aab16ab730aa302042f8d68422391497816ec4b7",
             "comment": "Remove RequestValidator class"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1657,25 +1488,21 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b2942e458324c8bf767a068cae3eccbd4863baf3",
             "comment": "Add correlationIds to cache APIs #7819"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1683,7 +1510,6 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b2942e458324c8bf767a068cae3eccbd4863baf3",
             "comment": "Add lastUpdatedAt to cache entities"
@@ -1698,31 +1524,26 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "32c6a1bd1f2a8d2da6a1b0ad69a5fd9c7e4107c4",
             "comment": "remove access tokens synchronously"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "32c6a1bd1f2a8d2da6a1b0ad69a5fd9c7e4107c4",
             "comment": "added UX_NOT_ALLOWED suberror to InteractionRequired error type #7834"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1737,25 +1558,21 @@
       "comments": {
         "none": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8323e24e3b5b09124bfb83c0e4bbec013a2b7a0c",
             "comment": "Bump version"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1770,13 +1587,11 @@
       "comments": {
         "none": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2a979a886ff80b97e35e36fc8cd27eafdf3752ea",
             "comment": "Added Constants for Encoding Types #7766"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "fdb4b18bd1f024b77faa5bd1ccee53b49b3a7551",
             "comment": "Removed duplicate http status enum #7767"
@@ -1784,7 +1599,6 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8f6c61c7efe9204d3b73e9f67b707ba39611b105",
             "comment": "Upgrade/rollback telemetry #7738"
@@ -1792,25 +1606,21 @@
         ],
         "minor": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4abedb3d38ec7d9f3c9937476dd1ccc9fcaf5c0a",
             "comment": "Added token revocation functionality to Managed Identity's App Service and Service Fabric Sources #7679"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1825,25 +1635,21 @@
       "comments": {
         "minor": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b6098464c80f3db124ca3db145446ddb71be936d",
             "comment": "Multi-instance detection"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1851,7 +1657,6 @@
         ],
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b6098464c80f3db124ca3db145446ddb71be936d",
             "comment": "New dev dependency"
@@ -1866,37 +1671,31 @@
       "comments": {
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2b6112d62495ac4e3245d8a0d9be6b541ffb206c",
             "comment": "Add optional parameter to NetworkError for error specifics #7721"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2b6112d62495ac4e3245d8a0d9be6b541ffb206c",
             "comment": "Fix circular type imports"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2b6112d62495ac4e3245d8a0d9be6b541ffb206c",
             "comment": "Deprecate cache options #7707"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1911,25 +1710,21 @@
       "comments": {
         "patch": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "66a6372ce1e4f80992e49d2c153628ad0415b71f",
             "comment": "Add config option to not encode extra params"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1944,25 +1739,21 @@
       "comments": {
         "minor": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "fabf962dcb69611b4516342107bc7bcc364c4e68",
             "comment": "Implemented a Retry Policy for the IMDS Managed Identity Source #7614"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -1977,7 +1768,6 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8bbed7012616d9106c923d08b5c4e408a741577f",
             "comment": "Additional PerformanceEvents"
@@ -1985,25 +1775,21 @@
         ],
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8bbed7012616d9106c923d08b5c4e408a741577f",
             "comment": "EAR protocol request support"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2018,31 +1804,26 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0de0f206568d7f075d12177172d108efc01c9fab",
             "comment": "Refactor /authorize request generation"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0de0f206568d7f075d12177172d108efc01c9fab",
             "comment": "refactor RequestParameterBuilder"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2050,7 +1831,6 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0de0f206568d7f075d12177172d108efc01c9fab",
             "comment": "encodeURIComponent during QS generation"
@@ -2065,31 +1845,26 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "6f441e3c2deb388242c10be98186935cfe7d2a2e",
             "comment": "Add embeddedClientId to RequestThumbprint"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "6f441e3c2deb388242c10be98186935cfe7d2a2e",
             "comment": "Add TimeUtils for time/date conversions #7613"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2104,25 +1879,21 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "db11f0bcb6bb97b5d21f24893ca3de0e4fb1f115",
             "comment": "Pre-generate PKCE for async popup flow to blocked async popups in Safari #7568"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2137,25 +1908,21 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b2971df7ba048400760fb82271d30a01bbbb5634",
             "comment": "Additional telemetry event #7550"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2170,31 +1937,26 @@
       "comments": {
         "minor": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ce193af8b04d6db8aa7794884cf52f95d13b6ce6",
             "comment": "Search in persistent cache for cached token"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ce193af8b04d6db8aa7794884cf52f95d13b6ce6",
             "comment": "Instrument additional data points #7543"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2202,7 +1964,6 @@
         ],
         "patch": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ce193af8b04d6db8aa7794884cf52f95d13b6ce6",
             "comment": "Fixed some test constants and imports #7545"
@@ -2217,25 +1978,21 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8c2c0d1e1c9d2731475667638ac3738c8d50c91a",
             "comment": "Avoid calling class methods in their own constructors"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2250,31 +2007,26 @@
       "comments": {
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f0802a137253a664b0ca6ec3749c2df79e0c6ddb",
             "comment": "Rename `native` to `platformBroker` in public API and docs"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f0802a137253a664b0ca6ec3749c2df79e0c6ddb",
             "comment": "Asynchronous cache writes"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2289,49 +2041,41 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1bd3b55dcfd3b544359cc41ff58c63208fd52116",
             "comment": "Remove NetworkManager class"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1bd3b55dcfd3b544359cc41ff58c63208fd52116",
             "comment": "Add first order broker parameters #7348"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1bd3b55dcfd3b544359cc41ff58c63208fd52116",
             "comment": "Make clear synchronous for msal.node"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1bd3b55dcfd3b544359cc41ff58c63208fd52116",
             "comment": "Additional network failure telemetry"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1bd3b55dcfd3b544359cc41ff58c63208fd52116",
             "comment": "Validate crypto.subtle is available during initialization"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2339,7 +2083,6 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1bd3b55dcfd3b544359cc41ff58c63208fd52116",
             "comment": "Move correlationId to query string on /token calls"
@@ -2354,25 +2097,21 @@
       "comments": {
         "none": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "704a8de9cc2d622534dee1a79dc19b0a8a52fe91",
             "comment": "Replaced sinon with jest in all the msal-common tests #7341"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2387,31 +2126,26 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1111b2cb77d7ae26dd0b57719953f7d1fb3c3de9",
             "comment": "Fix type resolution when using moduleResolution node16"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1111b2cb77d7ae26dd0b57719953f7d1fb3c3de9",
             "comment": "Add optional \"instanceAware\" config auth param #7259"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump rollup-msal to v0.0.0",
             "commit": "not available"
@@ -2426,19 +2160,16 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a7d6315a17daf27bb0887fc03a3039a7ba6f57eb",
             "comment": "Remove PerformanceEvent for PopupTokenHelper #7270"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2453,25 +2184,21 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e25f9176738be11615e6d64f8f33c4b518fd9ba1",
             "comment": "Add retryError to PerformanceEvent #7216"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4cb0d1cae4b219b0f01bc59473ae21e9e2ead7eb",
             "comment": "Add PerformanceEvent for PopupTokenHelper #7216"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2486,25 +2213,21 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "99f8152a15ba356dba35ea424c670086bf8d776f",
             "comment": "Track MSAL SKU for broker flows #7182"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "99f8152a15ba356dba35ea424c670086bf8d776f",
             "comment": "Track MSAL node SKU for broker flows #7213"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2519,19 +2242,16 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5eabb42fe253ca40be6ded4158e63da2b8a2c6ec",
             "comment": "Generate tenantProfile even without idTokenClaims"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2546,19 +2266,16 @@
       "comments": {
         "patch": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "586aa65856854e025661086fab47c782e1e8c753",
             "comment": "Reformatted ManagedIdentityTokenResponse + adjusted unit tests #7167"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "586aa65856854e025661086fab47c782e1e8c753",
             "comment": "Fix extraQueryParameters being dropped from request"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "586aa65856854e025661086fab47c782e1e8c753",
             "comment": "Make idTokenClaims optional when creating AccountEntity"
@@ -2566,19 +2283,16 @@
         ],
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "586aa65856854e025661086fab47c782e1e8c753",
             "comment": "Add main field to package.json"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2593,19 +2307,16 @@
       "comments": {
         "minor": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5685c8cff1f0334ad77268759ccf828c71db419b",
             "comment": "Add support for apps to set their own `reqCnf` and correct native flows cnf format #6357"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2620,19 +2331,16 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8e4b664577672409573431df264307fb4864564d",
             "comment": "Instrument pre-redirect flow #7134"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2647,19 +2355,16 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "86619c7c51c99b61b2ae3525fc257c7070452e64",
             "comment": "Add API Extractor Build Step #7097"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2674,7 +2379,6 @@
       "comments": {
         "patch": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e5fa16efec03ddf9ee66ebac83b8a958e5b4a384",
             "comment": " Fixed inconsistencies with cancellationToken (timeout)"
@@ -2682,49 +2386,41 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e5fa16efec03ddf9ee66ebac83b8a958e5b4a384",
             "comment": "Instrument scenario id for tracking custom user prompts #7043"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e5fa16efec03ddf9ee66ebac83b8a958e5b4a384",
             "comment": "Instrument account type #7049"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e5fa16efec03ddf9ee66ebac83b8a958e5b4a384",
             "comment": "Instrument server error number #7036"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e5fa16efec03ddf9ee66ebac83b8a958e5b4a384",
             "comment": "Do not register duplicate performance callbacks #7069"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e5fa16efec03ddf9ee66ebac83b8a958e5b4a384",
             "comment": "Client Assertion Implementation now accepts a callback instead of a string argument"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e5fa16efec03ddf9ee66ebac83b8a958e5b4a384",
             "comment": "Make performanceClient.discardMeasurements() flush aux cache data in addition to measurements #7061"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2739,25 +2435,21 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1549ef7bde5a8ffe0c15024bba5169030a422a64",
             "comment": "Capture and instrument cache errors #7021"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1549ef7bde5a8ffe0c15024bba5169030a422a64",
             "comment": "Implemented Managed Identity in MSAL-Node"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2765,7 +2457,6 @@
         ],
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1549ef7bde5a8ffe0c15024bba5169030a422a64",
             "comment": "Migrate ADO Pipelines to OneBranch #6992"
@@ -2773,13 +2464,11 @@
         ],
         "patch": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1549ef7bde5a8ffe0c15024bba5169030a422a64",
             "comment": "Skip login_hint opaque claim if domainHint param is set #7008"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1549ef7bde5a8ffe0c15024bba5169030a422a64",
             "comment": "New performance event for awaiting parallel iframe calls #6962"
@@ -2794,19 +2483,16 @@
       "comments": {
         "patch": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "877818b3fcbac3b5ce422b30f82812a051ab5183",
             "comment": "Stringify telemetry context #6984"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2821,13 +2507,11 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cba97b5f7a87dc8e55f2cad384ff471931b67f2a",
             "comment": "Minor cache cleanup"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cba97b5f7a87dc8e55f2cad384ff471931b67f2a",
             "comment": "Append default scopes for the cache lookup #6909"
@@ -2835,25 +2519,21 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cba97b5f7a87dc8e55f2cad384ff471931b67f2a",
             "comment": "Capture telemetry event tree #6948"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cba97b5f7a87dc8e55f2cad384ff471931b67f2a",
             "comment": "Instrument non-auth error name and stack #6937"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2868,25 +2548,21 @@
       "comments": {
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ee8478695b89e8dc5590d9e4832051bae2684d8a",
             "comment": "Add ID Token secret to AccountInfo in all reponses #6903"
           },
           {
-            "author": "bushb@umich.edu",
             "package": "@azure/msal-common",
             "commit": "ee8478695b89e8dc5590d9e4832051bae2684d8a",
             "comment": "fix: Prevents error thrown when Authority URL contains no path segments."
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2901,7 +2577,6 @@
       "comments": {
         "patch": [
           {
-            "author": "bushb@umich.edu",
             "package": "@azure/msal-common",
             "commit": "d33c817d7501f8509413d78c3df2ea04355972a5",
             "comment": "Ensure cached access token has a defined realm property in certain OIDC scenarios."
@@ -2909,31 +2584,26 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d33c817d7501f8509413d78c3df2ea04355972a5",
             "comment": "Instrument handleRedirectPromise() #6861"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d33c817d7501f8509413d78c3df2ea04355972a5",
             "comment": "Track number of times an API is invoked in a single request"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d33c817d7501f8509413d78c3df2ea04355972a5",
             "comment": "Optimize TimeUtils for smaller bundle size #6837"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-common",
             "comment": "Bump msal-test-utils to v0.0.1",
             "commit": "not available"
@@ -2941,7 +2611,6 @@
         ],
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d33c817d7501f8509413d78c3df2ea04355972a5",
             "comment": "Update shared config version references to use local files #6855"
@@ -2956,7 +2625,6 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2c5e4f1c72835d4dc47a72d158094af89964b9b0",
             "comment": "Fix bug affecting metadata resolution for tenanted authorities"
@@ -2971,7 +2639,6 @@
       "comments": {
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Dynamically load BrowserPerformanceMeasurement to capture browser perf measurements if session storage flag is set #6748"
@@ -2979,49 +2646,41 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Don't lookup tokens until they are needed"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Handle bad_token by removing bad refresh token from cache #6757"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Convert ThrottlingEntity into a Type"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Refactor AuthorityMetadataEntity into type"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Refactor appMetadataEntity into Type"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Check RT expiration before attempting to redeem it #6703"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Fix external account loading #6744"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4789406b295c6c9ea21c7a99845b0fbe1d27b997",
             "comment": "Fix token refreshes with relative redirectUri #6761"
@@ -3036,13 +2695,11 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "392020bee299d01d14db2907da0cab681a3fbdc3",
             "comment": "Turn on return-await lint rule #6678"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "392020bee299d01d14db2907da0cab681a3fbdc3",
             "comment": "Move AADServerParamKeys to individual exports #6701"
@@ -3050,7 +2707,6 @@
         ],
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "392020bee299d01d14db2907da0cab681a3fbdc3",
             "comment": "Add support for Multi-tenant accounts and cross-tenant token caching #6466"
@@ -3065,25 +2721,21 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "42a5e13c333d34be82734bcc3cd91ff7e8dd7d25",
             "comment": "Convert ServerTelemetryEntity to Type instead of Class #6651"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e9dd9337c02fcfe008514f5fd057087d3409cc91",
             "comment": "Make SHR header configurable #6654"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "33ae9c8143a924c2d7f2114c1ff4a869c259a97c",
             "comment": "Instrument functions that drop multiple matched tokens #6647"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "619e10fe4ffb23060137150cd93c954cc2ca05ae",
             "comment": "Update hash/query parsing to use runtime provided APIs #6646"
@@ -3091,13 +2743,11 @@
         ],
         "patch": [
           {
-            "author": "trwalke@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9ed331c47f6a8d6c10a640a884a3db966f6a58a4",
             "comment": "Removing allowestsrnonmsi query parameter"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "db14ee4cb268de9e048fb3ab31a953917f2abdeb",
             "comment": "Update cache outcome log message #6644"
@@ -3112,7 +2762,6 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5f49a5e39a6d0d5ae319c7a21ed18d06d8a6fd51",
             "comment": "Refactor token cache entities to be defined as Types rather than Classes #6580"
@@ -3120,13 +2769,11 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3e4c956c57e1476632cab77832493d4d0c51470b",
             "comment": "Don't use temporary cache for silent & popup flows #6586"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c93777ed04311851fe2a7028bb5d86e073c98f52",
             "comment": "Fix hardcoded metadata fetching for tenanted authorities #6622"
@@ -3141,19 +2788,16 @@
       "comments": {
         "patch": [
           {
-            "author": "email not defined",
             "package": "@azure/msal-common",
             "commit": "618c4caa4bf0fb0bd64128dadb7a0c8a681c6b87",
             "comment": "Added some new error codes/messages for NestedAppAuth. #6359"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cfac159c239152524542e7fe6d76ca5e0b415b7f",
             "comment": "Add new PerformanceEvents for create/remove hidden iframe #6533"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "31fb0a77a6bf9db77a41330fa09a76db4ff030c0",
             "comment": "Additional ATS instrumentation #6562"
@@ -3161,7 +2805,6 @@
         ],
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0f5e6c2142889ea9f43d808f270aec9264afd363",
             "comment": "Build account objects from cached ID Token #6529"
@@ -3176,55 +2819,46 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4d75b093973b1c0b01feb4601f07d10390d44dd2",
             "comment": "Refactor ClientAuthError for reduced size #6433"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0cad734bb8ded0a17c9eeedfd8d25c7717bbf6a7",
             "comment": "Refactor JoseHeaderError and AuthError for reduced size #6497"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "19eed25a69afd6d57caad4230cff9d333f91d309",
             "comment": "Do not add v2.0 to authority endpoint if already exists #6457"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "781325ba46c8c7eb216b8fff8eebda253aadfea9",
             "comment": "Instrument Crypto APIs #6512"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ae92c9a9fefcdc98b3bff206d66c9bc4db1db76c",
             "comment": "Refactor ClientConfigurationError #6471"
           },
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "bfdd254075e204a9c101e8614efd6965c7d40dd7",
             "comment": "Add tokenBodyParameters support in RefreshTokenClient #6504"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5f19f7f29e8eeac7c53030598c1bf6fc7a96c615",
             "comment": "Refactor InteractionRequiredAuthError #6472"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ae39f51c138afa8160f17f9d5e1fc6f3f01afb08",
             "comment": "use invoke for telem measurements #6486"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a9af309d6ead067c79e221a49eb804758c613655",
             "comment": "Add missing queue measurement instrumentation #6480"
@@ -3232,13 +2866,11 @@
         ],
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "48659582a1634c48324194d812177f8a1d8c8b01",
             "comment": "Add getAccount and enhance account filtering #6499"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3f74c7263ffb405a3183186640945337fbf5cfd4",
             "comment": "Modified proactive refresh in silent-flow to also return the cached token when the token needs to be refreshed #6397"
@@ -3246,7 +2878,6 @@
         ],
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "fbbb9060775198412eead3e844ef6f4d1968cea3",
             "comment": "Turn off composite/project references"
@@ -3261,37 +2892,31 @@
       "comments": {
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "dc5ec8dd1491c5d07971e215f9a74f900bb30af6",
             "comment": "Clear claims from cache when config is not set #6430"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "72e3963095f82c3a0f4d21b2e2d4e4a25dfa60a9",
             "comment": "Make AuthToken methods instead of class #6423"
           },
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a5a93f9944739924d73917b49ebaab2430b87743",
             "comment": "Add a linter rule to avoid floating promises #6421"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0046b300428f9c0899af70fa30eac02a93b39cc7",
             "comment": "Fix for source-map related errors #6398"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5d050542c3f24a5d5ded1b9b1eb7e49d73cd5b8d",
             "comment": "Make `eventName` of type string for `BrowserPerformanceClient` and `PerformanceClient` #6386"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ca09bbd8c4ea6848d95a552b08dce2d7ccd8fcae",
             "comment": "Add invoke and invokeAsync to wrap functions with logging/telemetry #6383"
@@ -3299,13 +2924,11 @@
         ],
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7b0c4cbfc05b32145acbbb9308d945eb4dd85d31",
             "comment": "Update lint step"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1e7ac8c21451783cc25303e9be5713daa1350343",
             "comment": "shared jest config"
@@ -3313,13 +2936,11 @@
         ],
         "prerelease": [
           {
-            "author": "rgins16@gmail.com",
             "package": "@azure/msal-common",
             "commit": "908e97f68b3d3732750c09c80b1bd702f98c2949",
             "comment": "Extend proactive token refresh to client_credentials #6102"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "566f47811deff3c282513ec19e45be58dbda294d",
             "comment": "Remove isEmpty helper API"
@@ -3334,7 +2955,6 @@
       "comments": {
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "00a8f2270bd7d39362710ae0119e74e1cac86bcc",
             "comment": "Fix authority endpoint version for B2C authorities #6342"
@@ -3342,7 +2962,6 @@
         ],
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d6bdb1c9987e54a347874537025c17e70b546f36",
             "comment": "Typedocs"
@@ -3357,7 +2976,6 @@
       "comments": {
         "prerelease": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3528e0e99f86b928e942c4cf104cb8909809639c",
             "comment": "Pick up broker extra query params #6286"
@@ -3365,13 +2983,11 @@
         ],
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ae5fbc436e4c9b331494caa599510bb5f7b10272",
             "comment": "Update dist settings for packages #6322"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d95ac94497f09e93541c4df0c18289379112ffdb",
             "comment": "Replaces `multiple matched tokens error` with a log message, removing matching tokens from cache #6311"
@@ -3386,25 +3002,21 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "94ee143a36f1cccc72ca0ed41206c10e239637d7",
             "comment": "Remove disallowedChangeTypes from package.json files"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c34e759455a7cbb86cba943923cff34f5b942e28",
             "comment": "Fix formatting #6264"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "88f49fb55daa60410bbbc126856bdb7d2189817a",
             "comment": "Replace lerna with npm workspaces #6136"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f714b51f03eb87ccd0102d886c814b3dab2b5cc9",
             "comment": "DevDependency updates"
@@ -3412,13 +3024,11 @@
         ],
         "major": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4ba37f441c75bb5e0638dbc2c4df04adbda2eb02",
             "comment": "Add CIAM Authority Support(#5865)"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "024f979a535b793d47189de65366c49080095e55",
             "comment": "Prioritize hardcoded metadata over network-sourced metadata #6231"
@@ -3426,91 +3036,76 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "251b39a3c8b41be81c3b078902a9239e4bee0a7e",
             "comment": "Catch errors thrown by decodeURIComponent #6226"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d8b4b702d4bf4293a35bcf9a22b8c45210afb871",
             "comment": "Add storeInCache request parameter to control which tokens are persisted to the cache"
           },
           {
-            "author": "shylasummers@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "8cbd07c7100f0790220e84004138ba8a76c203d4",
             "comment": "Append v2 to endpoint when using a Microsoft authority under OIDC protocol mode"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4c99ad07b7ea40e1f2191173e58d80cec143c72d",
             "comment": "Update PerformanceClient for better usability/extendibility #6270"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8c382b3b677bf9388154ab6c2863d6951905e91a",
             "comment": "Simplify account generation #6271"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "fd7416e7318278ec465e8fbec657e4990b388ba2",
             "comment": "Update comments to address Policheck rules"
           },
           {
-            "author": "shylasummers@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "c8e0f54ad7c6280ec6336759bbf04b5c64c121cd",
             "comment": "Added OIDCOptions parameter to config"
           },
           {
-            "author": "shylasummers@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "396f5b2ff4bfbd56a991e2b0b706c90e5f98fdec",
             "comment": "Disable telemetry parameters in the token request when using OIDC protocol mode"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ab44706bcf8e5a281b70ac93a44c58420c07d16a",
             "comment": "Add exports to package.json and update type to module #6194"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4ccef1b8a11ca5643c11eb9586e45f8e45398e8c",
             "comment": "Make claims-based caching configurable #6163"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "6e4d09f9f6a32c96413d432c42bcf21c52971a22",
             "comment": "Fix performance bug with regional authority detection #6139"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0a3f082508e09a87bb155c25779d6d50ff48133e",
             "comment": "Switch from enums to object literals to reduce the bundle size #6056"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "6e184eafecf20a70e6b9dea39161f3a584bd6bfb",
             "comment": "Remove unused params in msal-common #6122"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a8887cdd7da77f70fd7f67ba8e91f9db32a38d71",
             "comment": "Support tenant switching for tenant domain names #6022"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "57af8ce311868de599ec67f0515af12895f03eb8",
             "comment": "Add logging to Authority.getEndpointMetadataFromNetwork() #5973"
@@ -3518,43 +3113,36 @@
         ],
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cad79d2a14f7c58819f5e77cddfd08766fa2abb3",
             "comment": "Added new ClientConfigurationError type for authority mismatch in login request #6002"
           },
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "38c29bdb23f75989f9b1efcdd038e28586370fb0",
             "comment": "Fix bugs in CIAM Authority Support (#5917)"
           },
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9fc8ec7d5318f6da827f755b7f7132bbddbf4a28",
             "comment": "Update polycheck version (#5901)"
           },
           {
-            "author": "kapjain@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "84a31a3476375782c63a1b558ea1fd1ec52efb40",
             "comment": "Fix: Legacy authority token dummy aud claim value for requests with scope input by using v2.0 endpoint"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c0c956a1d31ca5fd4218e04616911a96eac37ba6",
             "comment": "Exception is thrown in acquireTokenByClientCredential if tenantId is missing #5805"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4f26fba90f10fc62cc7a8774d1f079996e120d76",
             "comment": "`removeAccount` does not throw if account does not exist in cache #5911"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "629883fbfe597b56260483e4567bacd9ae9ba81d",
             "comment": "Remove unused enum"
@@ -3569,7 +3157,6 @@
       "comments": {
         "major": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4ba37f441c75bb5e0638dbc2c4df04adbda2eb02",
             "comment": "Add CIAM Authority Support(#5865)"
@@ -3577,13 +3164,11 @@
         ],
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "38c29bdb23f75989f9b1efcdd038e28586370fb0",
             "comment": "Fix bugs in CIAM Authority Support (#5917)"
           },
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9fc8ec7d5318f6da827f755b7f7132bbddbf4a28",
             "comment": "Update polycheck version (#5901)"
@@ -3598,13 +3183,11 @@
       "comments": {
         "major": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7d39c2c90527a41115556ff05cfb6b84e30fac0a",
             "comment": "Optimize token lookups in cache #5806"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c4432b9cc711cc037261c815410433346836c95d",
             "comment": "Optimize account lookups in cache #5792"
@@ -3612,7 +3195,6 @@
         ],
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "299d241afbad3a0e3f1c97ed8bcb40912d0e05ba",
             "comment": "Added tenant_region_scope and tenant_region_sub_scope to TokenClaims #5789"
@@ -3627,31 +3209,26 @@
       "comments": {
         "patch": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f3f54cbc2faf30894852a98585e22c5869277858",
             "comment": "Reduce preQueueTimeByCorrelationId RAM footprint #5681"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "80b52e998ee91bb8bda7de17c71963781a5767ae",
             "comment": "Fixed bug in msal-node's httpClient #5722"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "684446fbae372d73454779c25fddfa1e0f039003",
             "comment": "Fix SHR typ header to pop value #5751"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "50cddaa95ce2fa0c6e09cfefd1e542f8957df40e",
             "comment": "Accomodate suffixes in credential regex #5728"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2e4df196d41db10216889d0b360b9abc6c0cee7b",
             "comment": "fixing get account entity from cache using native account id #5695"
@@ -3659,19 +3236,16 @@
         ],
         "minor": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "17953165ef5bb105e6f2385e93bce7b98a7195da",
             "comment": "Handle new spa_accountid parameter from server #5759"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b83aeef9118568cd3eedf79a5079a9bb2cf0340c",
             "comment": "Capture native bridge telemetry data points #5698"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "32ec95d8bcc91b89f3e834948c7922eac036f729",
             "comment": "Expose native broker types and interfaces #5485"
@@ -3679,13 +3253,11 @@
         ],
         "major": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "392e3c350509bd85a38ef71ec8614c8367c93f4e",
             "comment": "Remove deprecated telemetry event flushMeasurement() function #5718"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b03430c5841e5caad33d0b928b160af9f1535708",
             "comment": "Reduce telemetry RAM footprint and improve usability/readability #5676"
@@ -3700,25 +3272,21 @@
       "comments": {
         "minor": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d4612bfea17987566d24c4b6f4460f68dd814ce8",
             "comment": "tokenQueryParameters are now sent to the /token endpoint for all Confidential Client flows #5573"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "860be0de8a95165a48eea8727708ea0a9ef1618a",
             "comment": "Add JS Queue Measurements #5352"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0eb89e9ed73aac1d068cd82ff5ba3c9d604f2162",
             "comment": "Truncate integral telemetry fields #5627"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "78a6b91695925b86dd69622554b5b03f30d17237",
             "comment": "Track manually completed sub-measurements #5614"
@@ -3726,19 +3294,16 @@
         ],
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "efb09924f26896a9620e8d89e1d2578169cdfaa9",
             "comment": "Update discardCache in PerformanceClient #5645"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "12910a395f92d4209510b253b96a8bb458b1d179",
             "comment": "Optimize credential regular expressions #5621"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a7a8d7089cb02f1a3c01ded86082d7b0b415accf",
             "comment": "Added missing fields to InteractionRequiredAuthError #5566"
@@ -3746,7 +3311,6 @@
         ],
         "major": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "63a00b26dd212bb9e6236772bd73457221333c4f",
             "comment": "proxyUrl is now passed to msal-node's httpClient via it's constructor #5599"
@@ -3761,13 +3325,11 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8e36aa8a2d086ee1156281b4e098af8a43e1c274",
             "comment": "Update startMeasurement in PerformanceClient #5589"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "dd993f4346dd23f87a0d1a94af5389d392a4db7c",
             "comment": "Add broker timeouts #5580"
@@ -3782,31 +3344,26 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c94aa6387105571b45a70f58e1852ca053ebae23",
             "comment": "Add startPerformanceMeasurement to IPerformanceClient #5583"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0c107eaadf7fe5c22367d3f22265d355acc0ac96",
             "comment": "Revert typo changes #5582"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c06a509e469a69982b23bcdd38e09b0cf8d556c7",
             "comment": "Match long domain names #5581"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "2ef49eb21f87df98c861d1ce46ddd2a218afc87e",
             "comment": "- Remove `lookBehind` regex as not compatible with Safari browser. #5551"
           },
           {
-            "author": "v-ssalem@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "376e3c0b3562896940d365c9b8e803f6ce5604d9",
             "comment": "add claims to request body in OBO class #5493"
@@ -3814,7 +3371,6 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c37a5debbcac889ed509880d476e3721d3aff2bc",
             "comment": "Adding page visibility change event for silent calls like AcquireTokenSilent #5555"
@@ -3829,25 +3385,21 @@
       "comments": {
         "patch": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3c38763c9755a837a15972c416c8cde992cb9f2d",
             "comment": "Fix cache credential look-up (#5484)"
           },
           {
-            "author": "bmahal@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "00d3fd949453e3f9dc3316cc0e913a84b9c2cfa2",
             "comment": "fix logger explicitly set to undefined error #5355"
           },
           {
-            "author": "bmahal@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5d768052d5de051f93068d7327b8d90bfebb8a91",
             "comment": "http version telemetry data #5211"
           },
           {
-            "author": "bmahal@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0db3780cd80f1b3853f8c993e50cf91a84cbf345",
             "comment": "fix typos #5531"
@@ -3862,13 +3414,11 @@
       "comments": {
         "patch": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9fa742d706917415aff7e6d823b9cf6bda1a7eea",
             "comment": "Fixed Typo in Authority Logs #5430"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "790976971d16a6887ed515bb8fb81a28057bb0fc",
             "comment": "Improvement to Cloud Instance Discovery #5448"
@@ -3883,7 +3433,6 @@
       "comments": {
         "none": [
           {
-            "author": "v-derisen@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3aef0095a87ea13d775f5176e5882110a433b578",
             "comment": "Update B2C authority format in tests #5375"
@@ -3891,7 +3440,6 @@
         ],
         "major": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "3abd22bdd6a3360822f442c5f9408c7d8e47fdde",
             "comment": "Added logging to Authority class"
@@ -3906,7 +3454,6 @@
       "comments": {
         "major": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cf5c5886ccc94ab273b6fabe577ebbca9d4bdd38",
             "comment": "Add static fields to telemetry #5224"
@@ -3914,7 +3461,6 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "049d82bda9e1fc90e7ba4bb0d5e175c15882beb1",
             "comment": "Add MATS fields to telemetry #5308"
@@ -3929,7 +3475,6 @@
       "comments": {
         "minor": [
           {
-            "author": "louisv@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a13f3bd96113821e9bed4d5c95f82e7b205def48",
             "comment": "Include refresh token in ExternalTokenResponse #5233"
@@ -3937,7 +3482,6 @@
         ],
         "patch": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9168fc4c1c3f8b187113379c3c6dae3c2b3f9b1b",
             "comment": "Fixed broken homeAccountId check in CacheManager #5246"
@@ -3952,13 +3496,11 @@
       "comments": {
         "patch": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7821413cf910628ac4ae81c5904d6906d3659bd1",
             "comment": "Implemented Cache Lookup Policy for acquireTokenSilent #5014"
           },
           {
-            "author": "bmahal@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "bdf4e3a438ce620ec766ef12baef7c69a7ca64c0",
             "comment": "Include Refresh token size in perf telemetry data #5250"
@@ -3966,25 +3508,21 @@
         ],
         "minor": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "fa3f0d8f63e1980945f2c5bdcb4891f0a50f012c",
             "comment": "Add x-ms-request-id to perf telemetry logging #5244"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5f0a111c0e9d0bb019fa809b8bfd247d90f2e282",
             "comment": "Added 'no_session' to prompt enum #5131"
           },
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ad96e52d371d91fa63213b533473841f1ce415a1",
             "comment": "Added Support for the OIDC max_age parameter #5125"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "f4f3b99460c216acc64d8caf963030a4b31df7d5",
             "comment": "Add initial support for legacy authorities in MSAL Common #5212"
@@ -3992,13 +3530,11 @@
         ],
         "none": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "64e4116894106694d3f904e5eff885f958fd82ea",
             "comment": "Update package-lock.json for published releases #5213"
           },
           {
-            "author": "bmahal@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0e9e52d3ca225bbe3cb6d3a1b7f1cd9e6a0969ff",
             "comment": "Undo changes in error classes to avoid custom description of server errors. #5175"
@@ -4013,7 +3549,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4b84e7cc7c0dec506f0041ae1202f7403229c3d4",
             "comment": "Exporting constants #5189"
@@ -4021,7 +3556,6 @@
         ],
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ffde7158aba741b804d5558fc162c1f1c45c28cd",
             "comment": "Post Release September 2022 #5186"
@@ -4036,19 +3570,16 @@
       "comments": {
         "minor": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "82098dcb119883c52b956ae3eb408a80d0bcfe42",
             "comment": "Exposed raw id token on account info objects #5036"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "92ed1e50702191a99599ff4a1bc512487f5bcff0",
             "comment": "Export ClientInfo APIs #6886"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "75e3189e8cf3d46497a7587d7f221057a5f0ede6",
             "comment": "Add query string parsing helpers #5062"
@@ -4063,7 +3594,6 @@
       "comments": {
         "minor": [
           {
-            "author": "ellymakuba@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e035fe595a8f4b809514b1ad26ec9f7e3eb41161",
             "comment": "adding network performance measurement #4834"
@@ -4071,13 +3601,11 @@
         ],
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "20161fd619c3795e3456ad8106e53c3495941268",
             "comment": "Add error handling for server errors in device-code (#5033)"
           },
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ae9ef92674606e8d357438946463827bc04dc2ff",
             "comment": "Send login_hint claim instead of sid if available #4990"
@@ -4085,7 +3613,6 @@
         ],
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "c8eb53d59a2df026832a914284c0bfb61486a016",
             "comment": " Package-lock updates"
@@ -4100,7 +3627,6 @@
       "comments": {
         "patch": [
           {
-            "author": "t-ssummers@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "aff6dd392ec3a07b6ef0375f625dbcb9617c2dbf",
             "comment": "Fix bug with activeAccount when two accounts have same local account id #5004"
@@ -4108,25 +3634,21 @@
         ],
         "minor": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "1cf6266c2a5e52067744fe800772a7740670ca75",
             "comment": "Add local cache support for JS-WAM bridge #4971"
           },
           {
-            "author": "bmahal@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0c23631c04e48d14115fd7f2c74e3367bec6ea6f",
             "comment": "Added new token size field in perf telemetry data #4973"
           },
           {
-            "author": "v-derisen@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4517b16c9d66c7873e36da46a79722d824b44ede",
             "comment": "support caching rt flow response in migration scenarios (#4844)"
           },
           {
-            "author": "bogavril@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d2ea64be16ead05c2673c0c84bea3267ebcc7118",
             "comment": "App Token Provider extensibiliy for AzureSDK"
@@ -4134,7 +3656,6 @@
         ],
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ff3a2452ff8778a56df04065b798ed827589b434",
             "comment": "Update package-locks to fix CI issue #5005"
@@ -4149,7 +3670,6 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d501fbdded20ff9bdadfe02dc46e13a6e6ed4e56",
             "comment": "Add InteractionRequired error for native account unavailable #4951"
@@ -4157,13 +3677,11 @@
         ],
         "minor": [
           {
-            "author": "samuelkamau@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7db977dd3f2994bb69f150ddb0594794c098ac48",
             "comment": "feat: adding authority metadata resiliency #4536"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "81ea264cdd4b6aab4158816509f4aa47c11fbae4",
             "comment": "Add jwks_uri to Authority, OpenIdConfigResponse, and AuthorityMetadataEntity #4905"
@@ -4178,13 +3696,11 @@
       "comments": {
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e2b46fb337966d2522435ef3e0b28d8e4ef39d6d",
             "comment": "Fix ClientAssertion configuration typing between common and node #4846"
           },
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "17bf0dd14cc1b23bd43a531d73c878ccd09e66e9",
             "comment": "Add errorCode and subErrorCode to performance telemetry events (#4863)"
@@ -4192,7 +3708,6 @@
         ],
         "major": [
           {
-            "author": "bmahal@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "49d6a3dde3e09a12ee01aeae52137e3c007649e8",
             "comment": "Add strict assertion checks for OBO  (#4691)"
@@ -4207,13 +3722,11 @@
       "comments": {
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ed983e0712efaeaea8ed278ada97ade9d8c09da5",
             "comment": "Fix password encoding on UsernamePassword flow #4807"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "ce0df0236f729feefce4c85470046e74a7e94961",
             "comment": "Add keyId to SHR header and make x5c_ca claim type string array #4729"
@@ -4221,13 +3734,11 @@
         ],
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "90365303db30da0fb4817b3e075db137a1ee3e33",
             "comment": "Add PoP support for Encrypted Access Tokens #4730"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "7b418944d55e71f5b38e2e640a613aab57c9c188",
             "comment": "Add ability to set Client Assertion on a per-request basis #4806"
@@ -4242,13 +3753,11 @@
       "comments": {
         "minor": [
           {
-            "author": "1292510+svrooij@users.noreply.github.com",
             "package": "@azure/msal-common",
             "commit": "ec4033ba16db2b07b7269570efd4308cbfa093ce",
             "comment": "fix: Allow direct access to Identity Token Claims #4680"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "cb93cc7e0deadefac126b23c3326c4b2aa4be142",
             "comment": "Add support for acquiring tokens from the native broker #4531"
@@ -4256,7 +3765,6 @@
         ],
         "patch": [
           {
-            "author": "christian.kumpe@diva-e.com",
             "package": "@azure/msal-common",
             "commit": "4bb642a2029a28770fe3bb2049d8e97b102d66b1",
             "comment": "acquireTokenByUsernamePassword will now return an id_token in Azure AD B2C #4694"
@@ -4271,7 +3779,6 @@
       "comments": {
         "patch": [
           {
-            "author": "ellymakuba@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "190a4dcd81080bb789348ef4d7cbf03d0ce58845",
             "comment": "removed debug dependency from msal-common #4665"
@@ -4279,13 +3786,11 @@
         ],
         "minor": [
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "561749e626ffa0ac14e0708dda0eb3b7ea208780",
             "comment": "Add performance telemetry API #4570"
           },
           {
-            "author": "prithviraj.kanherkar@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "b3cc863ed0decc5a088d16ee0c9489dbb44a4bff",
             "comment": "Add Client Application telemetry parameters to MSAL #4616"
@@ -4300,7 +3805,6 @@
       "comments": {
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "19f76b1d9cd2b0f1a4a7e4765c8ee9e7e17f3d59",
             "comment": "Test changes #4383"
@@ -4308,7 +3812,6 @@
         ],
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "d576b7d35f8f24e53946c72bc78c0401a8d2dc86",
             "comment": "Add AzureCloudInstance to JS libraries"
@@ -4316,13 +3819,11 @@
         ],
         "minor": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a6fda9fd4ff40a90d173ecbd1281d8dd02eb4d58",
             "comment": "Support proxy in msal-node(#4447)"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4c7418a6a76f29706ff0e5f7efd890d22fa4af0b",
             "comment": "Add support for logout_hint #4450"
@@ -4337,7 +3838,6 @@
       "comments": {
         "minor": [
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a517a4f2ea228e4278cba6da20c8919c61ad252b",
             "comment": "Gracefully handle tokenType set as bearer for ADFS #4318"
@@ -4345,7 +3845,6 @@
         ],
         "major": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "60e2cfc0e9daa3c24e994617b4ac42aef6880b74",
             "comment": "Add support for requested claims in silent token acquisition #4296"
@@ -4360,7 +3859,6 @@
       "comments": {
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "02dbd9172368bfc69e4a47f01a3ada0b96345c81",
             "comment": "Package.json updates"
@@ -4368,7 +3866,6 @@
         ],
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "e983e25ba899bb437a135ec50ad6c77023c72e5b",
             "comment": "Fix circular dependencies in AuthenticationHeaderParser and AsyncMemoryStorage #4235"
@@ -4376,7 +3873,6 @@
         ],
         "minor": [
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "4741b6c3a6a3dd58feefde93c095c05e1eca5e03",
             "comment": "Add APIs needed for hybrid spa flow #3978"
@@ -4391,13 +3887,11 @@
       "comments": {
         "minor": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "a81fcef3d82523e03828d91bb0ee8d2ab2cc20d8",
             "comment": "Add support for ephemeral SSH certificate acquisition #4178"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "5b350a5f97b43e1a5a87153bb4a13632f7c615b9",
             "comment": "Add support for SHR nonce #3999"
@@ -4405,19 +3899,16 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "8753903387bec9d53ef691674593c58e29b2be1d",
             "comment": "Log reason for cache miss #4199"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "0f0cd59ef55f3547ef3698f87392209af8fcebd7",
             "comment": "Update authority metadata error messages"
           },
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-common",
             "commit": "9fdfe9a3e3db40c5a9dc1b93a50ff3c68a4259c0",
             "comment": "Gracefully handle B2C ROPC policies not setting end_session_endpoint property #4173"
@@ -4432,7 +3923,6 @@
       "comments": {
         "none": [
           {
-            "author": "kamausamuel11@gmail.com",
             "package": "@azure/msal-common",
             "comment": "fix: integrate forked bindings package",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
@@ -4440,19 +3930,16 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "comment": "Export library version #4124",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
           },
           {
-            "author": "jagore@microsoft.com",
             "package": "@azure/msal-common",
             "comment": "Consistently export error types and messages for errors thrown by MSAL #4117",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-common",
             "comment": "Make no_tokens_found error an InteractionRequiredAuthError #4089",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
@@ -4468,37 +3955,31 @@
         "patch": [
           {
             "comment": "Add correlationId property to AuthError #3930",
-            "author": "thomas.norling@microsoft.com",
             "commit": "c2d19c27d11fdab54fb336b9a455b05c753ae750",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fix logger constructor #3899",
-            "author": "hemoral@microsoft.com",
             "commit": "b864252c09935f31d72ace20ca13a5a42d2a6bc1",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add correlationId to AuthenticationResult type #3947",
-            "author": "thomas.norling@microsoft.com",
             "commit": "931061695df57488a26397763bbdb3e466713df8",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fix accesstoken_with_authscheme implementation #3910",
-            "author": "hemoral@microsoft.com",
             "commit": "9aceb4219ebad900277aa6a59ca1ff93c5a21e0a",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add external token server response type #3895",
-            "author": "joarroyo@microsoft.com",
             "commit": "cef2629499cf997f9167fe3ecc7628cf32513dfc",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fixes unescaped backslash and inefficient regex patterns #3993",
-            "author": "thomas.norling@microsoft.com",
             "commit": "80434004e06dc11f3770ba84e5ead1c45f449156",
             "package": "@azure/msal-common"
           }
@@ -4506,13 +3987,11 @@
         "none": [
           {
             "comment": "Resolve lint warnings #3994",
-            "author": "thomas.norling@microsoft.com",
             "commit": "17cbef3c32f01e526e33964df21b0cda19e632b9",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Removes logout cache clearing logic from AuthorizationCodeClient #3982",
-            "author": "thomas.norling@microsoft.com",
             "commit": "9e4d8a161cd8eac51ea7ded5dadc2b6ff028f5d7",
             "package": "@azure/msal-common"
           }
@@ -4520,13 +3999,11 @@
         "minor": [
           {
             "comment": "Adds state param to logout url #3909",
-            "author": "bmahal@microsoft.com",
             "commit": "20c270e030922e3bb9df5beb1c6dcca190c4ac09",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add SignedHttpRequest class #3058",
-            "author": "janutter@microsoft.com",
             "commit": "19fe65ef6562deeae0778db5030f44fa6e24aa5d",
             "package": "@azure/msal-common"
           }
@@ -4534,13 +4011,11 @@
         "major": [
           {
             "comment": "Add pop params to request thumbprint #3973",
-            "author": "hemoral@microsoft.com",
             "commit": "b3b18bc86a5949905be265c9b892e288551ac894",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Remove token binding key from key store when refreshing pop token #3500",
-            "author": "hemoral@microsoft.com",
             "commit": "6592652877f31405c8ed73a66f03eada90a78c0a",
             "package": "@azure/msal-common"
           }
@@ -4555,7 +4030,6 @@
         "patch": [
           {
             "comment": "Fix double encoding state #3903",
-            "author": "bmahal@microsoft.com",
             "commit": "6a650097f99a395c7d7723ac2184a71e759d9b74",
             "package": "@azure/msal-common"
           }
@@ -4570,19 +4044,16 @@
         "minor": [
           {
             "comment": "Adding ROPC for confidential client apps (#3838)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "c467d18adff33f98071837ee0fd51d4259236b9f",
             "package": "@azure/msal-common"
           },
           {
             "comment": "feat: add regional authority telemetry #3662",
-            "author": "samuelkamau@microsoft.com",
             "commit": "aeeeac862e2fcd5d441bc196545f7a8a70f0a0e2",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add support for prompt=create #3773",
-            "author": "joarroyo@microsoft.com",
             "commit": "c9314cedfe08b643e43e358243dc7f49253f77ef",
             "package": "@azure/msal-common"
           }
@@ -4590,13 +4061,11 @@
         "patch": [
           {
             "comment": "Add constant for active account cache key #3755",
-            "author": "thomas.norling@microsoft.com",
             "commit": "f30e039bb2559a3a2ce79a22cede11dcf892a4fa",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fix double query string for logout endpoint #3814",
-            "author": "thomas.norling@microsoft.com",
             "commit": "c74a548e4fda00217c7da6918e9b559392f89b5f",
             "package": "@azure/msal-common"
           }
@@ -4611,13 +4080,11 @@
         "minor": [
           {
             "comment": "Add CCS parameters to headers or form_data #3636",
-            "author": "prkanher@microsoft.com",
             "commit": "2956380aecde38382a28c7ed15164b8dfd65cfca",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add correlationId to log messages #3601",
-            "author": "joarroyo@microsoft.com",
             "commit": "8d58f91c9dd9d65df4a016c7bcdbbd03e9bf573e",
             "package": "@azure/msal-common"
           }
@@ -4625,31 +4092,26 @@
         "patch": [
           {
             "comment": "Export ServerAuthorizationTokenResponse type #3657",
-            "author": "thomas.norling@microsoft.com",
             "commit": "f6f7a7c738706668c869fcc84338d8c212a5ab4f",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Discard tokens cached after current time #3786",
-            "author": "thomas.norling@microsoft.com",
             "commit": "99f70d893b77ff1aaa3a81ad85135abbaf21b0c4",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Remove input params from Empty Scopes error constructors #3654",
-            "author": "thomas.norling@microsoft.com",
             "commit": "8c2b7f5c3c859bb4936f8409212f84a825c560be",
             "package": "@azure/msal-common"
           },
           {
             "comment": "feat: modify the access token filter #3375",
-            "author": "samuelkamau@microsoft.com",
             "commit": "b8d7b2e7224bef7bebeb7e1f93b4358b77266804",
             "package": "@azure/msal-common"
           },
           {
             "comment": "fix: fix device code polling bug",
-            "author": "samuelkamau@microsoft.com",
             "commit": "97f32a03df3835bf4f1be60ab7179c10196459a4",
             "package": "@azure/msal-common"
           }
@@ -4657,19 +4119,16 @@
         "none": [
           {
             "comment": "fix: update package lock files",
-            "author": "samuelkamau@microsoft.com",
             "commit": "0199e41269b79de70f7d0da0fb12448db534f784",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Upgrade Jest to v27 #3719",
-            "author": "thomas.norling@microsoft.com",
             "commit": "6c34aa5be3ee9536bd2febd2b7781fcdf0d28786",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Component governance dependency updates #3655",
-            "author": "joarroyo@microsoft.com",
             "commit": "3f74f3bffd88fc0b39a854da090f01aa9c072618",
             "package": "@azure/msal-common"
           }
@@ -4684,7 +4143,6 @@
         "none": [
           {
             "comment": "Enable no-param-reassign lint rule",
-            "author": "janutter@microsoft.com",
             "commit": "e24f5cff944c05ccaecb180fa68814bc89512095",
             "package": "@azure/msal-common"
           }
@@ -4699,43 +4157,36 @@
         "patch": [
           {
             "comment": "Fix double query string when authority endpoints contain query strings #3620",
-            "author": "thomas.norling@microsoft.com",
             "commit": "32aa15fd13d1c1d9219dc7c486427a2c2bb686cc",
             "package": "@azure/msal-common"
           },
           {
             "comment": "change msal-browser/msal-common to preserveModules to enable treeshaking #3300",
-            "author": "oo.thomas96@gmail.com",
             "commit": "065f107fff0e2dd37d9c8cee2fd6808988bb4038",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Revert expiresOn type to make it nullable #3557",
-            "author": "hemoral@microsoft.com",
             "commit": "971e30f44c76b6c29546e80e69b3f881624808d8",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add logLevel Trace to Logger #3589",
-            "author": "joarroyo@microsoft.com",
             "commit": "a214d520cc07c0113f3dfacb2344448d37458f42",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Throw untrustedAuthority error if discovery endpoint returns error in response body #3572",
-            "author": "thomas.norling@microsoft.com",
             "commit": "1ddbb1bec251759959be5d5962e44d9c6537ce7c",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add claims comparison to accountInfoIsEqual function #3527",
-            "author": "thomas.norling@microsoft.com",
             "commit": "878253750fecf12b4a865a5821df20d333ff0134",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add check for empty object string in claims request parameter #3579",
-            "author": "prkanher@microsoft.com",
             "commit": "eeddb7ad13387c77973d8d728e1b87fd2e9feca4",
             "package": "@azure/msal-common"
           }
@@ -4743,7 +4194,6 @@
         "none": [
           {
             "comment": "Regenerate package-lock #3510",
-            "author": "joarroyo@microsoft.com",
             "commit": "ba0092a452f71a7bc58aaf7acdf94536d66f7493",
             "package": "@azure/msal-common"
           }
@@ -4751,7 +4201,6 @@
         "minor": [
           {
             "comment": "add support for regional authorities",
-            "author": "samuelkamau@microsoft.com",
             "commit": "8baa387b34162b1bc96e341d7ad7158debd4b99d",
             "package": "@azure/msal-common"
           }
@@ -4766,25 +4215,21 @@
         "patch": [
           {
             "comment": "Fix typing for expiresOn field (#2994)",
-            "author": "prkanher@microsoft.com",
             "commit": "4f8a29cab324838993d91fda4b0ba57f731fcd1a",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Move /token headers to POST body to avoid OPTIONS request (#3094)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "f62f0cdf923c9ee4b36943d2a3a7dc618903d30f",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Change ts type from string to number in SignedHttpRequest #3474",
-            "author": "prkanher@microsoft.com",
             "commit": "8f39845452845b47a0bdce41a92c3185d352c7c7",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add .browserslistrc #3471",
-            "author": "thomas.norling@microsoft.com",
             "commit": "04c6d659d4dc76183ef9043075d3b6cacc450c9b",
             "package": "@azure/msal-common"
           }
@@ -4792,7 +4237,6 @@
         "none": [
           {
             "comment": "Update and fix eslint rules",
-            "author": "janutter@microsoft.com",
             "commit": "70debe58239b6a6fdf4e533a8a1ee057257846a8",
             "package": "@azure/msal-common"
           }
@@ -4807,13 +4251,11 @@
         "minor": [
           {
             "comment": "Adding the refresh_in feature for msal.js #3005",
-            "author": "prkanher@microsoft.com",
             "commit": "535031a4e98c88797b28f629a7cb3b9c69cbcbaa",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add support for AccessToken_With_AuthScheme credential type #3426",
-            "author": "hectormgdev@gmail.com",
             "commit": "c35e120dd8af5dda03b2480cf559cf226fb2fc21",
             "package": "@azure/msal-common"
           }
@@ -4821,7 +4263,6 @@
         "patch": [
           {
             "comment": "Make SHR parameters optional #3320",
-            "author": "hemoral@microsoft.com",
             "commit": "fd0dcd559af8ab0e04dec3c30cf3d4e122d6057d",
             "package": "@azure/msal-common"
           }
@@ -4836,7 +4277,6 @@
         "none": [
           {
             "comment": "Update AccountInfo to refer to typedocs (#3266)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "ea88b22a7133f3e7001ce0690d26f84d93117d4b",
             "package": "@azure/msal-common"
           }
@@ -4844,19 +4284,16 @@
         "patch": [
           {
             "comment": "Update StringUtils.matchPattern to account for queries in string #3307",
-            "author": "joarroyo@microsoft.com",
             "commit": "53af1706880da73c5e0185756c16f285840a7f1f",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Adds tokenQueryParameters request param #3309",
-            "author": "thomas.norling@microsoft.com",
             "commit": "91da4f7f8dc126458dcc7b4a1e22b707f48a302a",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Ignore account hints when prompt=select_account #3315",
-            "author": "thomas.norling@microsoft.com",
             "commit": "6e836ce254dff695da41261d0012209cf98df13e",
             "package": "@azure/msal-common"
           }
@@ -4871,7 +4308,6 @@
         "minor": [
           {
             "comment": "Add client claims support for SHRs (#3089)",
-            "author": "hemoral@microsoft.com",
             "commit": "44bc5edc3104400bef0e876c68ea529ce543e398",
             "package": "@azure/msal-common"
           }
@@ -4879,13 +4315,11 @@
         "patch": [
           {
             "comment": "Properly handle expiration timestamps when returned as strings",
-            "author": "janutter@microsoft.com",
             "commit": "d2e0dd1a390b40fbe6225e4e214bb0df2f8b7174",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add null as possible type for account on EndSessionRequest #3044",
-            "author": "thomas.norling@microsoft.com",
             "commit": "866a4c8507155134282449d92d8b1cdfc384ab7e",
             "package": "@azure/msal-common"
           }
@@ -4900,13 +4334,11 @@
         "patch": [
           {
             "comment": "Use sid from account when available #3147",
-            "author": "prkanher@microsoft.com",
             "commit": "1e98ccd91788fd8072226b9139eb109d83df1a25",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add network error for failed requests (#3146)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "07b2ea44a3f794d8812247020c729e00d49d33ec",
             "package": "@azure/msal-common"
           }
@@ -4921,7 +4353,6 @@
         "patch": [
           {
             "comment": "Fix OIDC Scopes Caching Issue (#3065)",
-            "author": "prkanher@microsoft.com",
             "commit": "03fb6e837d8b0b919118f34096dbe9e333ec733e",
             "package": "@azure/msal-common"
           }
@@ -4936,7 +4367,6 @@
         "patch": [
           {
             "comment": "Clarify Device Code Timeout units (#3031)",
-            "author": "hemoral@microsoft.com",
             "commit": "af97180664ec257f2fdb6f04ab0921affeb9a8f3",
             "package": "@azure/msal-common"
           }
@@ -4951,19 +4381,16 @@
         "patch": [
           {
             "comment": "Fix version.json import errors (#2993)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "6dc3bc9e2148bc53b181d9f079f6e11e0159620b",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Setting postLogoutRedirectUri as null will disable post logout redirect",
-            "author": "janutter@microsoft.com",
             "commit": "cae9fa7bdd1575067d2e823402e0725f7bf8b11e",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Ignore OIDC scopes during cache lookup or replacement (#2969)",
-            "author": "prkanher@microsoft.com",
             "commit": "554f47e8ff576c3230c36df74cd73b6101d333ab",
             "package": "@azure/msal-common"
           }
@@ -4971,7 +4398,6 @@
         "major": [
           {
             "comment": "Add API Extractor for msal-node",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "01747296efdf08eefe585930097d9bbbf6b00789",
             "package": "@azure/msal-common"
           }
@@ -4986,19 +4412,16 @@
         "patch": [
           {
             "comment": "Fix token timestamp calculation",
-            "author": "prkanher@microsoft.com",
             "commit": "12f9fa2b6a9530fac5f7570ee3c49dc39232284c",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fix B2C policy switching (#2949)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "05eb650487a800d4bb3f94ec9dacca2efa98cc82",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Get package version from version.json (#2915)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "a6f4702f9439e318a8cb6dc65d1def16351a84fd",
             "package": "@azure/msal-common"
           }
@@ -5006,7 +4429,6 @@
         "minor": [
           {
             "comment": "Add wrapper SKU and version to current telemetry header (#2845)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "27597c148c718e3d001309349a4498a958688cbd",
             "package": "@azure/msal-common"
           }
@@ -5014,13 +4436,11 @@
         "none": [
           {
             "comment": "Add project references (#2930)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "a836e77e372f1b4da28195d4ad8c0c75d6794875",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Typedocs Updates (#2926)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "3fd4a48143ed4fb62b9e3266338b1abda920d68a",
             "package": "@azure/msal-common"
           }
@@ -5035,7 +4455,6 @@
         "major": [
           {
             "comment": "Authority metadata caching (#2758)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "28b3268b1385e99249c0b7a95b0b14299011ca46",
             "package": "@azure/msal-common"
           }
@@ -5043,7 +4462,6 @@
         "none": [
           {
             "comment": "Add missing license files",
-            "author": "janutter@microsoft.com",
             "commit": "bee8cbd1f3a22efccb83ba045231eb611e2a7f7d",
             "package": "@azure/msal-common"
           }
@@ -5058,13 +4476,11 @@
         "patch": [
           {
             "comment": "Adding account info equality check function (#2728)",
-            "author": "prkanher@microsoft.com",
             "commit": "ca8c0d55d2abc4eefaa52c833510e313610eb424",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Adding device code timeout to the device code request(#2656)",
-            "author": "samuel.kamau@microsoft.com",
             "commit": "4e50ca592f5a17578072be9e4ac28e05b3e6d594",
             "package": "@azure/msal-common"
           }
@@ -5072,13 +4488,11 @@
         "none": [
           {
             "comment": "Merge angular-v2 to dev (#2709)",
-            "author": "joarroyo@microsoft.com",
             "commit": "76a88f98fbab73fd6c0ad6d04b294814c169fc10",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fix npm audit warnings",
-            "author": "janutter@microsoft.com",
             "commit": "751026cdaa24dd370c50ad714bf0b1d54c71fbde",
             "package": "@azure/msal-common"
           }
@@ -5086,7 +4500,6 @@
         "minor": [
           {
             "comment": "Add interface stubs (#2792)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "a6fae46d307d0a6101e926cb28298fd9f60d4a49",
             "package": "@azure/msal-common"
           }
@@ -5101,31 +4514,26 @@
         "patch": [
           {
             "comment": "Fix login loop with empty query string (#2707)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "307307edb3d9877caca3874d17f35faf2bae6180",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Expose idTokenClaims on AccountInfo (#2554)",
-            "author": "janutter@microsoft.com",
             "commit": "cb2165aad7995d904ec49ade565d907dc314ce16",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add matchPattern string util for wildcard matching for urls (#2678)",
-            "author": "janutter@microsoft.com",
             "commit": "4642741f3def4cdb575cc0a228f88e19f84e3da5",
             "package": "@azure/msal-common"
           },
           {
             "comment": "fix: added missing async (AzureAD/microsoft-authentication-library-for-js#2652)",
-            "author": "patrick@ruhkopf.me",
             "commit": "1c0df2fc1468fb094c76da04de91271ffb4461c7",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Log messages contain package name and version (#2589)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "4568c16bd425e242cdb799ec59b3508654cc2e45",
             "package": "@azure/msal-common"
           }
@@ -5133,19 +4541,16 @@
         "minor": [
           {
             "comment": "Add clone to Logger (#2670)",
-            "author": "joarroyo@microsoft.com",
             "commit": "9efb3ba5886eaf6f3a3cd36957ab9fcb7399278a",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Enable the instance_aware flow (#1804)",
-            "author": "prkanher@microsoft.com",
             "commit": "3e616e162149f4e57257b70e6d481c4596d91ef9",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Support id_token_hint on logout request (#2587)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "fa9b7009f094b3c17a6d177fcec9b736320735c0",
             "package": "@azure/msal-common"
           }
@@ -5153,13 +4558,11 @@
         "major": [
           {
             "comment": "Enable StrictNullChecks (#2602)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "ebf18c6daead16f8cfd2afb3b63cbd59fc63046a",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Rename request types and change required fields (#2512)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "5b891222d674eb5664af9187f319a61b50341f55",
             "package": "@azure/msal-common"
           }
@@ -5167,19 +4570,16 @@
         "none": [
           {
             "comment": "Enforce triple equals in eslint",
-            "author": "janutter@microsoft.com",
             "commit": "5975eb4077a2b4372683e68af4d748b0808134ab",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Package-lock update",
-            "author": "thomas.norling@microsoft.com",
             "commit": "9c029bc074ecd32483a45cfab8721f0771c31e55",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Remove console.log in unit tests (#2629)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "b89d8029a3703b2bfa1f9399456e652fe6f26e4f",
             "package": "@azure/msal-common"
           }
@@ -5194,7 +4594,6 @@
         "none": [
           {
             "comment": "Documentation update for new account retrieval APIs (#2585)",
-            "author": "hemoral@microsoft.com",
             "commit": "cb782967cc8f07581488de71c4509fa12a702774",
             "package": "@azure/msal-common"
           }
@@ -5202,7 +4601,6 @@
         "patch": [
           {
             "comment": "Add getAbsolutePath helper function to UrlString class (#2560)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "12ccf0441f8735e9d2875cebac6065447ecc622d",
             "package": "@azure/msal-common"
           }
@@ -5217,13 +4615,11 @@
         "patch": [
           {
             "comment": "Enhance lookup for IdTokens/AppMetadata (#2530)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "e51446295f8c857f1abc7f6874a4c7fde157699e",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add LocalAccountId for ADFS usecases (#2573)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "d8247d8e74fc8854ffdb5a6001df00b36fdddd62",
             "package": "@azure/msal-common"
           }
@@ -5238,13 +4634,11 @@
         "patch": [
           {
             "comment": "Mandate localAccount in AccountInfo",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "ee770fc1f4ed1ef9e53b28a18487e9b7686ffa64",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Filtered lookup of IdTokens, AppMetadata; Error handling in Node Storage (#2530)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "354dd86449d792b7369fb240c5e2cfd70ca73488",
             "package": "@azure/msal-common"
           }
@@ -5252,7 +4646,6 @@
         "none": [
           {
             "comment": "Build Pipeline Changes (#2406)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "af8459c0d53a4dc2bf495017608c0bb03004d006",
             "package": "@azure/msal-common"
           }
@@ -5260,13 +4653,11 @@
         "minor": [
           {
             "comment": "Implement Password Grant Flow (#2204)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "baf6d157e7bbeae439526aee13eb08962974925b",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fixing a bug and adding `localAccountId` in AccountInfo interface (#2516)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "c2ec3b43f07d9c18eec14e109caddcf7941f50b4",
             "package": "@azure/msal-common"
           }
@@ -5281,19 +4672,16 @@
         "patch": [
           {
             "comment": "Fix ServerTelemetry maxErrorToSend bug (#2491)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "81575de28b78e7c09c5d475854e14a8bc1b7b567",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add missing default headers to device code",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "e007d2b425c8ceaed409ed9b11a1a72bc64fa955",
             "package": "@azure/msal-common"
           },
           {
             "comment": "msal-browser and msal-node cache Interfaces to msal-common updated (#2415)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "9d4c4a18de10eb3d918810dc10766fbd5547165d",
             "package": "@azure/msal-common"
           }
@@ -5308,7 +4696,6 @@
         "patch": [
           {
             "comment": "Adds support for any OIDC-compliant authority (#2389).",
-            "author": "jamckenn@microsoft.com",
             "commit": "2b6b9ec9033a8b829393e44c3feb7b19b163d2cd",
             "package": "@azure/msal-common"
           }
@@ -5316,7 +4703,6 @@
         "none": [
           {
             "comment": "Updated eslint rules (#2345)",
-            "author": "janutter@microsoft.com",
             "commit": "64a4f9e868e63346dfd711dec717abe7fd14d949",
             "package": "@azure/msal-common"
           }
@@ -5331,7 +4717,6 @@
         "patch": [
           {
             "comment": "Removing unused errors in msal-common and fixing possible build errors in @azure/msal-common@1.6.0 (#2432)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "c752e512993dc3a294b51fe0849c70e3cfeafa3e",
             "package": "@azure/msal-common"
           }
@@ -5346,7 +4731,6 @@
         "none": [
           {
             "comment": "Docs updates for msal-node release",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "20718209d5d567c02223a7f1b220b4aa40ad6817",
             "package": "@azure/msal-common"
           }
@@ -5354,7 +4738,6 @@
         "minor": [
           {
             "comment": "Add support for persistence cache plugin (#2348)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "26723689e35918c59bd6ce58ba8cb886118676c6",
             "package": "@azure/msal-common"
           }
@@ -5362,7 +4745,6 @@
         "patch": [
           {
             "comment": "Add Telemetry header size limit (#2223)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "82b982ba38d70d9060e3cf5d9c38e0203b60d963",
             "package": "@azure/msal-common"
           }
@@ -5377,7 +4759,6 @@
         "minor": [
           {
             "comment": "Implementation of Access Token Proof-of-Possession Flow (#2151, #2153, #2154, #2209, #2289)",
-            "author": "prkanher@microsoft.com",
             "commit": "3cffbc99730532bbd0b35f2e3a9df17f032c0675",
             "package": "@azure/msal-common"
           }
@@ -5392,13 +4773,11 @@
         "none": [
           {
             "comment": "Updating dependency versions(#2342)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "bc3f324edd6cf83937c31f73d3aefc6dbaf5f748",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Update changelog versions for msal-node and extensions (#2336)",
-            "author": "hectormgdev@gmail.com",
             "commit": "323875a725e0d5049ff6742a9ca5160c2d4b7d0d",
             "package": "@azure/msal-common"
           }
@@ -5413,13 +4792,11 @@
         "patch": [
           {
             "comment": "Remove null in function return types to be compatible with ICacheManager.ts (#2335)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "aecc41e9f23b350a25bba9dd23e739627e61f8ab",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Scopes stored case sensitive, compared case insensitive (#2302)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "60fe1e6b2e4c3fdd1f7ce0dd0fbee0febed6d0d2",
             "package": "@azure/msal-common"
           }
@@ -5427,7 +4804,6 @@
         "minor": [
           {
             "comment": "FOCI - Family of Client IDs feature (#2201)",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "209789cdffdfd38087819cbb23688bcd5ce47b60",
             "package": "@azure/msal-common"
           }
@@ -5442,37 +4818,31 @@
         "patch": [
           {
             "comment": "Add name field to AccountInfo (#2288)",
-            "author": "jamckenn@microsoft.com",
             "commit": "d917d6a91987522f1c4390817966945ce18fa099",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Realm should fallback to an empty string for non AAD scenarios",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "d4c4b1f53e919c226b19e3fa72f42f02baa394da",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add default scopes in all requests and ignore in cache lookups (#2267)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "3a18b100f38149a35c01cc491a9de78ea505d771",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Move refreshToken API to RefreshTokenClient (#2264)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "6923e66fc9ca44c460489b41ff6a4d104ebde864",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Track Suberrors in Telemetry (#1921)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "1872900d149b60436ef59fd41ab542c58c32e8f1",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Separate cache lookup from token refresh (#2189)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "b452afeac6bf3fc5df0535c22433709a06921b33",
             "package": "@azure/msal-common"
           }
@@ -5480,7 +4850,6 @@
         "none": [
           {
             "comment": "Update core, browser, common to use central eslint configuration",
-            "author": "janutter@microsoft.com",
             "commit": "fc49c6f16b3f7a62a67d249107fc484272133305",
             "package": "@azure/msal-common"
           }
@@ -5488,19 +4857,16 @@
         "minor": [
           {
             "comment": "Add support for On-behalf-of flow",
-            "author": "sagonzal@microsoft.com",
             "commit": "53c018c8ea0d1877c12641fc1a749e6d66e7ff78",
             "package": "@azure/msal-common"
           },
           {
             "comment": "ValidCacheType adds ServerTelemetryEntity",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "9760b6ff6c0ad403ac1b26968cb10d3d7e72a6fd",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Added client-side throttling to enhance server stability (#1907)",
-            "author": "jamckenn@microsoft.com",
             "commit": "91a1dba29dbfb8f6fc329c0381767d6b6f661281",
             "package": "@azure/msal-common"
           }
@@ -5515,37 +4881,31 @@
         "patch": [
           {
             "comment": "ignore offline_access in scopes lookup",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "ed55b106bba3d97378b8760d711b24217a7adbbf",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Adds checks for cache entities",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "282035aecb07956dca323d65275fdaa703c4a325",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add claims request to /token calls (#2138)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "a2813a0b7dc1b6ad8fa76f1fd7444b95d380e42b",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fix Telemetry cacheHit Bug (#2170)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "a9305a0ec3405f892ff4a1926ffb3dbca26e9a83",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Get username from emails claim in B2C scenarios (#2114)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "40b1716fec63893f57762f37b55944f6c8c86e21",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Update POST header to type Record (#2128)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "c9b65c59797cd3240aad2b4f1e0e866a90373c4a",
             "package": "@azure/msal-common"
           }
@@ -5553,13 +4913,11 @@
         "minor": [
           {
             "comment": "Client Capabilities Support (#2169)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "0cdad1b8a3855b2414be9740862df29524897a22",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Add support for acquiring tokens with client credentials grant",
-            "author": "sagonzal@microsoft.com",
             "commit": "98647b7a8a40e1a5f7855f0bcee4594e080a8398",
             "package": "@azure/msal-common"
           }
@@ -5574,19 +4932,16 @@
         "patch": [
           {
             "comment": "knownAuthorities enhancements (#2106)",
-            "author": "thomas.l.norling@gmail.com",
             "commit": "7f86c1ef455deda854fc1743e8a3f687e3f8ee76",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Update typing of IdTokenClaims (#2105)",
-            "author": "hemoral@microsoft.com",
             "commit": "a5994b5767d36476066c86822ce49a8ba4dbd3a7",
             "package": "@azure/msal-common"
           },
           {
             "comment": "Fix hash parsing issue from #2118 and back button cache clearing (#2129)",
-            "author": "prkanher@microsoft.com",
             "commit": "10ab51ecd9e4bb1ba1668972b693055310c65736",
             "package": "@azure/msal-common"
           }
@@ -5594,13 +4949,11 @@
         "none": [
           {
             "comment": "Added documentation for client-side throttling (#2033)",
-            "author": "jamckenn@microsoft.com",
             "commit": "4a45286aa7767a4f60aa0eadd4ed125d520034f7",
             "package": "@azure/msal-common"
           },
           {
             "comment": "updating files for automated release steps",
-            "author": "prkanher@microsoft.com",
             "commit": "2c937a52cef36cbc84231f8868b4251529fa38c9",
             "package": "@azure/msal-common"
           }

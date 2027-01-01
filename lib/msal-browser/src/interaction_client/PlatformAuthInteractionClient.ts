@@ -92,7 +92,7 @@ import {
     PlatformAuthConstants,
     TemporaryCacheKeys,
 } from "../utils/BrowserConstants.js";
-import { getCurrentUri } from "../utils/BrowserUtils.js";
+import { resolveRedirectStartPage } from "../utils/RedirectStartPage.js";
 import {
     BaseInteractionClient,
     getDiscoveredAuthority,
@@ -540,6 +540,17 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
         )(request);
         const navigateToLoginRequestUrl =
             options?.navigateToLoginRequestUrl ?? true;
+        const redirectUri = navigateToLoginRequestUrl
+            ? resolveRedirectStartPage(
+                  request.redirectStartPage || window.location.href,
+                  this.correlationId
+              )
+            : getRedirectUri(
+                  request.redirectUri,
+                  this.config.auth.redirectUri,
+                  this.logger,
+                  this.correlationId
+              );
 
         try {
             await this.prepareDpopBrokerRequest(nativeRequest);
@@ -607,18 +618,6 @@ export class PlatformAuthInteractionClient extends BaseInteractionClient {
             timeout: this.config.system.redirectNavigationTimeout,
             noHistory: false,
         };
-        const redirectUri = navigateToLoginRequestUrl
-            ? UrlString.getAbsoluteUrl(
-                  request.redirectStartPage || window.location.href,
-                  getCurrentUri(),
-                  this.correlationId
-              )
-            : getRedirectUri(
-                  request.redirectUri,
-                  this.config.auth.redirectUri,
-                  this.logger,
-                  this.correlationId
-              );
         rootMeasurement.end({ success: true });
         try {
             await this.navigationClient.navigateExternal(

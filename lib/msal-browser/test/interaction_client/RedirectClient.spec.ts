@@ -544,6 +544,30 @@ describe("RedirectClient", () => {
                 });
         });
 
+        it("checks the cached start page before navigation", async () => {
+            const navigate = jest.spyOn(
+                NavigationClient.prototype,
+                "navigateInternal"
+            );
+            browserStorage.setInteractionInProgress(true);
+            browserStorage.setTemporaryCache(
+                TemporaryCacheKeys.ORIGIN_URI,
+                "custom:page",
+                true
+            );
+            await expect(
+                redirectClient.handleRedirectPromise(
+                    testRequest,
+                    TEST_CONFIG.TEST_VERIFIER,
+                    rootMeasurement,
+                    { hash: TEST_HASHES.TEST_SUCCESS_CODE_HASH_REDIRECT }
+                )
+            ).rejects.toMatchObject({
+                errorCode: ClientConfigurationErrorCodes.urlParseError,
+            });
+            expect(navigate).not.toHaveBeenCalled();
+        });
+
         it("re-throws error thrown by handleResponse after clientside navigation to loginRequestUrl", (done) => {
             jest.spyOn(
                 NavigationClient.prototype,
@@ -2271,35 +2295,41 @@ describe("RedirectClient", () => {
             );
         });
 
-        it("throws urlParseError when redirectStartPage is a malformed URL", async () => {
-            jest.spyOn(PkceGenerator, "generatePkceCodes").mockResolvedValue({
-                challenge: TEST_CONFIG.TEST_CHALLENGE,
-                verifier: TEST_CONFIG.TEST_VERIFIER,
-            });
-            const loginRequest: RedirectRequest = {
-                redirectUri: TEST_URIS.TEST_REDIR_URI,
-                scopes: ["user.read"],
-                state: TEST_STATE_VALUES.USER_STATE,
-                authority: TEST_CONFIG.validAuthority,
-                correlationId: TEST_CONFIG.CORRELATION_ID,
-                nonce: "",
-                authenticationScheme:
-                    TEST_CONFIG.TOKEN_TYPE_BEARER as Constants.AuthenticationScheme,
-                redirectStartPage: "not-a-valid-url",
-            };
+        it.each(["not-a-valid-url", "custom:page", "ftp://example.com/path"])(
+            "checks %s before caching the start page",
+            async (redirectStartPage) => {
+                jest.spyOn(
+                    PkceGenerator,
+                    "generatePkceCodes"
+                ).mockResolvedValue({
+                    challenge: TEST_CONFIG.TEST_CHALLENGE,
+                    verifier: TEST_CONFIG.TEST_VERIFIER,
+                });
+                const loginRequest: RedirectRequest = {
+                    redirectUri: TEST_URIS.TEST_REDIR_URI,
+                    scopes: ["user.read"],
+                    state: TEST_STATE_VALUES.USER_STATE,
+                    authority: TEST_CONFIG.validAuthority,
+                    correlationId: TEST_CONFIG.CORRELATION_ID,
+                    nonce: "",
+                    authenticationScheme:
+                        TEST_CONFIG.TOKEN_TYPE_BEARER as Constants.AuthenticationScheme,
+                    redirectStartPage,
+                };
 
-            await expect(
-                redirectClient.acquireToken(loginRequest)
-            ).rejects.toMatchObject({
-                errorCode: ClientConfigurationErrorCodes.urlParseError,
-            });
-            // Malformed value should never be persisted to the cache
-            expect(
-                window.sessionStorage.getItem(
-                    `${CacheKeys.PREFIX}.${TEST_CONFIG.MSAL_CLIENT_ID}.${TemporaryCacheKeys.ORIGIN_URI}`
-                )
-            ).toBeNull();
-        });
+                await expect(
+                    redirectClient.acquireToken(loginRequest)
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.urlParseError,
+                });
+                // Malformed value should never be persisted to the cache
+                expect(
+                    window.sessionStorage.getItem(
+                        `${CacheKeys.PREFIX}.${TEST_CONFIG.MSAL_CLIENT_ID}.${TemporaryCacheKeys.ORIGIN_URI}`
+                    )
+                ).toBeNull();
+            }
+        );
 
         it("caches a well-formed redirectStartPage without throwing", (done) => {
             const validRedirectStartPage = "https://localhost:8081/home";

@@ -1276,6 +1276,417 @@ describe("Authority.ts Class Unit Tests", () => {
             expect(authority.discoveryComplete()).toBe(true);
         });
 
+        describe("Network-discovered endpoint validation", () => {
+            const host = "issuer.example.test";
+            const authorityUrl = `https://${host}/tfp/common/policy-b/`;
+            const suffix = "?policy=CaseSensitive%2F&context=/token/";
+            const response: OpenIdConfigResponse = {
+                issuer: authorityUrl,
+                authorization_endpoint: `https://authorize.example.test:443/tfp/common/policy-a/authorize${suffix}`,
+                token_endpoint: `https://token.example.test:8443/{tenant}/token${suffix}`,
+                jwks_uri: `https://keys.example.test/jwks${suffix}`,
+                end_session_endpoint: `https://authorize.example.test/logout${suffix}`,
+            };
+            const marker = "synthetic-metadata-marker";
+            const correlationId = TEST_CONFIG.CORRELATION_ID;
+            const fixedError = {
+                errorCode: ClientAuthErrorCodes.openIdConfigError,
+                errorMessage: getDefaultErrorMessage(
+                    ClientAuthErrorCodes.openIdConfigError
+                ),
+                correlationId,
+            };
+            const regionalOptions: Partial<AuthorityOptions> = {
+                azureRegionConfiguration: {
+                    azureRegion: "centralus",
+                    environmentRegion: undefined,
+                },
+            };
+
+            function build(
+                body: unknown,
+                options: Partial<AuthorityOptions> = {},
+                url = authorityUrl
+            ) {
+                const sendGetRequestAsync = jest.fn().mockResolvedValue({
+                    headers: {},
+                    status: Constants.HTTP_SUCCESS,
+                    body,
+                });
+                const log = jest.fn();
+                const instance = new Authority(
+                    url,
+                    { ...networkInterface, sendGetRequestAsync },
+                    mockStorage,
+                    {
+                        ...authorityOptions,
+                        protocolMode: ProtocolMode.OIDC,
+                        knownAuthorities: [host],
+                        ...options,
+                    },
+                    new Logger({ ...loggerOptions, loggerCallback: log }),
+                    correlationId,
+                    new StubPerformanceClient()
+                );
+                const cacheWrite = jest.spyOn(
+                    mockStorage,
+                    "setAuthorityMetadata"
+                );
+                return { instance, sendGetRequestAsync, cacheWrite, log };
+            }
+
+            function seed(entry: Partial<AuthorityMetadataEntity> = {}) {
+                const cached = {
+                    ...authorityMetadataCacheValue,
+                    ...response,
+                    aliases: [host],
+                    preferred_cache: host,
+                    preferred_network: host,
+                    canonical_authority: `https://${host}/tfp/common/policy-a/`,
+                    expiresAt: Number.MAX_SAFE_INTEGER,
+                    ...entry,
+                };
+                jest.spyOn(
+                    mockStorage,
+                    "getAuthorityMetadataByAlias"
+                ).mockReturnValue(cached);
+                return cached;
+            }
+
+            async function expectRejected(body: unknown): Promise<void> {
+                const { instance, cacheWrite, log, sendGetRequestAsync } =
+                    build(body);
+                await expect(
+                    instance.resolveEndpointsAsync()
+                ).rejects.toMatchObject(fixedError);
+                expect(sendGetRequestAsync).toHaveBeenCalledTimes(1);
+                expect(cacheWrite).not.toHaveBeenCalled();
+                expect(instance.discoveryComplete()).toBe(false);
+                expect(JSON.stringify(log.mock.calls)).not.toContain(marker);
+            }
+
+            it("rejects malformed network token endpoint before caching", async () => {
+                await expectRejected({ ...response, token_endpoint: marker });
+            });
+
+            it.each(["authorization_endpoint", "token_endpoint", "jwks_uri"])(
+                "rejects a missing required endpoint: %s",
+                async (field) => {
+                    const body: Record<string, unknown> = { ...response };
+                    delete body[field];
+                    await expectRejected(body);
+                }
+            );
+
+            it.each([
+                null,
+                42,
+                "",
+                "https://",
+                "http://token.example.test/token",
+                "https://token.example.test/to\nken",
+                "https://token.example.test\\token",
+                "https://user@token.example.test/token",
+                "https://%74oken.example.test/token",
+                " https://token.example.test/token",
+                "https://token.example.test/token ",
+            ])(
+                "rejects an invalid token endpoint (%p)",
+                async (token_endpoint) => {
+                    await expectRejected({ ...response, token_endpoint });
+                }
+            );
+
+            it.each([
+                "authorization_endpoint",
+                "jwks_uri",
+                "end_session_endpoint",
+            ])("rejects a malformed supplied endpoint: %s", async (field) => {
+                await expectRejected({ ...response, [field]: marker });
+            });
+
+            it.each([
+                "authorization_endpoint",
+                "token_endpoint",
+                "end_session_endpoint",
+                "jwks_uri",
+            ] as const)("rejects a fragment in fresh %s", async (field) => {
+                await expectRejected({
+                    ...response,
+                    [field]: `${response[field]}#section`,
+                });
+            });
+
+            it("refetches an unexpired network entry with an endpoint fragment", async () => {
+                seed({
+                    authorization_endpoint: `${response.authorization_endpoint}#`,
+                });
+                const { instance, sendGetRequestAsync, cacheWrite } =
+                    build(response);
+                await instance.resolveEndpointsAsync();
+                expect(sendGetRequestAsync).toHaveBeenCalledTimes(1);
+                expect(cacheWrite).toHaveBeenCalledWith(
+                    expect.any(String),
+                    expect.objectContaining({
+                        authorization_endpoint: response.authorization_endpoint,
+                    }),
+                    correlationId
+                );
+                expect(instance.authorizationEndpoint).toBe(
+                    response.authorization_endpoint
+                );
+            });
+
+            it("rejects an explicitly null logout endpoint", async () => {
+                await expectRejected({
+                    ...response,
+                    end_session_endpoint: null,
+                });
+            });
+
+            it.each([null, 42])(
+                "rejects a non-object response (%p)",
+                async (body) => {
+                    await expectRejected(body);
+                }
+            );
+
+            it("resolves valid network metadata when logout is omitted", async () => {
+                const body: OpenIdConfigResponse = { ...response };
+                delete body.end_session_endpoint;
+                const { instance, sendGetRequestAsync, cacheWrite } =
+                    build(body);
+                await instance.resolveEndpointsAsync();
+                expect(sendGetRequestAsync).toHaveBeenCalledTimes(1);
+                expect(instance.discoveryComplete()).toBe(true);
+                expect(cacheWrite).toHaveBeenCalledWith(
+                    expect.any(String),
+                    expect.objectContaining({
+                        endpointsFromNetwork: true,
+                        end_session_endpoint: undefined,
+                    }),
+                    correlationId
+                );
+                expect(() => instance.endSessionEndpoint).toThrow(
+                    createClientAuthError(
+                        ClientAuthErrorCodes.endSessionEndpointNotSupported,
+                        ""
+                    )
+                );
+            });
+
+            it("keeps a distinct issuer error when endpoints are valid", async () => {
+                const { instance, cacheWrite } = build({
+                    ...response,
+                    issuer: "https://other-issuer.example.test/",
+                });
+                await expect(
+                    instance.resolveEndpointsAsync()
+                ).rejects.toMatchObject({
+                    errorCode:
+                        ClientConfigurationErrorCodes.issuerValidationFailed,
+                });
+                expect(cacheWrite).not.toHaveBeenCalled();
+                expect(instance.discoveryComplete()).toBe(false);
+            });
+
+            it("uses valid multi-host cached metadata without refetching and changes only paths", async () => {
+                seed();
+                const { instance, sendGetRequestAsync } = build(null);
+                await instance.resolveEndpointsAsync();
+                expect(sendGetRequestAsync).not.toHaveBeenCalled();
+                expect(instance.authorizationEndpoint).toBe(
+                    `https://authorize.example.test:443/tfp/common/policy-b/authorize${suffix}`
+                );
+                expect(instance.tokenEndpoint).toBe(
+                    `https://token.example.test:8443/tfp/token${suffix}`
+                );
+                expect(instance.deviceCodeEndpoint).toBe(
+                    `https://token.example.test:8443/tfp/devicecode${suffix}`
+                );
+                expect(instance.jwksUri).toBe(response.jwks_uri);
+                expect(instance.endSessionEndpoint).toBe(
+                    response.end_session_endpoint
+                );
+            });
+
+            it("preserves the discovered endpoint query for a root-path OIDC authority", async () => {
+                const issuer = `https://${host}/`;
+                const tokenEndpoint = `https://token.example.test:8443/token${suffix}`;
+                const { instance, sendGetRequestAsync } = build(
+                    { ...response, issuer, token_endpoint: tokenEndpoint },
+                    {},
+                    issuer
+                );
+                await instance.resolveEndpointsAsync();
+                expect(sendGetRequestAsync).toHaveBeenCalledTimes(1);
+                expect(instance.tokenEndpoint).toBe(tokenEndpoint);
+            });
+
+            it("expands tenant query values without reserializing the other parameters", async () => {
+                const { instance } = build({
+                    ...response,
+                    token_endpoint:
+                        "https://token.example.test:8443/{tenant}/token?a={tenant}&untouched=%23+%2f&&flag&b={tenantid}&empty=",
+                });
+                await instance.resolveEndpointsAsync();
+                expect(instance.tokenEndpoint).toBe(
+                    "https://token.example.test:8443/tfp/token?a=tfp&untouched=%23+%2f&&flag&b=tfp&empty="
+                );
+            });
+
+            it("matches a mixed-case cached authorization tenant without changing the token query or origin", async () => {
+                seed({
+                    canonical_authority: `https://${host}/tenant.example.test/`,
+                    authorization_endpoint:
+                        "https://authorize.example.test/RESOLVED/authorize",
+                    token_endpoint: `https://token.example.test:8443/resolved/token${suffix}`,
+                });
+                const { instance, sendGetRequestAsync } = build(
+                    null,
+                    { protocolMode: ProtocolMode.AAD },
+                    `https://${host}/current/`
+                );
+                await instance.resolveEndpointsAsync();
+                expect(sendGetRequestAsync).not.toHaveBeenCalled();
+                expect(instance.tokenEndpoint).toBe(
+                    `https://token.example.test:8443/current/token${suffix}`
+                );
+            });
+
+            it("replaces an invalid unexpired network entry only after successful rediscovery", async () => {
+                seed({ token_endpoint: marker });
+                const { instance, sendGetRequestAsync, cacheWrite, log } =
+                    build(response);
+                await instance.resolveEndpointsAsync();
+                expect(sendGetRequestAsync).toHaveBeenCalledTimes(1);
+                expect(cacheWrite).toHaveBeenCalledWith(
+                    expect.any(String),
+                    expect.objectContaining({
+                        token_endpoint: response.token_endpoint,
+                    }),
+                    correlationId
+                );
+                expect(instance.discoveryComplete()).toBe(true);
+                expect(JSON.stringify(log.mock.calls)).not.toContain(marker);
+            });
+
+            it("does not activate or rewrite an invalid cache entry after failed rediscovery", async () => {
+                const existing = seed({ token_endpoint: marker });
+                const before = { ...existing, aliases: [...existing.aliases] };
+                const { instance, sendGetRequestAsync, cacheWrite, log } =
+                    build(null);
+                sendGetRequestAsync.mockRejectedValue(new Error(marker));
+                await expect(
+                    instance.resolveEndpointsAsync()
+                ).rejects.toMatchObject(fixedError);
+                expect(sendGetRequestAsync).toHaveBeenCalledTimes(1);
+                expect(cacheWrite).not.toHaveBeenCalled();
+                expect(instance.discoveryComplete()).toBe(false);
+                expect(existing).toEqual(before);
+                expect(JSON.stringify(log.mock.calls)).not.toContain(marker);
+            });
+
+            it("rejects invalid discovery input before regional rewriting", async () => {
+                const rewrite = jest.spyOn(
+                    Authority,
+                    "replaceWithRegionalInformation"
+                );
+                const { instance, cacheWrite } = build(
+                    { ...response, token_endpoint: marker },
+                    regionalOptions
+                );
+                await expect(
+                    instance.resolveEndpointsAsync()
+                ).rejects.toMatchObject(fixedError);
+                expect(rewrite).not.toHaveBeenCalled();
+                expect(cacheWrite).not.toHaveBeenCalled();
+                expect(instance.discoveryComplete()).toBe(false);
+            });
+
+            it("rejects invalid regional output without caching or exposing it", async () => {
+                jest.spyOn(
+                    Authority,
+                    "replaceWithRegionalInformation"
+                ).mockReturnValue({
+                    ...response,
+                    token_endpoint: marker,
+                });
+                const { instance, cacheWrite, log } = build(
+                    response,
+                    regionalOptions
+                );
+                await expect(
+                    instance.resolveEndpointsAsync()
+                ).rejects.toMatchObject(fixedError);
+                expect(cacheWrite).not.toHaveBeenCalled();
+                expect(instance.discoveryComplete()).toBe(false);
+                expect(JSON.stringify(log.mock.calls)).not.toContain(marker);
+            });
+
+            it("keeps the configuration error for an invalid region", async () => {
+                const { instance, cacheWrite } = build(response, {
+                    azureRegionConfiguration: {
+                        azureRegion: "invalid region!",
+                        environmentRegion: undefined,
+                    },
+                });
+                const discovery = instance.resolveEndpointsAsync();
+                await expect(discovery).rejects.toBeInstanceOf(
+                    ClientConfigurationError
+                );
+                await expect(discovery).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.urlParseError,
+                    correlationId,
+                });
+                expect(cacheWrite).not.toHaveBeenCalled();
+                expect(instance.discoveryComplete()).toBe(false);
+            });
+
+            it("sanitizes exceptions from the network endpoint regional rewrite", async () => {
+                jest.spyOn(
+                    Authority,
+                    "replaceWithRegionalInformation"
+                ).mockImplementation(() => {
+                    throw new Error(marker);
+                });
+                const { instance, cacheWrite, log } = build(
+                    response,
+                    regionalOptions
+                );
+                await expect(
+                    instance.resolveEndpointsAsync()
+                ).rejects.toMatchObject(fixedError);
+                expect(cacheWrite).not.toHaveBeenCalled();
+                expect(instance.discoveryComplete()).toBe(false);
+                expect(JSON.stringify(log.mock.calls)).not.toContain(marker);
+            });
+
+            it("keeps the regional origin and original query after tenant substitution", async () => {
+                const { instance } = build(response, regionalOptions);
+                await instance.resolveEndpointsAsync();
+                expect(instance.tokenEndpoint).toBe(
+                    `https://centralus.token.example.test:8443/tfp/token/${suffix}`
+                );
+            });
+
+            it("rejects a substituted path that does not preserve the authority boundary", async () => {
+                const { instance, log } = build(response);
+                await instance.resolveEndpointsAsync();
+                const substitution = Authority.prototype as unknown as {
+                    replacePath(path: string, networkEndpoint: boolean): string;
+                };
+                jest.spyOn(substitution, "replacePath").mockReturnValue(marker);
+                expect(() => instance.jwksUri).toThrow(
+                    createClientAuthError(
+                        ClientAuthErrorCodes.openIdConfigError,
+                        correlationId
+                    )
+                );
+                expect(JSON.stringify(log.mock.calls)).not.toContain(marker);
+            });
+        });
+
         describe("Endpoint Metadata", () => {
             let getEndpointMetadataFromConfigSpy: jest.SpyInstance;
             let getEndpointMetadataFromHarcodedValuesSpy: jest.SpyInstance;

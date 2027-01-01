@@ -1,8 +1,16 @@
 # Change Log - @azure/msal-react
 
-<!-- This log was last generated on Fri, 18 Dec 2026 07:21:20 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 01 Jan 2027 01:15:30 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.9.2
+
+Fri, 01 Jan 2027 01:15:30 GMT
+
+### Patches
+
+- Bump @azure/msal-browser to v5.32.1
 
 ## 5.9.1
 
@@ -10,7 +18,7 @@ Fri, 18 Dec 2026 07:21:20 GMT
 
 ### Patches
 
-- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)
 - Bump @azure/msal-browser to v5.32.0
 
 ## 5.9.0
@@ -147,7 +155,7 @@ Tue, 23 Jun 2026 22:19:30 GMT
 
 ### Minor changes
 
-- Match the updated msal-browser AuthError signature [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609) (sameera.gajjarapu@microsoft.com)
+- Match the updated msal-browser AuthError signature [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609)
 - Bump @azure/msal-browser to v5.15.0
 
 ## 5.4.5
@@ -196,7 +204,7 @@ Thu, 07 May 2026 19:01:04 GMT
 
 ### Minor changes
 
-- Remove duplicate typings in the build output [#8557](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8557) (thomas.norling@microsoft.com)
+- Remove duplicate typings in the build output [#8557](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8557)
 - Bump @azure/msal-browser to v5.10.0
 
 ## 5.3.2
@@ -225,7 +233,7 @@ Thu, 16 Apr 2026 22:44:53 GMT
 
 ### Patches
 
-- Fix MsalAuthenticationTemplate passing in undefined SsoSilentRequest [#8520](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8520) (lalimasharda@microsoft.com)
+- Fix MsalAuthenticationTemplate passing in undefined SsoSilentRequest [#8520](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8520)
 
 ## 5.2.1
 
@@ -233,7 +241,7 @@ Wed, 01 Apr 2026 20:09:00 GMT
 
 ### Patches
 
-- Improve compatibility with `React.StrictMode` [#8383](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8383) (herman.jensen@intility.no)
+- Improve compatibility with `React.StrictMode` [#8383](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8383)
 - Bump @azure/msal-browser to v5.6.3
 
 ## 5.2.0
@@ -242,7 +250,7 @@ Fri, 27 Mar 2026 16:35:28 GMT
 
 ### Minor changes
 
-- Extend peer dependency range to support React 16 (16.8+) and React 17 [#8461](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8461) (joarroyo@microsoft.com)
+- Extend peer dependency range to support React 16 (16.8+) and React 17 [#8461](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8461)
 - Bump @azure/msal-browser to v5.6.2
 
 ## 5.1.0
@@ -251,7 +259,7 @@ Wed, 18 Mar 2026 20:47:24 GMT
 
 ### Minor changes
 
-- Add React 18 support for MSAL React [#8437](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8437) (joarroyo@microsoft.com)
+- Add React 18 support for MSAL React [#8437](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8437)
 - Bump @azure/msal-browser to v5.6.0
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
@@ -312,28 +320,28 @@ Sat, 17 Jan 2026 03:11:36 GMT
 
 ### Major changes
 
-- Refactor event types and InteractionStatus to be more concise #8009 (shylasummers@microsoft.com)
-- Remove support for old versions of Node and React #8014 (shylasummers@microsoft.com)
+- Refactor event types and InteractionStatus to be more concise #8009
+- Remove support for old versions of Node and React #8014
 
 ### Minor changes
 
-- Make correlation id mandatory for Logger calls #8071 (kshabelko@microsoft.com)
-- Format logging strings for future minification #7999 (kshabelko@microsoft.com)
+- Make correlation id mandatory for Logger calls #8071
+- Format logging strings for future minification #7999
 
 ### Patches
 
 - Bump @azure/msal-browser to v5.0.2
-- Remove beta tag (joarroyo@microsoft.com)
-- Address react and next CVEs #8182 (kshabelko@microsoft.com)
+- Remove beta tag
+- Address react and next CVEs #8182
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
-- Refactor AccountEntity into type #7674 (shylasummers@microsoft.com)
+- Refactor AccountEntity into type #7674
 
 ### Changes
 
-- Mark package for prerelease (beta) (msaljsbuilds@microsoft.com)
-- Bump to pre-release alpha (hemoral@microsoft.com)
-- Remove dependency on msal-browser Util functions [#8122](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8122) (thomas.norling@microsoft.com)
+- Mark package for prerelease (beta)
+- Bump to pre-release alpha
+- Remove dependency on msal-browser Util functions [#8122](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8122)
 
 ## 3.0.25
 
@@ -361,7 +369,7 @@ Thu, 04 Dec 2025 05:46:37 GMT
 
 ### Patches
 
-- Address react and next CVEs #8179 (kshabelko@microsoft.com)
+- Address react and next CVEs #8179
 - Bump @azure/msal-browser to v4.27.0
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
@@ -472,7 +480,7 @@ Tue, 06 May 2025 22:47:43 GMT
 
 ### Patches
 
--   chore: Allow react 19 usage (ethan.pearce@rightmove.co.uk)
+-   chore: Allow react 19 usage
 -   Bump @azure/msal-browser to v4.12.0
 -   Bump eslint-config-msal to v0.0.0
 -   Bump msal-test-utils to v0.0.1
@@ -483,7 +491,7 @@ Tue, 29 Apr 2025 20:25:48 GMT
 
 ### Patches
 
--   Fix race between cache initialization and state initialization (thomas.norling@microsoft.com)
+-   Fix race between cache initialization and state initialization
 -   Bump @azure/msal-browser to v4.11.1
 -   Bump eslint-config-msal to v0.0.0
 -   Bump msal-test-utils to v0.0.1
@@ -580,8 +588,8 @@ Wed, 15 Jan 2025 05:05:17 GMT
 
 ### Breaking Changes
 
--   Update msal-browser peer dependency to include v4 (thomas.norling@microsoft.com)
--   Rename `native` to `platformBroker` in public API and docs (sameera.gajjarapu@microsoft.com)
+-   Update msal-browser peer dependency to include v4
+-   Rename `native` to `platformBroker` in public API and docs
 -   Bump @azure/msal-browser to v4.0.1
 
 -   Please see the msal-browser [migration guide](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/docs/v3-migration.md) for more details on what's changed in v4.
@@ -610,7 +618,7 @@ Thu, 19 Sep 2024 23:48:30 GMT
 
 ### Minor changes
 
--   Fix type resolution when using moduleResolution node16 (thomas.norling@microsoft.com)
+-   Fix type resolution when using moduleResolution node16
 -   Bump @azure/msal-browser to v3.24.0
 -   Bump eslint-config-msal to v0.0.0
 
@@ -674,7 +682,7 @@ Mon, 06 May 2024 23:48:17 GMT
 
 ### Patches
 
--   Fix useIsAuthenticated returning incorrect value during useEffect update #7057 (kade@hatchedlabs.com)
+-   Fix useIsAuthenticated returning incorrect value during useEffect update #7057
 -   Bump @azure/msal-browser to v3.14.0
 -   Bump eslint-config-msal to v0.0.0
 
@@ -745,7 +753,7 @@ Fri, 01 Dec 2023 18:46:06 GMT
 
 ### Patches
 
--   Move build dependencies to devDependencies (thomas.norling@microsoft.com)
+-   Move build dependencies to devDependencies
 -   Bump @azure/msal-browser to v3.6.0
 
 ## 2.0.7
@@ -786,8 +794,8 @@ Tue, 05 Sep 2023 22:13:47 GMT
 
 ### Patches
 
--   Add a linter rule to avoid floating promises #6421 (sameera.gajjarapu@microsoft.com)
--   Fix for source-map related errors #6398 (lalimasharda@microsoft.com)
+-   Add a linter rule to avoid floating promises #6421
+-   Fix for source-map related errors #6398
 -   Bump @azure/msal-browser to v3.1.0
 
 ## 2.0.2
@@ -812,15 +820,15 @@ Mon, 07 Aug 2023 18:15:15 GMT
 
 #### Major changes
 
--   Rebase dev onto v3 #5843 (kshabelko@microsoft.com)
--   Drop TSDX in favor of using rollup & jest directly #5895 (thomas.norling@microsoft.com)
+-   Rebase dev onto v3 #5843
+-   Drop TSDX in favor of using rollup & jest directly #5895
 -   Bump @azure/msal-browser to v3.0.0
 
 ### Minor changes
 
--   Add exports to package.json and update type to module #6194 (thomas.norling@microsoft.com)
--   Fix module field in package.json #6190 (thomas.norling@microsoft.com)
--   Switch from enums to object literals to reduce the bundle size #6068 (kshabelko@microsoft.com)
+-   Add exports to package.json and update type to module #6194
+-   Fix module field in package.json #6190
+-   Switch from enums to object literals to reduce the bundle size #6068
 
 ## 1.5.7
 
@@ -880,8 +888,8 @@ Mon, 21 Nov 2022 19:14:45 GMT
 
 ### Patches
 
--   Fix SSR hydration errors #5399 (thomas.norling@microsoft.com)
--   Fix state update on unmounted component #5396 (thomas.norling@microsoft.com)
+-   Fix SSR hydration errors #5399
+-   Fix state update on unmounted component #5396
 
 ## 1.4.10
 
@@ -969,12 +977,12 @@ Mon, 02 May 2022 22:23:33 GMT
 
 ### Minor changes
 
--   Add support for acquiring tokens from the native broker #4531 (thomas.norling@microsoft.com)
+-   Add support for acquiring tokens from the native broker #4531
 -   Bump @azure/msal-browser to v2.24.0
 
 ### Patches
 
--   Ensure MsalProvider doesnt rerender if inProgress or accounts do not change #4713 (janutter@microsoft.com)
+-   Ensure MsalProvider doesnt rerender if inProgress or accounts do not change #4713
 
 ## 1.3.2
 
@@ -982,7 +990,7 @@ Mon, 04 Apr 2022 21:12:41 GMT
 
 ### Patches
 
--   Use React 17 for dev deps #4570 (janutter@microsoft.com)
+-   Use React 17 for dev deps #4570
 -   Bump @azure/msal-browser to v2.23.0
 
 ## 1.3.1
@@ -991,8 +999,8 @@ Mon, 07 Mar 2022 23:28:43 GMT
 
 ### Patches
 
--   Update MsalProvider state values concurrently #4477 (thomas.norling@microsoft.com)
--   Add react 18 as supported peer dependency #4546 (thomas.norling@microsoft.com)
+-   Update MsalProvider state values concurrently #4477
+-   Add react 18 as supported peer dependency #4546
 -   Bump @azure/msal-browser to v2.22.1
 
 ## 1.3.0
@@ -1001,7 +1009,7 @@ Tue, 08 Feb 2022 00:41:07 GMT
 
 ### Minor changes
 
--   useMsalAuthentication hook acquires a token if user is already signed in #4280 (thomas.norling@microsoft.com)
+-   useMsalAuthentication hook acquires a token if user is already signed in #4280
 -   Bump @azure/msal-browser to v2.22.0
 
 ## 1.2.0
@@ -1018,7 +1026,7 @@ Tue, 07 Dec 2021 00:17:01 GMT
 
 ### Patches
 
--   Fix inProgress stuck in startup state #4302 (thomas.norling@microsoft.com)
+-   Fix inProgress stuck in startup state #4302
 -   Bump @azure/msal-browser to v2.20.0
 
 ## 1.1.1
@@ -1027,7 +1035,7 @@ Mon, 01 Nov 2021 23:53:22 GMT
 
 ### Patches
 
--   Support React version 16.8.0+ (thomas.norling@microsoft.com)
+-   Support React version 16.8.0+
 -   Bump @azure/msal-browser to v2.19.0
 
 ## 1.1.0
@@ -1036,12 +1044,12 @@ Mon, 04 Oct 2021 23:12:35 GMT
 
 ### Minor changes
 
--   Update account state when user logs in or out from a different tab or window #3981 (thomas.norling@microsoft.com)
+-   Update account state when user logs in or out from a different tab or window #3981
 -   Bump @azure/msal-browser to v2.18.0
 
 ### Patches
 
--   Export library version #4124 (thomas.norling@microsoft.com)
+-   Export library version #4124
 
 ## 1.0.2
 
@@ -1049,7 +1057,7 @@ Tue, 07 Sep 2021 23:22:24 GMT
 
 ### Patches
 
--   Fix inProgress state bug when returning from a redirect #4013 (thomas.norling@microsoft.com)
+-   Fix inProgress state bug when returning from a redirect #4013
 
 ## 1.0.1
 
@@ -1057,7 +1065,7 @@ Mon, 28 Jun 2021 23:39:48 GMT
 
 ### Patches
 
--   Change accounts context type to AccountInfo[] #3677 (thomas.norling@microsoft.com)
+-   Change accounts context type to AccountInfo[] #3677
 
 ## 1.0.0
 
@@ -1065,7 +1073,7 @@ Thu, 13 May 2021 18:34:08 GMT
 
 ### Patches
 
--   Move MSAL Angular v2 and MSAL React to GA (janutter@microsoft.com)
+-   Move MSAL Angular v2 and MSAL React to GA
 
 ## 1.0.0-beta.3
 
@@ -1073,8 +1081,8 @@ Wed, 12 May 2021 18:35:03 GMT
 
 ### Changes
 
--   Fix extra state update in useAccount hook #3527 (thomas.norling@microsoft.com)
--   Prevent UnauthenticatedTemplate from rendering children while processing redirect response #3552 (thomas.norling@microsoft.com)
+-   Fix extra state update in useAccount hook #3527
+-   Prevent UnauthenticatedTemplate from rendering children while processing redirect response #3552
 
 ## 1.0.0-beta.2
 
@@ -1082,7 +1090,7 @@ Thu, 22 Apr 2021 23:26:08 GMT
 
 ### Changes
 
--   Add .browserslistrc #3471 (thomas.norling@microsoft.com)
+-   Add .browserslistrc #3471
 
 ## 1.0.0-beta.1
 
@@ -1090,7 +1098,7 @@ Wed, 24 Mar 2021 22:55:46 GMT
 
 ### Changes
 
--   Add support for logoutPopup #3044 (thomas.norling@microsoft.com)
+-   Add support for logoutPopup #3044
 
 ## 1.0.0-beta.0
 
@@ -1098,7 +1106,7 @@ Wed, 03 Mar 2021 21:47:05 GMT
 
 ### Changes
 
--   Remove InteractionStatus export (#3048) (thomas.norling@microsoft.com)
+-   Remove InteractionStatus export (#3048)
 
 ## 1.0.0-alpha.5
 
@@ -1106,8 +1114,8 @@ Tue, 09 Feb 2021 01:48:22 GMT
 
 ### Changes
 
--   Check InteractionStatus in Authenticated/UnauthenticatedTemplate (#2996) (thomas.norling@microsoft.com)
--   Fix version.json import errors (#2993) (thomas.norling@microsoft.com)
+-   Check InteractionStatus in Authenticated/UnauthenticatedTemplate (#2996)
+-   Fix version.json import errors (#2993)
 
 ## 1.0.0-alpha.4
 
@@ -1115,9 +1123,9 @@ Tue, 02 Feb 2021 01:56:47 GMT
 
 ### Changes
 
--   Get package version from version.json (#2915) (thomas.norling@microsoft.com)
--   Use interactionStatus and inProgress from msal-browser (#2885) (joarroyo@microsoft.com)
--   Pass SKU and version to msal-browser (#2845) (thomas.norling@microsoft.com)
+-   Get package version from version.json (#2915)
+-   Use interactionStatus and inProgress from msal-browser (#2885)
+-   Pass SKU and version to msal-browser (#2845)
 
 ## 1.0.0-alpha.3
 
@@ -1125,8 +1133,8 @@ Thu, 21 Jan 2021 21:48:01 GMT
 
 ### Changes
 
--   Fix initial state values (#2865) (thomas.norling@microsoft.com)
--   Add missing license files (janutter@microsoft.com)
+-   Fix initial state values (#2865)
+-   Add missing license files
 
 ## 1.0.0-alpha.2
 
@@ -1134,8 +1142,8 @@ Tue, 12 Jan 2021 00:51:26 GMT
 
 ### Changes
 
--   Add logger (#2727) (thomas.norling@microsoft.com)
--   Fix redirect loop when service returns error (#2762) (thomas.norling@microsoft.com)
+-   Add logger (#2727)
+-   Fix redirect loop when service returns error (#2762)
 
 ## 1.0.0-alpha.1
 
@@ -1143,10 +1151,10 @@ Mon, 07 Dec 2020 22:19:03 GMT
 
 ### Changes
 
--   Prevent unnecessary context updates (#2671) (thomas.norling@microsoft.com)
--   Updating TestConstants.ts (prkanher@microsoft.com)
--   Readme Updates (thomas.norling@microsoft.com)
--   Fix Server/Client mismatch when using SSR (#2646) (thomas.norling@microsoft.com)
--   useMsalAuthentication consumes response from login callback (#2610) (thomas.norling@microsoft.com)
--   Update msal-react ssoSilent example (janutter@microsoft.com)
--   Readme updates (#2592) (thomas.norling@microsoft.com)
+-   Prevent unnecessary context updates (#2671)
+-   Updating TestConstants.ts
+-   Readme Updates
+-   Fix Server/Client mismatch when using SSR (#2646)
+-   useMsalAuthentication consumes response from login callback (#2610)
+-   Update msal-react ssoSilent example
+-   Readme updates (#2592)

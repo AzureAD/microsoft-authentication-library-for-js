@@ -46,6 +46,11 @@ const config = {
 
 ## Implement a custom INetworkModule
 
+The fetch implementation rejects HTTP redirects for both GET and POST requests,
+including same-origin redirects. Endpoints must serve requests directly. Preserve
+this policy when customizing the client so requests are not forwarded to a
+redirected destination.
+
 There are two approaches to implementing a custom INetworkModule in this sample.
 
 1. A custom INetworkModule that uses Axios for network requests resides in `HttpClientAxios.ts` and is imported to `app.ts` and `express.ts`. `HttpClientAxios.ts` can be edited to include console.log()'s to see how network traffic is processed. Axios provides basic proxy functionality. This functionality is used in this sample to enable network tracing in Fiddler Everywhere.

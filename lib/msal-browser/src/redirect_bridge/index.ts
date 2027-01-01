@@ -5,6 +5,7 @@
 
 import { parseAuthResponseFromUrl } from "../utils/BrowserUtils.js";
 import * as BrowserUtils from "../utils/BrowserUtils.js";
+import { resolveRedirectStartPage } from "../utils/RedirectStartPage.js";
 import {
     ApiId,
     INTERACTION_TYPE,
@@ -81,6 +82,15 @@ export async function broadcastResponseToMainFrame(
             // sessionStorage access or JSON.parse failed
         }
 
+        let url: string;
+        try {
+            url = resolveRedirectStartPage(
+                navigateToUrl || BrowserUtils.getHomepage()
+            );
+        } catch (error) {
+            BrowserUtils.clearAuthResponseFromUrl(window);
+            throw error;
+        }
         const navigationOptions: NavigationOptions = {
             apiId:
                 interactionType === INTERACTION_TYPE.SIGNOUT
@@ -119,7 +129,6 @@ export async function broadcastResponseToMainFrame(
             }
         }
 
-        const url = navigateToUrl || BrowserUtils.getHomepage();
         // Strip bare trailing "?" (empty query string) to match canonical URL form
         const navigationUrl = url.endsWith("?") ? url.slice(0, -1) : url;
 

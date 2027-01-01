@@ -3,7 +3,7 @@
  * Licensed under the MIT License.
  */
 
-import { Constants } from "@azure/msal-common/browser";
+import { AzureCloudInstance, Constants } from "@azure/msal-common/browser";
 import type { AccountInfo } from "@azure/msal-common/browser";
 import { PublicClientApplication } from "../../src/app/PublicClientApplication.js";
 import { SilentCacheClient } from "../../src/interaction_client/SilentCacheClient.js";
@@ -60,59 +60,177 @@ describe.each([false, true])(
             localStorage.clear();
         });
 
-        it("does not coalesce web requests for different account tenants", async () => {
-            const guestAccount: AccountInfo = {
-                ...account,
-                tenantId: "guest-tenant",
-            };
-            const accounts = reverse
-                ? [guestAccount, account]
-                : [account, guestAccount];
-            let release!: () => void;
-            const pending = new Promise<void>((resolve) => {
-                release = resolve;
-            });
-            let signalStarted!: () => void;
-            const started = new Promise<void>((resolve) => {
-                signalStarted = resolve;
-            });
-            const acquire = jest
-                .spyOn(SilentCacheClient.prototype, "acquireToken")
-                .mockImplementation(async (request) => {
-                    signalStarted();
-                    await pending;
-                    return {
-                        ...result,
-                        account: request.account,
-                        tenantId: request.account.tenantId,
-                        accessToken: `token-${request.account.tenantId}`,
-                    };
+        it.each([
+            ["tenants", { tenantId: "guest-tenant" }],
+            ["environments", { environment: "login.microsoftonline.us" }],
+        ] satisfies Array<[string, Partial<AccountInfo>]>)(
+            "does not coalesce web requests for different account %s",
+            async (_name, difference) => {
+                const guestAccount: AccountInfo = {
+                    ...account,
+                    ...difference,
+                };
+                const accounts = reverse
+                    ? [guestAccount, account]
+                    : [account, guestAccount];
+                let release!: () => void;
+                const pending = new Promise<void>((resolve) => {
+                    release = resolve;
                 });
-            const first = application.acquireTokenSilent({
-                scopes: ["User.Read"],
-                account: accounts[0],
-                correlationId: "first",
-            });
-            await started;
-            const second = application.acquireTokenSilent({
-                scopes: ["User.Read"],
-                account: accounts[1],
-                correlationId: "second",
-            });
-            release();
-            const results = await Promise.all([first, second]);
+                let signalStarted!: () => void;
+                const started = new Promise<void>((resolve) => {
+                    signalStarted = resolve;
+                });
+                const acquire = jest
+                    .spyOn(SilentCacheClient.prototype, "acquireToken")
+                    .mockImplementation(async (request) => {
+                        signalStarted();
+                        await pending;
+                        return {
+                            ...result,
+                            account: request.account,
+                            tenantId: request.account.tenantId,
+                            accessToken: `token-${request.account.tenantId}-${request.account.environment}`,
+                        };
+                    });
+                const first = application.acquireTokenSilent({
+                    scopes: ["User.Read"],
+                    account: accounts[0],
+                    correlationId: "first",
+                });
+                await started;
+                const second = application.acquireTokenSilent({
+                    scopes: ["User.Read"],
+                    account: accounts[1],
+                    correlationId: "second",
+                });
+                release();
+                const results = await Promise.all([first, second]);
 
-            expect(acquire).toHaveBeenCalledTimes(2);
-            expect(results.map((value) => value.accessToken)).toEqual(
-                accounts.map((value) => `token-${value.tenantId}`)
-            );
-            expect(results.map((value) => value.tenantId)).toEqual(
-                accounts.map((value) => value.tenantId)
-            );
-            expect(results.map((value) => value.account)).toEqual(accounts);
-        });
+                expect(acquire).toHaveBeenCalledTimes(2);
+                expect(results.map((value) => value.accessToken)).toEqual(
+                    accounts.map(
+                        (value) =>
+                            `token-${value.tenantId}-${value.environment}`
+                    )
+                );
+                expect(results.map((value) => value.tenantId)).toEqual(
+                    accounts.map((value) => value.tenantId)
+                );
+                expect(results.map((value) => value.account)).toEqual(accounts);
+            }
+        );
 
         it.each([
+            [
+                "cloud tenant",
+                {
+                    azureCloudOptions: {
+                        azureCloudInstance: AzureCloudInstance.AzurePublic,
+                        tenant: "tenant-a",
+                    },
+                },
+                {
+                    azureCloudOptions: {
+                        azureCloudInstance: AzureCloudInstance.AzurePublic,
+                        tenant: "tenant-b",
+                    },
+                },
+                false,
+            ],
+            [
+                "cloud instance",
+                {
+                    azureCloudOptions: {
+                        azureCloudInstance: AzureCloudInstance.AzurePublic,
+                    },
+                },
+                {
+                    azureCloudOptions: {
+                        azureCloudInstance:
+                            AzureCloudInstance.AzureUsGovernment,
+                    },
+                },
+                false,
+            ],
+            [
+                "PoP key",
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    popKid: "key-a",
+                },
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    popKid: "key-b",
+                },
+                false,
+            ],
+            [
+                "PoP proof nonce",
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrNonce: "nonce-a",
+                },
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrNonce: "nonce-b",
+                },
+                false,
+            ],
+            [
+                "PoP proof algorithm",
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrOptions: { header: { alg: "RS256" } },
+                },
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrOptions: { header: { alg: "PS256" } },
+                },
+                false,
+            ],
+            [
+                "PoP proof type",
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrOptions: { header: { typ: "pop" } },
+                },
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrOptions: { header: { typ: "JWT" } },
+                },
+                false,
+            ],
+            [
+                "equivalent PoP proof options",
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrNonce: "nonce",
+                    shrOptions: { header: { alg: "RS256", typ: "pop" } },
+                },
+                {
+                    authenticationScheme: Constants.AuthenticationScheme.POP,
+                    shrNonce: "nonce",
+                    shrOptions: { header: { typ: "pop", alg: "RS256" } },
+                },
+                true,
+            ],
+            [
+                "identical cloud options",
+                {
+                    azureCloudOptions: {
+                        azureCloudInstance: AzureCloudInstance.AzurePublic,
+                        tenant: "tenant-a",
+                    },
+                },
+                {
+                    azureCloudOptions: {
+                        tenant: "tenant-a",
+                        azureCloudInstance: AzureCloudInstance.AzurePublic,
+                    },
+                },
+                true,
+            ],
             ["force refresh", {}, { forceRefresh: true }, false],
             [
                 "cache lookup policy",

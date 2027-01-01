@@ -13,6 +13,12 @@ class PuppeteerEnvironment extends NodeEnvironment {
             headless: process.env.HEADLESS !== "false",
             timeout: 60000,
         };
+        if (process.platform === "win32") {
+            // Renderer reuse can restore stale sessionStorage after redirects.
+            launchOptions.args = [
+                "--disable-features=TransientKeepAlivePolicy",
+            ];
+        }
 
         // connect to puppeteer
         this.global.__BROWSER__ = await puppeteer.launch(launchOptions);

@@ -145,13 +145,19 @@ Scopes can be specified for a resource in the following ways:
 Other things to note regarding the `protectedResourceMap`:
 
 * **Wildcards**: `protectedResourceMap` supports using `*` for wildcards. When using wildcards, if multiple matching entries are found in the `protectedResourceMap`, the first match found will be used (based on the order of the `protectedResourceMap`). 
-* **Relative paths**: If there are relative resource paths in your application, you may need to provide the relative path in the `protectedResourceMap`. This also applies to issues that may arise with ngx-translate. Be aware that the relative path in your `protectedResourceMap` may or may not need a leading slash depending on your app, and may need to try both.
+* **Relative paths**: If there are relative resource paths in your application, you may need to provide the relative path in the `protectedResourceMap`. This also applies when configuring ngx-translate. Be aware that the relative path in your `protectedResourceMap` may or may not need a leading slash depending on your app, and may need to try both.
+
+Resource keys and outgoing request URLs are resolved against the document base URL before matching. The application base path and `index.html` are not removed. A single trailing slash on the parsed pathname is ignored for matching.
+
+The request URL used for matching includes query parameters supplied through Angular `HttpClient`'s `params` option. Place query-specific `null` exclusions before broader protected entries.
+
+In both matching modes, the URL scheme and port must match. Default ports are normalized by the URL parser, so an explicit HTTPS port of `443` is equivalent to an omitted port. Port comparison is independent of hostname wildcard matching. Strict matching compares hostname patterns separately; legacy matching retains full-host patterns, including explicit ports. Configure explicit resource hosts and the intended path patterns.
 
 ### Strict Matching (`strictMatching`)
 
 In msal-angular v5, URL component pattern matching for `protectedResourceMap` entries uses strict matching semantics by default. The `strictMatching` field on `MsalInterceptorConfiguration` controls this behaviour.
 
-> **⚠️ Important:** If your application sets `protectedResourceMap` keys dynamically (e.g. from environment files, `APP_INITIALIZER`, or JSON configuration) and those keys are base URLs without sub-paths or wildcards, strict matching can silently prevent the `Authorization` header from being attached, resulting in **401 errors with no build-time error and no per-request warning — only a one-time initialization warning if `strictMatching` is left unconfigured**. See [Troubleshooting strict matching](#troubleshooting-strict-matching) below.
+> **⚠️ Important:** If your application sets `protectedResourceMap` keys dynamically (e.g. from environment files, `APP_INITIALIZER`, or JSON configuration), ensure they contain the intended exact paths or wildcard patterns. With strict matching, a bare base URL matches only the root path. Requests to other paths will not receive an `Authorization` header and may return **401 Unauthorized**. A one-time initialization warning is emitted if `strictMatching` is left unconfigured. See [Checking strict matching](#checking-strict-matching) below.
 
 #### What strict matching changes
 
@@ -167,11 +173,11 @@ With strict matching (the v5 default):
 - A pattern like `*.contoso.com` matches `app.contoso.com` but **not** `a.b.contoso.com` (wildcard cannot span dot separators).
 - A pattern like `https://graph.microsoft.com/v1.0/me` matches only that exact URL.
 
-#### Common failure patterns
+#### Configuration examples
 
-The following `protectedResourceMap` key patterns work under legacy matching but silently fail with strict matching:
+The following examples show how `protectedResourceMap` key patterns are evaluated with strict matching:
 
-| Key pattern | Outgoing request URL | Result under strict matching | Fix |
+| Key pattern | Outgoing request URL | Result under strict matching | Recommended pattern |
 |---|---|---|---|
 | `https://api.example.com` | `https://api.example.com/v1/users` | ❌ No match — key resolves to path `/`, request has path `/v1/users` | `https://api.example.com/*` |
 | `https://api.example.com/` | `https://api.example.com/v1/users` | ❌ No match — trailing slash anchors the pattern to exactly `/` | `https://api.example.com/*` |
@@ -236,22 +242,22 @@ If the environment value is a bare base URL and you need to match sub-paths, app
   protectedResourceMap.set(`${environment.apiConfig.uri}/*`, environment.apiConfig.scopes);
 ```
 
-For truly **dynamic** configurations where the key shape is unknown at build time (e.g. `APP_INITIALIZER`, JSON loaded via `fetch`, or `platformBrowserDynamic`), set `strictMatching: false` as a temporary safe default. See [Fix options → Option B](#fix-options) below for a code example.
+For truly **dynamic** configurations where the key shape is unknown at build time (e.g. `APP_INITIALIZER`, JSON loaded via `fetch`, or `platformBrowserDynamic`), validate the resource host and intended path scope when loading the configuration. Keep strict matching enabled and migrate bare base URLs to explicit path patterns. See [Configuration options → Option B](#configuration-options) below.
 
-#### Troubleshooting strict matching
+#### Checking strict matching
 
-##### Symptoms
+##### Request behavior
 
 - API requests return **401 Unauthorized** after upgrading to `@azure/msal-angular` v5 (or between v5 minor versions such as 5.0.x → 5.1.x).
 - The `Authorization: Bearer <token>` header is **missing** from outgoing HTTP requests.
-- No build-time or runtime errors are reported — the failure is **silent**.
-- The issue may only appear in certain environments (e.g. staging/production) where the API base URL differs from development.
+- Requests without a matching resource pattern are forwarded without an `Authorization` header.
+- Matching may differ between environments (e.g. staging/production) where the API base URL differs from development.
 
-##### Fix options
+##### Configuration options
 
 **Option A: Update keys to work with strict matching (recommended)**
 
-Update your `protectedResourceMap` keys to use exact paths or wildcards that match under strict matching rules. This is the preferred approach because strict matching is safer and more predictable:
+Update your `protectedResourceMap` keys to use exact paths or wildcards that match under strict matching rules. This makes the intended matching behavior explicit and predictable:
 
 ```javascript
 {
@@ -266,27 +272,25 @@ Update your `protectedResourceMap` keys to use exact paths or wildcards that mat
 }
 ```
 
-**Option B: Set `strictMatching: false` (fallback for dynamic configurations)**
+**Option B: Validate dynamic configurations**
 
-If your `protectedResourceMap` keys are loaded dynamically at runtime (e.g. from `APP_INITIALIZER`, JSON config, or `platformBrowserDynamic`) and you cannot guarantee they contain exact paths or wildcards, set `strictMatching: false` as a temporary safe default:
+If your `protectedResourceMap` keys are loaded dynamically at runtime (e.g. from `APP_INITIALIZER`, JSON config, or `platformBrowserDynamic`), validate that the configured URLs identify the intended resources. If a validated URL is a bare API base URL and all its sub-paths should receive tokens, append `/*`:
 
 ```javascript
 {
     interactionType: InteractionType.Redirect,
     protectedResourceMap: new Map([
-        [config.apiUri, config.apiScopes]
+        [`${config.apiUri.replace(/\/$/, "")}/*`, config.apiScopes]
     ]),
-    // Dynamic keys may be base URLs without wildcards.
-    // Remove once keys are migrated to exact paths or wildcard patterns.
-    strictMatching: false
+    strictMatching: true
 }
 ```
 
-> **Note:** Legacy matching (`strictMatching: false`) is provided for backwards compatibility and may be removed in a future major version.
+Do not append wildcards to arbitrary URLs or use `strictMatching: false` as a substitute for validating configured URLs. Legacy matching retains permissive pattern semantics and is provided only for backwards compatibility.
 
 ##### Runtime warning
 
-`MsalInterceptor` emits a **one-time runtime warning** via the MSAL logger during initialization when `strictMatching` is not explicitly configured. If you see this warning, follow the fix options above.
+`MsalInterceptor` emits a **one-time runtime warning** via the MSAL logger during initialization when `strictMatching` is not explicitly configured. If you see this warning, review the configuration options above.
 
 ### Optional authRequest
 

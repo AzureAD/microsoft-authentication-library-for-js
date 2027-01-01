@@ -8,6 +8,8 @@ The `redirectStartPage` request option selects the page to return to after `logi
 
 Validate destinations before passing them to MSAL; MSAL does not enforce your application's destination allow-list. For return navigation within your app, resolve relative URLs against a trusted application origin and require the `https:` protocol. Allow `http:` only for local development on localhost or loopback addresses, such as `127.0.0.1` or `[::1]`. In either case, require the resolved URL's origin to match your application's origin; checking the protocol alone does not prevent navigation to another website. If validation fails, use a fixed, application-controlled page instead.
 
+MSAL accepts `redirectStartPage` destinations that resolve to HTTP or HTTPS, including root-relative paths. Applications remain responsible for choosing trusted origins.
+
 ## Writing your own implemenation
 
 The interface contains 2 methods:

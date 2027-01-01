@@ -70,7 +70,7 @@ export class MsalInterceptor implements HttpInterceptor {
     }
 
     this.authService.getLogger().verbose("MSAL Interceptor activated", "");
-    const scopes = this.getScopesForEndpoint(req.url, req.method);
+    const scopes = this.getScopesForEndpoint(req.urlWithParams, req.method);
 
     // If no scopes for endpoint, does not acquire token
     if (!scopes || scopes.length === 0) {
@@ -241,16 +241,13 @@ export class MsalInterceptor implements HttpInterceptor {
       .getLogger()
       .verbose("Interceptor - getting scopes for endpoint", "");
 
-    // Ensures endpoints and protected resources compared are normalized
-    const normalizedEndpoint = this.location.normalize(endpoint);
-
     const protectedResourcesArray = Array.from(
       this.msalInterceptorConfig.protectedResourceMap.keys()
     );
 
     const matchingProtectedResources = this.matchResourcesToEndpoint(
       protectedResourcesArray,
-      normalizedEndpoint
+      endpoint
     );
 
     if (matchingProtectedResources.length > 0) {
@@ -277,10 +274,8 @@ export class MsalInterceptor implements HttpInterceptor {
     const matchingResources: Array<string> = [];
 
     protectedResourcesEndpoints.forEach((key) => {
-      const normalizedKey = this.location.normalize(key);
-
       // Get url components
-      const absoluteKey = this.getAbsoluteUrl(normalizedKey);
+      const absoluteKey = this.getAbsoluteUrl(key);
       const keyComponents = new URL(absoluteKey);
       const absoluteEndpoint = this.getAbsoluteUrl(endpoint);
       const endpointComponents = new URL(absoluteEndpoint);
@@ -303,10 +298,22 @@ export class MsalInterceptor implements HttpInterceptor {
     keyComponents: URL,
     endpointComponents: URL
   ): boolean {
-    // URL properties from https://developer.mozilla.org/en-US/docs/Web/API/URL
+    if (
+      keyComponents.protocol !== endpointComponents.protocol ||
+      keyComponents.port !== endpointComponents.port ||
+      !endpointComponents.hostname ||
+      /^\.|\.\./.test(endpointComponents.hostname)
+    ) {
+      return false;
+    }
+
+    const useStrictMatching =
+      this.msalInterceptorConfig.strictMatching !== false;
+
+    // Legacy matching retains full-host patterns, including explicit ports.
     const urlProperties = [
       "protocol",
-      "host",
+      useStrictMatching ? "hostname" : "host",
       "pathname",
       "search",
       "hash",
@@ -318,18 +325,26 @@ export class MsalInterceptor implements HttpInterceptor {
       "protocol" | "host" | "path" | "search" | "hash"
     > = {
       protocol: "protocol",
+      hostname: "host",
       host: "host",
       pathname: "path",
       search: "search",
       hash: "hash",
     };
 
-    const useStrictMatching =
-      this.msalInterceptorConfig.strictMatching !== false;
-
     for (const property of urlProperties) {
-      if (keyComponents[property]) {
-        const decodedInput = decodeURIComponent(keyComponents[property]);
+      // Normalize paths only after resolving URLs, without stripping the app base.
+      const keyComponent =
+        property === "pathname"
+          ? Location.stripTrailingSlash(keyComponents[property]) || "/"
+          : keyComponents[property];
+      const endpointComponent =
+        property === "pathname"
+          ? Location.stripTrailingSlash(endpointComponents[property]) || "/"
+          : endpointComponents[property];
+
+      if (keyComponent) {
+        const decodedInput = decodeURIComponent(keyComponent);
         if (useStrictMatching) {
           /*
            * Strict matching (v5 default): anchored patterns, metacharacters
@@ -337,17 +352,13 @@ export class MsalInterceptor implements HttpInterceptor {
            */
           const component = componentMap[property];
           if (
-            !this.matchPatternStrict(
-              decodedInput,
-              endpointComponents[property],
-              component
-            )
+            !this.matchPatternStrict(decodedInput, endpointComponent, component)
           ) {
             return false;
           }
         } else {
           // Legacy matching: preserved for backwards compatibility with v4.
-          if (!this.matchPattern(decodedInput, endpointComponents[property])) {
+          if (!this.matchPattern(decodedInput, endpointComponent)) {
             return false;
           }
         }
@@ -473,8 +484,8 @@ export class MsalInterceptor implements HttpInterceptor {
    * - All regex metacharacters (including `.` and `?`) are treated as literals.
    * - The generated regex is anchored with `^` and `$` (full-string match).
    * - `*` wildcard behaviour depends on the URL component:
-   *   - `host`: `*` maps to `[^.]*` — matches any characters that do NOT
-   *     include `.`, so wildcards stay within a single DNS label.
+   *   - `host`: `*` maps to `[^.:]*` so wildcards stay within a single DNS
+   *     label and cannot include a port.
    *   - All other components: `*` matches any characters.
    *
    * @param pattern - The protectedResourceMap key pattern.
@@ -492,7 +503,7 @@ export class MsalInterceptor implements HttpInterceptor {
 
     // Step 2: Replace escaped wildcards with component-aware regex equivalents.
     if (component === "host") {
-      regexBody = regexBody.replace(/\\\*/g, "[^.]*");
+      regexBody = regexBody.replace(/\\\*/g, "[^.:]*");
     } else {
       // Path, protocol, search, hash: `*` matches any characters.
       regexBody = regexBody.replace(/\\\*/g, ".*");

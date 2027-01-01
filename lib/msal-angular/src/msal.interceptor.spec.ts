@@ -1,5 +1,5 @@
-import { TestBed } from "@angular/core/testing";
-import { Location } from "@angular/common";
+import { TestBed, fakeAsync, flushMicrotasks } from "@angular/core/testing";
+import { APP_BASE_HREF, DOCUMENT, Location } from "@angular/common";
 import {
   HTTP_INTERCEPTORS,
   HttpClient,
@@ -1261,7 +1261,8 @@ function MSALStrictInterceptorFactory(
 
 function initializeMsalStrict(
   resourceMap: Map<string, Array<string | ProtectedResourceScopes> | null>,
-  strict?: boolean
+  strict?: boolean,
+  baseHref?: string
 ) {
   TestBed.resetTestingModule();
   TestBed.configureTestingModule({
@@ -1282,6 +1283,9 @@ function initializeMsalStrict(
         multi: true,
       },
       Location,
+      ...(baseHref === undefined
+        ? []
+        : [{ provide: APP_BASE_HREF, useValue: baseHref }]),
       provideHttpClient(withInterceptorsFromDi()),
       provideHttpClientTesting(),
       provideRouter([]),
@@ -1297,6 +1301,209 @@ function initializeMsalStrict(
 // ---------------------------------------------------------------------------
 // matchPatternStrict direct unit tests (exercising the private helper via cast)
 // ---------------------------------------------------------------------------
+describe("MsalInterceptor URL resolution", () => {
+  let base: HTMLBaseElement;
+  let originalBaseHref: string | null;
+  let createdBase: boolean;
+  let acquireTokenSpy: jasmine.Spy;
+
+  beforeEach(() => {
+    const existingBase = document.querySelector("base");
+    createdBase = existingBase === null;
+    base = existingBase ?? document.createElement("base");
+    originalBaseHref = base.getAttribute("href");
+    base.href = `${window.location.origin}/app/`;
+    if (createdBase) {
+      document.head.prepend(base);
+    }
+    spyOn(PublicClientApplication.prototype, "initialize").and.callFake(() =>
+      Promise.resolve()
+    );
+    acquireTokenSpy = spyOn(
+      PublicClientApplication.prototype,
+      "acquireTokenSilent"
+    ).and.callFake(() =>
+      Promise.resolve({
+        authority: "https://login.microsoftonline.com/common",
+        uniqueId: sampleAccountInfo.localAccountId,
+        tenantId: sampleAccountInfo.tenantId,
+        scopes: ["api.scope"],
+        account: sampleAccountInfo,
+        idToken: "",
+        idTokenClaims: {},
+        accessToken: "test-token",
+        fromCache: true,
+        expiresOn: new Date(),
+        tokenType: "Bearer",
+        correlationId: "test-correlation-id",
+      })
+    );
+    spyOn(
+      PublicClientApplication.prototype,
+      "getActiveAccount"
+    ).and.returnValue(sampleAccountInfo);
+  });
+
+  afterEach(() => {
+    if (createdBase) {
+      base.remove();
+    } else if (originalBaseHref === null) {
+      base.removeAttribute("href");
+    } else {
+      base.setAttribute("href", originalBaseHref);
+    }
+    httpMock.verify();
+  });
+
+  [true, false].forEach((strict) => {
+    describe(`strictMatching: ${strict}`, () => {
+      [
+        {
+          key: "https://graph.microsoft.com/v1.0/*",
+          url: "/app//graph.microsoft.com/v1.0/me",
+        },
+        {
+          key: "https://graph.microsoft.com/v1.0/*",
+          url: "/app/\\graph.microsoft.com/v1.0/me",
+        },
+        { key: "/app/api/*", url: "/api/other" },
+        ...(strict ? [{ key: "/app", url: "/app/index.html" }] : []),
+        {
+          key: "https://api.contoso.*/*",
+          url: "https://api.contoso.example:8443/v1/items",
+        },
+        {
+          key: "https://service.contoso.example*",
+          url: "https://service.contoso.example:8443/",
+        },
+        {
+          key: "https://api.contoso.example:8443/*",
+          url: "https://api.contoso.example.extra.example:8443/v1/items",
+        },
+        {
+          key: "https://*.contoso.example/api/*",
+          url: "https://.contoso.example/api/me",
+        },
+      ].forEach(({ key, url }) => {
+        it(`does not acquire or attach a token for ${url} using ${key}`, fakeAsync(() => {
+          initializeMsalStrict(
+            new Map([[key, ["api.scope"]]]),
+            strict,
+            "/app/"
+          );
+
+          httpClient.get(url).subscribe();
+          flushMicrotasks();
+
+          const request = httpMock.expectOne(url);
+          expect(request.request.headers.has("Authorization")).toBe(false);
+          expect(acquireTokenSpy).not.toHaveBeenCalled();
+          request.flush({});
+        }));
+      });
+
+      [
+        { key: "/app/api/*", url: "/app/api/me" },
+        { key: "/app/api/*", url: "api/me" },
+        { key: "/app/api/me/", url: "/app/api/me" },
+        { key: "/app/api/me", url: "/app/api/me/" },
+        {
+          key: "https://*.contoso.example/api/*",
+          url: "https://service.contoso.example/api/me",
+        },
+        {
+          key: "https://api.contoso.example:443/api/*",
+          url: "https://api.contoso.example/api/me",
+        },
+        {
+          key: "https://api.contoso.example:8443/api/*",
+          url: "https://api.contoso.example:8443/api/me",
+        },
+        {
+          key: "https://*.contoso.example:8443/api/*",
+          url: "https://service.contoso.example:8443/api/me",
+        },
+      ].forEach(({ key, url }) => {
+        it(`acquires and attaches a token for ${url} using ${key}`, fakeAsync(() => {
+          initializeMsalStrict(
+            new Map([[key, ["api.scope"]]]),
+            strict,
+            "/app/"
+          );
+          expect(TestBed.inject(DOCUMENT).baseURI).toBe(base.href);
+
+          httpClient.get(url).subscribe();
+          flushMicrotasks();
+
+          const request = httpMock.expectOne(url);
+          expect(request.request.headers.get("Authorization")).toBe(
+            "Bearer test-token"
+          );
+          expect(acquireTokenSpy).toHaveBeenCalledOnceWith({
+            account: sampleAccountInfo,
+            scopes: ["api.scope"],
+          });
+          request.flush({});
+        }));
+      });
+
+      it("honors query exclusions for HttpClient params without acquiring a token", () => {
+        initializeMsalStrict(
+          new Map([
+            ["https://api.contoso.example/proxy?public=true", null],
+            ["https://api.contoso.example/*", ["api.scope"]],
+          ]),
+          strict,
+          "/app/"
+        );
+
+        httpClient
+          .get("https://api.contoso.example/proxy", {
+            params: { public: "true" },
+          })
+          .subscribe();
+
+        const request = httpMock.expectOne(
+          "https://api.contoso.example/proxy?public=true"
+        );
+        expect(request.request.headers.has("Authorization")).toBe(false);
+        expect(acquireTokenSpy).not.toHaveBeenCalled();
+        request.flush({});
+      });
+
+      it("attaches a token when HttpClient params do not match an exclusion", fakeAsync(() => {
+        initializeMsalStrict(
+          new Map([
+            ["https://api.contoso.example/proxy?public=true", null],
+            ["https://api.contoso.example/*", ["api.scope"]],
+          ]),
+          strict,
+          "/app/"
+        );
+
+        httpClient
+          .get("https://api.contoso.example/proxy", {
+            params: { public: "false" },
+          })
+          .subscribe();
+        flushMicrotasks();
+
+        const request = httpMock.expectOne(
+          "https://api.contoso.example/proxy?public=false"
+        );
+        expect(request.request.headers.get("Authorization")).toBe(
+          "Bearer test-token"
+        );
+        expect(acquireTokenSpy).toHaveBeenCalledOnceWith({
+          account: sampleAccountInfo,
+          scopes: ["api.scope"],
+        });
+        request.flush({});
+      }));
+    });
+  });
+});
+
 describe("matchPatternStrict unit tests", () => {
   // Access the private method via cast for direct unit testing.
   let match: (

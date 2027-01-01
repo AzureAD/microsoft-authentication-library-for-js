@@ -4,6 +4,7 @@
  */
 
 import {
+    ClaimsUtils,
     Constants,
     ScopeSet,
     getRequestThumbprint,
@@ -80,6 +81,8 @@ export function prepareWebSilentRequest({
     correlationId,
     config,
 }: SilentRequestPreparationInput): PreparedSilentRequest {
+    const isPopRequest =
+        request.authenticationScheme === Constants.AuthenticationScheme.POP;
     const thumbprint = getRequestThumbprint(
         config.auth.clientId,
         {
@@ -94,6 +97,18 @@ export function prepareWebSilentRequest({
         key: JSON.stringify({
             ...thumbprint,
             accountTenantId: account.tenantId,
+            accountEnvironment: account.environment,
+            azureCloudInstance: request.azureCloudOptions?.azureCloudInstance,
+            cloudTenantId: request.azureCloudOptions?.tenant,
+            shrNonce: isPopRequest ? request.shrNonce : undefined,
+            // Only alg and typ are consumed from caller-supplied SHR headers.
+            shrOptions: isPopRequest
+                ? {
+                      alg: request.shrOptions?.header?.alg,
+                      typ: request.shrOptions?.header?.typ || "pop",
+                  }
+                : undefined,
+            skipBrokerClaims: ClaimsUtils.shouldSkipBrokerClaims(request),
             forceRefresh: !!request.forceRefresh,
             cacheLookupPolicy:
                 request.cacheLookupPolicy ?? CacheLookupPolicy.Default,

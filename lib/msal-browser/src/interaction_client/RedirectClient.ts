@@ -5,7 +5,6 @@
 
 import {
     AuthorizationCodeClient,
-    UrlString,
     AuthError,
     ServerTelemetryManager,
     AuthorizeResponse,
@@ -39,6 +38,7 @@ import {
     TemporaryCacheKeys,
 } from "../utils/BrowserConstants.js";
 import * as BrowserUtils from "../utils/BrowserUtils.js";
+import { resolveRedirectStartPage } from "../utils/RedirectStartPage.js";
 import { shouldUseEar } from "../utils/BrowserDetection.js";
 import { EndSessionRequest } from "../request/EndSessionRequest.js";
 import { EventType } from "../event/EventType.js";
@@ -169,8 +169,9 @@ export class RedirectClient extends StandardInteractionClient {
             }
         };
 
-        const redirectStartPage = this.getRedirectStartPage(
-            request.redirectStartPage
+        const redirectStartPage = resolveRedirectStartPage(
+            request.redirectStartPage || window.location.href,
+            this.correlationId
         );
         this.logger.verbosePii(
             `Redirect start page: '${redirectStartPage}'`,
@@ -531,12 +532,19 @@ export class RedirectClient extends StandardInteractionClient {
             }
 
             // If navigateToLoginRequestUrl is true, get the url where the redirect request was initiated
-            const loginRequestUrl =
+            const cachedStartPage =
                 this.browserStorage.getTemporaryCache(
                     TemporaryCacheKeys.ORIGIN_URI,
                     this.correlationId,
                     true
                 ) || "";
+            const loginRequestUrl =
+                navigateToLoginRequestUrl && cachedStartPage
+                    ? resolveRedirectStartPage(
+                          cachedStartPage,
+                          this.correlationId
+                      )
+                    : "";
             const loginRequestUrlNormalized =
                 UrlUtils.normalizeUrlForComparison(
                     loginRequestUrl,
@@ -1075,25 +1083,5 @@ export class RedirectClient extends StandardInteractionClient {
             this.correlationId,
             InteractionType.Redirect
         );
-    }
-
-    /**
-     * Use to get the redirectStartPage either from request or use current window
-     * @param requestStartPage
-     */
-    protected getRedirectStartPage(requestStartPage?: string): string {
-        const redirectStartPage = requestStartPage || window.location.href;
-        const absoluteRedirectStartPage = UrlString.getAbsoluteUrl(
-            redirectStartPage,
-            BrowserUtils.getCurrentUri(),
-            this.correlationId
-        );
-        // Sanity check the URL before it is cached so we never persist a malformed value (e.g. the literal string "null")
-        UrlUtils.validateUrl(
-            absoluteRedirectStartPage,
-            this.logger,
-            this.correlationId
-        );
-        return absoluteRedirectStartPage;
     }
 }
