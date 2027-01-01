@@ -46,6 +46,7 @@ export class HttpClientFetch implements INetworkModule {
 
         const response = await fetch(url, {
             method: HttpMethod.GET,
+            redirect: "error",
             headers: options && options.headers,
             signal: controller.signal,
         });
@@ -74,6 +75,7 @@ export class HttpClientFetch implements INetworkModule {
     ): Promise<NetworkResponse<T>> {
         const response = await fetch(url, {
             method: HttpMethod.POST,
+            redirect: "error",
             body: (options && options.body) || "",
             headers: options && options.headers,
         });

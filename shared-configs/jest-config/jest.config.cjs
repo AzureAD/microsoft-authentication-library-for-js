@@ -4,9 +4,11 @@
  */
 
 const path = require("path");
+const { createDefaultPreset } = require("ts-jest");
+const tsJestOptions = require("./ts-jest-options.cjs");
 
 module.exports = {
-    preset: "ts-jest",
+    ...createDefaultPreset(tsJestOptions),
     resolver: "ts-jest-resolver",
     reporters: ['default', 'jest-junit'],
     testEnvironment: "jsdom",

@@ -98,6 +98,14 @@ const msalInstance = new PublicClientApplication(msalConfig);
 | `disableInternalRetries` | A flag that disables MSALJS's built-in retry policies, allowing the app developer to specify their own retry policy. Currently, only Managed Identity flows have a retry policy. | boolean                              | boolean `false`                                                                                                                      |
 | `protocolMode`           | Enum representing the protocol mode to use. If `"AAD"`, will function on the AAD v2 endpoints; if `"OIDC"`, will function on OIDC-compliant endpoints.                           | string                               | `"AAD"`                                                                                                                              |
 
+The default HTTP client rejects HTTP redirects for both GET and POST requests,
+including same-origin redirects. Redirect failures use the existing network-error
+handling; no follow-up request is sent. Configure endpoints and reverse proxies to
+serve requests directly rather than relying on redirects. This applies to
+MSAL's HTTP requests, not browser navigation during interactive sign-in.
+Applications supplying a custom `system.networkClient` are responsible for
+ensuring that their implementation does not forward credentials through redirects.
+
 #### Logger Config Options
 
 | Option              | Description                                                             | Format                                                                                      | Default Value        |

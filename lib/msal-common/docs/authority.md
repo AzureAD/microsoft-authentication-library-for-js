@@ -28,13 +28,17 @@ The authority URL guides MSAL where to look for the 3 endpoints that are require
 
 When MSAL retrieves the OpenID configuration document from the network, it validates the `issuer` field returned by the IdP against the configured authority, per the [OpenID Connect Discovery 1.0 spec](https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderConfigurationValidation). This protects against accepting metadata from a malicious or misconfigured service that hosts an OpenID configuration document under an unrelated domain. The issuer is accepted when its scheme and host (and port) match the configured authority, or &mdash; for Microsoft cloud authorities &mdash; when it is HTTPS and its host is a known Microsoft authority host (including regional variants and `{tenant}.ciamlogin.com` patterns).
 
-If the issuer does not satisfy these conditions, MSAL throws a `ClientConfigurationError` with error code `issuer_validation_failed` and the authentication flow is aborted. This validation is applied only to OpenID configuration documents fetched from the network &mdash; cached, hardcoded, and config-supplied metadata are not re-validated.
+If the issuer does not satisfy these conditions, MSAL throws a `ClientConfigurationError` with error code `issuer_validation_failed` and the authentication flow is aborted. This issuer check applies only to OpenID configuration documents fetched from the network.
 
 > Warning: An IdP whose `issuer` does not satisfy the conditions above will fail discovery. If you are using a non-Microsoft OIDC provider whose issuer does not exactly match the authority host you configured, ensure the authority you pass to MSAL has the same scheme and host as the value the IdP returns in its discovery document.
 
 ### Discovery trust model
 
-For network discovery, MSAL derives the discovery URL from the configured or per-request authority after authority and alias resolution. The returned `issuer` identifies the authorization server; it does not select a new discovery location. MSAL uses protocol endpoints such as `authorization_endpoint` and `token_endpoint` advertised in the discovery document.
+For network discovery, MSAL derives the discovery URL from the configured or per-request authority after authority and alias resolution. The returned `issuer` identifies the authorization server; it does not select a new discovery location. MSAL uses the protocol endpoints advertised in the discovery document.
+
+Separately from issuer validation, MSAL requires the advertised authorization, token, and JWKS endpoints, plus the logout endpoint when supplied, to be valid absolute HTTPS URLs without fragments. Endpoint hosts may differ from the issuer or authority host; HTTPS URL validation does not authorize those hosts.
+
+MSAL treats cached network metadata with invalid endpoints as a cache miss and fetches fresh metadata. If the fresh endpoints fail validation, discovery fails with `openid_config_error` and MSAL does not use or cache them. This endpoint policy does not apply to hardcoded or configuration-supplied metadata.
 
 Issuer validation checks whether the returned issuer satisfies MSAL's acceptance rules. It complements, rather than replaces, trust in the metadata source: accepting an issuer does not by itself establish trust in an independently supplied discovery document. Applications must use trusted authority and metadata configuration, including `knownAuthorities`, `cloudDiscoveryMetadata`, and `authorityMetadata`, and preserve HTTPS server certificate validation when using a custom network client.
 

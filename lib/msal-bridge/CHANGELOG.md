@@ -10,7 +10,7 @@ Tue, 22 Dec 2026 17:41:38 GMT
 
 ### Patches
 
-- Promote MSAL Bridge from beta to the mainline 1.0.0 release
+- Promote MSAL Bridge from beta to the mainline 1.0.0 release (sameera.gajjarapu@microsoft.com)
 
 ## 1.0.0-beta.1
 

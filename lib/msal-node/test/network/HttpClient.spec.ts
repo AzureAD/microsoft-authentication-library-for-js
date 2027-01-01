@@ -4,6 +4,8 @@
  */
 
 import { HttpClient } from "../../src/network/HttpClient.js";
+import { createServer } from "http";
+import { once } from "events";
 import {
     AuthError,
     ClientAuthErrorCodes,
@@ -13,6 +15,7 @@ import {
 } from "@azure/msal-common";
 
 // Mock fetch globally
+const nativeFetch = global.fetch;
 global.fetch = jest.fn();
 
 const url: string = "https://www.url.com";
@@ -99,6 +102,7 @@ describe("HttpClient", () => {
 
             expect(mockFetch).toHaveBeenCalledWith(url, {
                 method: "GET",
+                redirect: "error",
                 headers: new Headers(),
                 signal: expect.any(AbortSignal),
             });
@@ -121,6 +125,7 @@ describe("HttpClient", () => {
 
             expect(mockFetch).toHaveBeenCalledWith(url, {
                 method: "GET",
+                redirect: "error",
                 headers: expect.any(Headers),
                 signal: expect.any(AbortSignal),
             });
@@ -144,6 +149,7 @@ describe("HttpClient", () => {
 
             expect(mockFetch).toHaveBeenCalledWith(url, {
                 method: "GET",
+                redirect: "error",
                 headers: new Headers(),
                 signal: expect.any(AbortSignal),
             });
@@ -264,6 +270,7 @@ describe("HttpClient", () => {
 
             expect(mockFetch).toHaveBeenCalledWith(url, {
                 method: "POST",
+                redirect: "error",
                 headers: expect.any(Headers),
                 body: postNetworkRequestOptions.body,
                 signal: expect.any(AbortSignal),
@@ -287,6 +294,7 @@ describe("HttpClient", () => {
 
             expect(mockFetch).toHaveBeenCalledWith(url, {
                 method: "POST",
+                redirect: "error",
                 headers: expect.any(Headers),
                 body: "",
                 signal: expect.any(AbortSignal),
@@ -360,6 +368,121 @@ describe("HttpClient", () => {
             );
 
             expect(result).toEqual(expectedResponse);
+        });
+    });
+
+    describe("native fetch redirect policy", () => {
+        let redirectStatus: number;
+        let redirectLocation: string;
+        let redirectedRequests: number;
+        let sourceRequests: number;
+        let sourceUrl: string;
+        let targetUrl: string;
+        const source = createServer((request, response) => {
+            request.resume();
+            sourceRequests++;
+            if (request.url === "/redirect") {
+                response.writeHead(redirectStatus, {
+                    Location: redirectLocation,
+                });
+            } else {
+                if (request.url === "/redirected") redirectedRequests++;
+                response.setHeader("Content-Type", "application/json");
+            }
+            response.end('{"ok":true}');
+        });
+        const target = createServer((request, response) => {
+            request.resume();
+            redirectedRequests++;
+            response.setHeader("Content-Type", "application/json");
+            response.end('{"ok":true}');
+        });
+
+        beforeAll(async () => {
+            const urls: string[] = [];
+            for (const server of [source, target]) {
+                server.listen(0, "127.0.0.1");
+                await once(server, "listening");
+                const address = server.address();
+                if (!address || typeof address === "string") {
+                    throw new Error("Expected a TCP server address");
+                }
+                urls.push(`http://127.0.0.1:${address.port}`);
+            }
+            [sourceUrl, targetUrl] = urls;
+        });
+
+        beforeEach(() => {
+            sourceRequests = 0;
+            redirectedRequests = 0;
+            mockFetch.mockImplementation(nativeFetch);
+        });
+
+        afterEach(() => {
+            mockFetch.mockReset();
+        });
+
+        afterAll(async () => {
+            await Promise.all(
+                [source, target].map(
+                    (server) =>
+                        new Promise<void>((resolve, reject) => {
+                            server.close((error) =>
+                                error ? reject(error) : resolve()
+                            );
+                            server.closeAllConnections();
+                        })
+                )
+            );
+        });
+
+        test.each([
+            { method: "GET", status: 301, crossOrigin: false },
+            { method: "POST", status: 302, crossOrigin: true },
+            { method: "POST", status: 303, crossOrigin: false },
+            { method: "POST", status: 307, crossOrigin: true },
+            { method: "POST", status: 308, crossOrigin: false },
+            { method: "GET", status: 308, crossOrigin: true },
+        ])(
+            "rejects $method $status redirects (cross-origin: $crossOrigin) without a follow-up request",
+            async ({ method, status, crossOrigin }) => {
+                redirectStatus = status;
+                redirectLocation = `${
+                    crossOrigin ? targetUrl : sourceUrl
+                }/redirected`;
+                const options = {
+                    headers: { "X-Test-Header": "test-value" },
+                    body: "test-payload",
+                };
+                const request =
+                    method === "GET"
+                        ? httpClient.sendGetRequestAsync(
+                              `${sourceUrl}/redirect`,
+                              options
+                          )
+                        : httpClient.sendPostRequestAsync(
+                              `${sourceUrl}/redirect`,
+                              options
+                          );
+
+                await expect(request).rejects.toBeInstanceOf(NetworkError);
+                expect(sourceRequests).toBe(1);
+                expect(redirectedRequests).toBe(0);
+                expect(mockFetch).toHaveBeenCalledTimes(1);
+            }
+        );
+
+        test("preserves successful GET and POST responses", async () => {
+            await expect(
+                httpClient.sendGetRequestAsync(`${sourceUrl}/ok`)
+            ).resolves.toMatchObject({ status: 200, body: { ok: true } });
+            await expect(
+                httpClient.sendPostRequestAsync(`${sourceUrl}/ok`, {
+                    body: "test-payload",
+                })
+            ).resolves.toMatchObject({ status: 200, body: { ok: true } });
+            expect(sourceRequests).toBe(2);
+            expect(redirectedRequests).toBe(0);
         });
     });
 

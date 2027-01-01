@@ -40,9 +40,9 @@ export async function getLabCredentials(): Promise<LabCredentials> {
     return { username, password };
 }
 
-export function launchBrowser(): Promise<Browser> {
+export async function launchBrowser(): Promise<Browser> {
     return chromium.launch({
-        channel: "chrome",
+        executablePath: await puppeteer.executablePath(),
         headless: process.env.HEADLESS !== "false",
     });
 }

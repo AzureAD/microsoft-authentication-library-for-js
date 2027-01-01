@@ -5,8 +5,10 @@
 
 import { AuthorityType } from "./AuthorityType.js";
 import {
+    hasValidDiscoveredEndpoints,
     isOpenIdConfigResponse,
     OpenIdConfigResponse,
+    parseDiscoveredEndpoint,
 } from "./OpenIdConfigResponse.js";
 import { UrlString } from "../url/UrlString.js";
 import { IUri } from "../url/IUri.js";
@@ -220,7 +222,9 @@ export class Authority {
      */
     public get authorizationEndpoint(): string {
         if (this.discoveryComplete()) {
-            return this.replacePath(this.metadata.authorization_endpoint);
+            return this.resolveOperationalEndpoint(
+                this.metadata.authorization_endpoint
+            );
         } else {
             throw createClientAuthError(
                 ClientAuthErrorCodes.endpointResolutionError,
@@ -234,7 +238,9 @@ export class Authority {
      */
     public get tokenEndpoint(): string {
         if (this.discoveryComplete()) {
-            return this.replacePath(this.metadata.token_endpoint);
+            return this.resolveOperationalEndpoint(
+                this.metadata.token_endpoint
+            );
         } else {
             throw createClientAuthError(
                 ClientAuthErrorCodes.endpointResolutionError,
@@ -245,8 +251,9 @@ export class Authority {
 
     public get deviceCodeEndpoint(): string {
         if (this.discoveryComplete()) {
-            return this.replacePath(
-                this.metadata.token_endpoint.replace("/token", "/devicecode")
+            return this.resolveOperationalEndpoint(
+                this.metadata.token_endpoint,
+                true
             );
         } else {
             throw createClientAuthError(
@@ -268,7 +275,9 @@ export class Authority {
                     this.correlationId
                 );
             }
-            return this.replacePath(this.metadata.end_session_endpoint);
+            return this.resolveOperationalEndpoint(
+                this.metadata.end_session_endpoint
+            );
         } else {
             throw createClientAuthError(
                 ClientAuthErrorCodes.endpointResolutionError,
@@ -296,7 +305,7 @@ export class Authority {
      */
     public get jwksUri(): string {
         if (this.discoveryComplete()) {
-            return this.replacePath(this.metadata.jwks_uri);
+            return this.resolveOperationalEndpoint(this.metadata.jwks_uri);
         } else {
             throw createClientAuthError(
                 ClientAuthErrorCodes.endpointResolutionError,
@@ -329,11 +338,80 @@ export class Authority {
         return urlString.replace(/{tenant}|{tenantid}/g, this.tenant);
     }
 
-    /**
-     * Replaces path such as tenant or policy with the current tenant or policy.
-     * @param urlString
-     */
-    private replacePath(urlString: string): string {
+    /** Resolves an operational endpoint without rewriting its discovered origin. */
+    private resolveOperationalEndpoint(
+        endpoint: string,
+        deviceCode = false
+    ): string {
+        if (!this.metadata.endpointsFromNetwork) {
+            return this.replacePath(
+                deviceCode
+                    ? endpoint.replace("/token", "/devicecode")
+                    : endpoint
+            );
+        }
+
+        const baseline = parseDiscoveredEndpoint(endpoint);
+        if (!baseline) {
+            throw this.createDiscoveryMetadataError();
+        }
+        const path = deviceCode
+            ? baseline.path.replace("/token", "/devicecode")
+            : baseline.path;
+        let resolvedPath: string;
+        try {
+            resolvedPath = this.replacePath(path, true);
+        } catch {
+            throw this.createDiscoveryMetadataError();
+        }
+        if (resolvedPath && !resolvedPath.startsWith("/")) {
+            throw this.createDiscoveryMetadataError();
+        }
+        const resolved =
+            baseline.prefix +
+            resolvedPath +
+            this.replaceTenantInQuery(baseline.query);
+        if (parseDiscoveredEndpoint(resolved)?.origin !== baseline.origin) {
+            throw this.createDiscoveryMetadataError();
+        }
+        return resolved;
+    }
+
+    /** Expands tenant placeholders in query values without reserializing the query. */
+    private replaceTenantInQuery(query: string): string {
+        const tenant = this.tenant;
+        if (!query || !tenant) {
+            return query;
+        }
+        const encodedTenant = tenant.replace(/[&;=+]/g, encodeURIComponent);
+        return query
+            .split("&")
+            .map((parameter) => {
+                const separator = parameter.indexOf("=");
+                if (separator < 0) {
+                    return parameter;
+                }
+                const valueStart = separator + 1;
+                return (
+                    parameter.slice(0, valueStart) +
+                    parameter
+                        .slice(valueStart)
+                        .replace(/{tenant}|{tenantid}/g, () => encodedTenant)
+                );
+            })
+            .join("&");
+    }
+
+    /** Returns a discovery error without raw metadata or transport details. */
+    private createDiscoveryMetadataError(): Error {
+        return createClientAuthError(
+            ClientAuthErrorCodes.openIdConfigError,
+            this.correlationId
+        );
+    }
+
+    /** Replaces tenant and policy placeholders in the supplied URL or path. */
+    private replacePath(urlString: string, networkEndpoint = false): string {
         let endpoint = urlString;
         const cachedAuthorityUrl = new UrlString(
             this.metadata.canonical_authority,
@@ -351,20 +429,31 @@ export class Authority {
                 index === 0 &&
                 this.canReplaceTenant(cachedAuthorityUrlComponents)
             ) {
-                const tenantId = new UrlString(
-                    this.metadata.authorization_endpoint,
-                    this.correlationId
-                ).getUrlComponents().PathSegments[0];
+                const tenantId = networkEndpoint
+                    ? (
+                          parseDiscoveredEndpoint(
+                              this.metadata.authorization_endpoint
+                          )?.path ?? ""
+                      )
+                          .toLowerCase()
+                          .split("/")
+                          .filter(Boolean)[0]
+                    : new UrlString(
+                          this.metadata.authorization_endpoint,
+                          this.correlationId
+                      ).getUrlComponents().PathSegments[0];
                 /**
                  * Check if AAD canonical authority contains tenant domain name, for example "testdomain.onmicrosoft.com",
                  * by comparing its first path segment to the corresponding authorization endpoint path segment, which is
                  * always resolved with tenant id by OIDC.
                  */
-                if (cachedPart !== tenantId) {
-                    this.logger.verbose(
-                        `Replacing tenant domain name '${cachedPart}' with id '${tenantId}'`,
-                        this.correlationId
-                    );
+                if (cachedPart !== tenantId && (!networkEndpoint || tenantId)) {
+                    if (!networkEndpoint) {
+                        this.logger.verbose(
+                            `Replacing tenant domain name '${cachedPart}' with id '${tenantId}'`,
+                            this.correlationId
+                        );
+                    }
                     cachedPart = tenantId;
                 }
             }
@@ -466,8 +555,9 @@ export class Authority {
                 expiresAt: CacheHelpers.generateAuthorityMetadataExpiresAt(),
                 jwks_uri: "",
             };
+            return metadataEntity;
         }
-        return metadataEntity;
+        return { ...metadataEntity, aliases: [...metadataEntity.aliases] };
     }
 
     /**
@@ -559,35 +649,62 @@ export class Authority {
             this.performanceClient,
             this.correlationId
         )();
-        if (metadata) {
-            // Validate the issuer returned by the OIDC discovery document.
-            this.validateIssuer(metadata.issuer);
+        if (!metadata || !hasValidDiscoveredEndpoints(metadata)) {
+            throw this.createDiscoveryMetadataError();
+        }
+        this.validateIssuer(metadata.issuer);
 
-            // If the user prefers to use an azure region replace the global endpoints with regional information.
-            if (this.authorityOptions.azureRegionConfiguration?.azureRegion) {
-                metadata = await invokeAsync(
-                    this.updateMetadataWithRegionalInformation.bind(this),
-                    PerformanceEvents.AuthorityUpdateMetadataWithRegionalInformation,
-                    this.logger,
-                    this.performanceClient,
-                    this.correlationId
-                )(metadata);
+        if (this.authorityOptions.azureRegionConfiguration?.azureRegion) {
+            const discovered = metadata;
+            metadata = await invokeAsync(
+                this.updateMetadataWithRegionalInformation.bind(this),
+                PerformanceEvents.AuthorityUpdateMetadataWithRegionalInformation,
+                this.logger,
+                this.performanceClient,
+                this.correlationId
+            )(metadata, true);
+            if (!hasValidDiscoveredEndpoints(metadata)) {
+                throw this.createDiscoveryMetadataError();
             }
 
-            CacheHelpers.updateAuthorityEndpointMetadata(
-                metadataEntity,
-                metadata,
-                true
-            );
-            return Constants.AuthorityMetadataSource.NETWORK;
-        } else {
-            // Metadata could not be obtained from the config, cache, network or hardcoded values
-            throw createClientAuthError(
-                ClientAuthErrorCodes.openIdConfigError,
-                this.defaultOpenIdConfigurationEndpoint,
-                this.correlationId
-            );
+            // Regional reconstruction discards the original query.
+            const preserveQuery = (
+                endpoint: string,
+                original: string
+            ): string => {
+                const start = original.indexOf("?");
+                return (
+                    endpoint.split("?", 1)[0] +
+                    (start < 0 ? "" : original.slice(start))
+                );
+            };
+            metadata = {
+                ...metadata,
+                authorization_endpoint: preserveQuery(
+                    metadata.authorization_endpoint,
+                    discovered.authorization_endpoint
+                ),
+                token_endpoint: preserveQuery(
+                    metadata.token_endpoint,
+                    discovered.token_endpoint
+                ),
+                end_session_endpoint:
+                    metadata.end_session_endpoint &&
+                    discovered.end_session_endpoint
+                        ? preserveQuery(
+                              metadata.end_session_endpoint,
+                              discovered.end_session_endpoint
+                          )
+                        : metadata.end_session_endpoint,
+            };
         }
+
+        CacheHelpers.updateAuthorityEndpointMetadata(
+            metadataEntity,
+            metadata,
+            true
+        );
+        return Constants.AuthorityMetadataSource.NETWORK;
     }
 
     /**
@@ -653,9 +770,17 @@ export class Authority {
             metadataEntity.endpointsFromNetwork &&
             !metadataEntityExpired
         ) {
-            // No need to update
-            this.logger.verbose("Found endpoint metadata in the cache.", "");
-            return { source: Constants.AuthorityMetadataSource.CACHE };
+            if (hasValidDiscoveredEndpoints(metadataEntity)) {
+                this.logger.verbose(
+                    "Found endpoint metadata in the cache.",
+                    ""
+                );
+                return { source: Constants.AuthorityMetadataSource.CACHE };
+            }
+            this.logger.verbose(
+                "Ignoring invalid cached endpoint metadata.",
+                this.correlationId
+            );
         } else if (metadataEntityExpired) {
             this.logger.verbose("The metadata entity is expired.", "");
         }
@@ -720,33 +845,29 @@ export class Authority {
         const openIdConfigurationEndpoint =
             this.defaultOpenIdConfigurationEndpoint;
         this.logger.verbose(
-            `Authority.getEndpointMetadataFromNetwork: attempting to retrieve OAuth endpoints from '${openIdConfigurationEndpoint}'`,
+            "Authority.getEndpointMetadataFromNetwork: retrieving OAuth endpoints",
             this.correlationId
         );
 
+        let body: OpenIdConfigResponse;
         try {
             const response =
                 await this.networkInterface.sendGetRequestAsync<OpenIdConfigResponse>(
                     openIdConfigurationEndpoint,
                     options
                 );
-            const isValidResponse = isOpenIdConfigResponse(response.body);
-            if (isValidResponse) {
-                return response.body;
-            } else {
-                this.logger.verbose(
-                    `Authority.getEndpointMetadataFromNetwork: could not parse response as OpenID configuration`,
-                    this.correlationId
-                );
-                return null;
-            }
-        } catch (e) {
+            body = response.body;
+        } catch {
             this.logger.verbose(
-                `Authority.getEndpointMetadataFromNetwork: '${e}'`,
+                "Authority.getEndpointMetadataFromNetwork: discovery request failed",
                 this.correlationId
             );
             return null;
         }
+        if (!isOpenIdConfigResponse(body)) {
+            throw this.createDiscoveryMetadataError();
+        }
+        return body;
     }
 
     /**
@@ -765,8 +886,34 @@ export class Authority {
      * User selected Azure region will be used if configured.
      */
     private async updateMetadataWithRegionalInformation(
-        metadata: OpenIdConfigResponse
+        metadata: OpenIdConfigResponse,
+        fromNetwork = false
     ): Promise<OpenIdConfigResponse> {
+        const replaceEndpoints = (region: string): OpenIdConfigResponse => {
+            if (!fromNetwork) {
+                return Authority.replaceWithRegionalInformation(
+                    metadata,
+                    region,
+                    this.correlationId
+                );
+            }
+            // Keep region validation outside the metadata-error translation.
+            if (!isValidRegion(region)) {
+                throw createClientConfigurationError(
+                    ClientConfigurationErrorCodes.urlParseError,
+                    this.correlationId
+                );
+            }
+            try {
+                return Authority.replaceWithRegionalInformation(
+                    metadata,
+                    region,
+                    this.correlationId
+                );
+            } catch {
+                throw this.createDiscoveryMetadataError();
+            }
+        };
         const userConfiguredAzureRegion =
             this.authorityOptions.azureRegionConfiguration?.azureRegion;
 
@@ -779,11 +926,7 @@ export class Authority {
                     Constants.RegionDiscoveryOutcomes.CONFIGURED_NO_AUTO_DETECTION;
                 this.regionDiscoveryMetadata.region_used =
                     userConfiguredAzureRegion;
-                return Authority.replaceWithRegionalInformation(
-                    metadata,
-                    userConfiguredAzureRegion,
-                    this.correlationId
-                );
+                return replaceEndpoints(userConfiguredAzureRegion);
             }
 
             const autodetectedRegionName = await invokeAsync(
@@ -803,11 +946,7 @@ export class Authority {
                     Constants.RegionDiscoveryOutcomes.AUTO_DETECTION_REQUESTED_SUCCESSFUL;
                 this.regionDiscoveryMetadata.region_used =
                     autodetectedRegionName;
-                return Authority.replaceWithRegionalInformation(
-                    metadata,
-                    autodetectedRegionName,
-                    this.correlationId
-                );
+                return replaceEndpoints(autodetectedRegionName);
             }
 
             this.regionDiscoveryMetadata.region_outcome =
@@ -1271,7 +1410,7 @@ export class Authority {
      * @throws ClientConfigurationError("issuer_validation_failed") on failure.
      */
     private validateIssuer(issuer: string): void {
-        if (!issuer) {
+        if (typeof issuer !== "string" || !issuer) {
             throw createClientConfigurationError(
                 ClientConfigurationErrorCodes.issuerValidationFailed,
                 this.correlationId

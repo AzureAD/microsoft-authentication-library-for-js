@@ -2,25 +2,41 @@
   "name": "@azure/msal-angular",
   "entries": [
     {
+      "date": "Fri, 01 Jan 2027 01:15:29 GMT",
+      "version": "6.4.2",
+      "tag": "@azure/msal-angular_v6.4.2",
+      "comments": {
+        "patch": [
+          {
+            "package": "@azure/msal-angular",
+            "commit": "b84c43e0f6265754ddb94ea008169de86d338116",
+            "comment": "Align interceptor resource matching with resolved request URLs, ports, and query parameters."
+          },
+          {
+            "package": "@azure/msal-angular",
+            "comment": "Bump @azure/msal-browser to v5.32.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Fri, 18 Dec 2026 07:21:19 GMT",
       "version": "6.4.1",
       "tag": "@azure/msal-angular_v6.4.1",
       "comments": {
         "patch": [
           {
-            "author": "223556219+Copilot@users.noreply.github.com",
             "package": "@azure/msal-angular",
             "commit": "e8b7e426cfef9b643e257e552c5187e798219ca1",
             "comment": "Align Angular build tooling with the public 3P tooling update [#2](https://msft.ghe.com/security/msal-javascript/pull/2)"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "4e68f2f4d05f691a19de4002e57183cbd9e9e424",
             "comment": "Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.32.0",
             "commit": "not available"
@@ -35,7 +51,6 @@
       "comments": {
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.31.0",
             "commit": "not available"
@@ -50,7 +65,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.30.0",
             "commit": "not available"
@@ -65,13 +79,11 @@
       "comments": {
         "patch": [
           {
-            "author": "spingale@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "ac530e1f9e5f2167b86fe412405c03b8fad0d1a6",
             "comment": "Update Angular build tooling dependencies [#8976](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8976)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.29.1",
             "commit": "not available"
@@ -86,7 +98,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.29.0",
             "commit": "not available"
@@ -101,7 +112,6 @@
       "comments": {
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.28.0",
             "commit": "not available"
@@ -116,7 +126,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.27.0",
             "commit": "not available"
@@ -131,7 +140,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.26.0",
             "commit": "not available"
@@ -146,19 +154,16 @@
       "comments": {
         "patch": [
           {
-            "author": "lalima.sharda@gmail.com",
             "package": "@azure/msal-angular",
             "commit": "13cf92550692045122688b324e97228d454f5c6e",
             "comment": "Update Angular framework dependencies to 22.2.1 [#8906](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8906)"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "13cf92550692045122688b324e97228d454f5c6e",
             "comment": "Upgrade Angular tooling dependencies to patched versions [#8887](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8887)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.25.1",
             "commit": "not available"
@@ -173,7 +178,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.24.0",
             "commit": "not available"
@@ -188,7 +192,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.22.0",
             "commit": "not available"
@@ -203,7 +206,6 @@
       "comments": {
         "patch": [
           {
-            "author": "lalima.sharda@gmail.com",
             "package": "@azure/msal-angular",
             "commit": "5931aa70034991a28290b8c2215c25654e1433b8",
             "comment": "Bump @angular-devkit/build-angular to 22.1.x to pull patched http-proxy-middleware 4.2.0 (GHSA-gcq2-9pq2-cxqm) [#8781](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8781)"
@@ -211,7 +213,6 @@
         ],
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.20.0",
             "commit": "not available"
@@ -226,7 +227,6 @@
       "comments": {
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.19.0",
             "commit": "not available"
@@ -241,7 +241,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.18.0",
             "commit": "not available"
@@ -256,7 +255,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.17.3",
             "commit": "not available"
@@ -271,13 +269,11 @@
       "comments": {
         "patch": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "5d1a16e9103853601886375dbcb15f06a02bc545",
             "comment": "Disallow major changes in MSAL Angular [#8702](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8702)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.17.1",
             "commit": "not available"
@@ -292,13 +288,11 @@
       "comments": {
         "major": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "aa48c36402b908a4a7ef36a1b254d73fc66e4b3f",
             "comment": "Upgrade MSAL Angular to Angular 22 [#8646](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8646)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.17.0",
             "commit": "not available"
@@ -313,7 +307,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.16.0",
             "commit": "not available"
@@ -328,13 +321,11 @@
       "comments": {
         "minor": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "f8cf6a4a53416945a15981b8bcee57d7e31b6aed",
             "comment": "Pass correlationId to errors to match the updated msal-browser error signature [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.15.0",
             "commit": "not available"
@@ -349,7 +340,6 @@
       "comments": {
         "none": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "5fbb1e5e2ecbe3a54d60db17640c2f67220bbe6c",
             "comment": "Resolve transitive CVEs in 3P samples and tooling [#8630](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8630)"
@@ -357,7 +347,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.14.0",
             "commit": "not available"
@@ -372,7 +361,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.13.0",
             "commit": "not available"
@@ -387,7 +375,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.12.0",
             "commit": "not available"
@@ -402,7 +389,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.11.0",
             "commit": "not available"
@@ -417,7 +403,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.10.1",
             "commit": "not available"
@@ -432,7 +417,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.10.0",
             "commit": "not available"
@@ -447,7 +431,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.9.0",
             "commit": "not available"
@@ -462,7 +445,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.8.0",
             "commit": "not available"
@@ -477,7 +459,6 @@
       "comments": {
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.7.0",
             "commit": "not available"
@@ -492,7 +473,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.6.3",
             "commit": "not available"
@@ -507,13 +487,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.6.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -528,25 +506,21 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "48cd5e0af83a8da6d32df43996b4c2d9ffe1fa4c",
             "comment": "Add strictMatching runtime warning when strictMatching is not explicitly configured [#8388](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8388)"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "48cd5e0af83a8da6d32df43996b4c2d9ffe1fa4c",
             "comment": "Update angular dependencies"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.5.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -561,13 +535,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.4.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -582,7 +554,6 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "ea3d205a6215d1d83868141fe930996885954f61",
             "comment": "Update dev dependencies [#8335](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8335)"
@@ -590,19 +561,16 @@
         ],
         "minor": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "00d7b057e44cf9ee89b358ca8297fa11d18699be",
             "comment": "Make strictMatching default [#8355](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8355)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.3.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -617,19 +585,16 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "4a8c399131a8d6993e9b37d0f46475c202ca23e0",
             "comment": "Add handleRedirectObservable options [#8278](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/8278)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.2.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -644,7 +609,6 @@
       "comments": {
         "none": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "b400c05c152d931d081e5effadba46b5907ad36b",
             "comment": "Disallow major changes #15525"
@@ -652,13 +616,11 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.1.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -673,31 +635,26 @@
       "comments": {
         "major": [
           {
-            "author": "bradkovach@gmail.com",
             "package": "@azure/msal-angular",
             "commit": "ea6c026b1d3f89762a68650f8d6522539cfdaa6e",
             "comment": "dx: Fix InjectionToken types to allow new Angular 14+ inject(TOKEN) syntax."
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "3a3b283e7f832ba14940464861432325a5f88174",
             "comment": "Drop support for Angular 17 and below, add support for Angular 20"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "17247ba053cc796667fc3e89f9d38c3e0132b130",
             "comment": "Remove deprecated functions and parameters"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "0e51bd9ec568ee0f25b14f0c01b8d80056225fa4",
             "comment": "Upgrade MSAL Angular to Angular 19"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "da8782af0b3c07cc829b972ef777e95af00f4fa8",
             "comment": "Update handleRedirectPromise signature to consolidate hash into options type"
@@ -705,13 +662,11 @@
         ],
         "minor": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "36dc89bede23d89bc73c762104afdb1c222077c8",
             "comment": "Make correlation id mandatory for Logger calls #8071"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "24f3394d349672e10a11af0c9dd523381013e80f",
             "comment": "Update rxjs dependency #7726"
@@ -719,25 +674,21 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v5.0.2",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "63b58a46024f25de8dd3d0274d1dfb747ed0e404",
             "comment": "Remove beta tag"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "a0820db4c5444ef2ccc8257a5c03dd0dc1d617e1",
             "comment": "Remove legacy APIs"
@@ -745,19 +696,16 @@
         ],
         "prerelease": [
           {
-            "author": "msaljsbuilds@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "db66fe31b1e210f12923c5bab475c4bb0877450d",
             "comment": "Mark package for prerelease (beta)"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Bump to pre-release alpha"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "aba49029206aa8beaa28916b0a5378e7a2adb80d",
             "comment": "Remove dependency on msal-browser Util functions [#8122](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8122)"
@@ -765,19 +713,16 @@
         ],
         "none": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "53f7d511c4abe24e3182f35f70c87de2b6aa3c7a",
             "comment": "Merge dev changes to v5 branch #7748"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "7d5be4bc764effb51ebc03fa105033dbcef3d10f",
             "comment": "Allow major change types for v5 updates #7647"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "7a767d3c98f228ae550281481356812d38ee89ec",
             "comment": "Update build:all:prod"
@@ -792,13 +737,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.28.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -813,13 +756,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.28.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -834,13 +775,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.27.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -855,13 +794,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.26.2",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -876,13 +813,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.26.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -897,13 +832,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.24.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -918,13 +851,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.21.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -939,13 +870,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.20.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -960,13 +889,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.19.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -981,13 +908,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.16.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1002,13 +927,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.15.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1023,19 +946,16 @@
       "comments": {
         "patch": [
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "b2942e458324c8bf767a068cae3eccbd4863baf3",
             "comment": "Fix build output during publishing"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.14.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1050,13 +970,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.13.2",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1071,13 +989,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.12.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1092,19 +1008,16 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "2b6112d62495ac4e3245d8a0d9be6b541ffb206c",
             "comment": "Fix circular dependency"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.11.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1119,13 +1032,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.11.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1140,25 +1051,21 @@
       "comments": {
         "patch": [
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "fabf962dcb69611b4516342107bc7bcc364c4e68",
             "comment": "added resetInProgressEvent function to reset event after handleRedirectPromise is called #7682"
           },
           {
-            "author": "shylasummers@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "fabf962dcb69611b4516342107bc7bcc364c4e68",
             "comment": "Deprecate logout() in Angular"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.10.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1173,19 +1080,16 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "8bbed7012616d9106c923d08b5c4e408a741577f",
             "comment": "Fix request type for ssoSilent"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.9.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1200,13 +1104,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.8.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1221,13 +1123,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.7.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1242,13 +1142,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.3.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1263,13 +1161,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.2.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1284,13 +1180,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.1.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1305,13 +1199,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.0.2",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1326,7 +1218,6 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "f0802a137253a664b0ca6ec3749c2df79e0c6ddb",
             "comment": "Bump react and angular to next major versions"
@@ -1334,19 +1225,16 @@
         ],
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "f0802a137253a664b0ca6ec3749c2df79e0c6ddb",
             "comment": "Update msal-browser peer dependency to include v4"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v4.0.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1361,13 +1249,11 @@
       "comments": {
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.27.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1382,13 +1268,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.25.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1403,13 +1287,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.24.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1424,13 +1306,11 @@
       "comments": {
         "undefined": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.22.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1445,13 +1325,11 @@
       "comments": {
         "undefined": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.21.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1466,13 +1344,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.20.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1487,13 +1363,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.19.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1508,13 +1382,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.18.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1529,13 +1401,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.17.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1550,19 +1420,16 @@
       "comments": {
         "patch": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "8e4b664577672409573431df264307fb4864564d",
             "comment": "Fix query string instead of HostNameAndPort bug in MsalInterceptor #7137"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.16.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1577,13 +1444,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.15.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1598,13 +1463,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.14.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1619,7 +1482,6 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "1549ef7bde5a8ffe0c15024bba5169030a422a64",
             "comment": "Migrate ADO Pipelines to OneBranch #6992"
@@ -1627,13 +1489,11 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.13.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1648,13 +1508,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.11.1",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1669,13 +1527,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.11.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1690,13 +1546,11 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.10.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1711,7 +1565,6 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "d33c817d7501f8509413d78c3df2ea04355972a5",
             "comment": "Update shared config version references to use local files #6855"
@@ -1719,13 +1572,11 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.9.0",
             "commit": "not available"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump eslint-config-msal to v0.0.0",
             "commit": "not available"
@@ -1740,7 +1591,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.7.1",
             "commit": "not available"
@@ -1755,7 +1605,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.7.0",
             "commit": "not available"
@@ -1770,7 +1619,6 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "392020bee299d01d14db2907da0cab681a3fbdc3",
             "comment": "Version bump automation enhancements #6725"
@@ -1778,7 +1626,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.6.0",
             "commit": "not available"
@@ -1793,7 +1640,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.5.0",
             "commit": "not available"
@@ -1808,7 +1654,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.4.0",
             "commit": "not available"
@@ -1823,7 +1668,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.3.0",
             "commit": "not available"
@@ -1838,7 +1682,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.2.0",
             "commit": "not available"
@@ -1853,7 +1696,6 @@
       "comments": {
         "patch": [
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "a88c48e20021dd4f5aa8535fba21f71a16455ff4",
             "comment": "Remove `files` from `package.json` that breaks packaging/deploying #6442"
@@ -1868,19 +1710,16 @@
       "comments": {
         "patch": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "a5a93f9944739924d73917b49ebaab2430b87743",
             "comment": "Add a linter rule to avoid floating promises #6421"
           },
           {
-            "author": "lalimasharda@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "0046b300428f9c0899af70fa30eac02a93b39cc7",
             "comment": "Fix for source-map related errors #6398"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.1.0",
             "commit": "not available"
@@ -1888,7 +1727,6 @@
         ],
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "7b0c4cbfc05b32145acbbb9308d945eb4dd85d31",
             "comment": "Update lint step"
@@ -1903,7 +1741,6 @@
       "comments": {
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "d6bdb1c9987e54a347874537025c17e70b546f36",
             "comment": "Typedocs"
@@ -1911,7 +1748,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.0.2",
             "commit": "05b714f7670e8195f9440f8dd2f750ba6896c3bb"
@@ -1926,13 +1762,11 @@
       "comments": {
         "patch": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "33accbe2d7591ad801e927ca10b98a2109109974",
             "comment": "Fix Angular deploy #6316"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.0.1",
             "commit": "69d1715ac133eb486d94f87ebbb3fc61b4df3910"
@@ -1947,43 +1781,36 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "94ee143a36f1cccc72ca0ed41206c10e239637d7",
             "comment": "Remove disallowedChangeTypes from package.json files"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "88f49fb55daa60410bbbc126856bdb7d2189817a",
             "comment": "Replace lerna with npm workspaces #6136"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "c34e759455a7cbb86cba943923cff34f5b942e28",
             "comment": "Fix formatting #6264"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "8d60ee28508c67a1aec38d98d4dffe3c6909ce1a",
             "comment": "Changes to MSAL Angular docs and comments for v3 #6008"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "534a2463b8582f8fa745e9d03097c3395c4431dd",
             "comment": " Merge LTS changelogs"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "4a5ddee140cf8c6090754bf93add33d6835f99a0",
             "comment": "Move initialize from MsalRedirectComponent to handleRedirectObservable #5896"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "134c0b2202bc3dc43ba392b7196392b386f566ac",
             "comment": "Msal Angular v3 address security vulnerabilities #5884"
@@ -1991,19 +1818,16 @@
         ],
         "major": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "c0c956a1d31ca5fd4218e04616911a96eac37ba6",
             "comment": "Update msal-angular to Angular 15"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "c0c956a1d31ca5fd4218e04616911a96eac37ba6",
             "comment": "Rebase dev onto v3 #5843"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.0.0",
             "commit": "534a2463b8582f8fa745e9d03097c3395c4431dd"
@@ -2011,31 +1835,26 @@
         ],
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "faae9defff0424799bfa540fdb2c2f309b34db3a",
             "comment": "Remove unused main field in package.json #6190"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "0e1b723cd4a8d59c963fd7a5a5884bebb9e49fbe",
             "comment": "Update log to match name change #6036"
           },
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "3458e0096365c79e6fb4054dfce87ff0b6dd2d41",
             "comment": "Update rxjs dev dependency #6004"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "c0c956a1d31ca5fd4218e04616911a96eac37ba6",
             "comment": "Msal v3 final rebase #5859"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "c0c956a1d31ca5fd4218e04616911a96eac37ba6",
             "comment": "Allow major change types for v3 updates #5746"
@@ -2043,13 +1862,11 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v3.0.0",
             "commit": "94ee143a36f1cccc72ca0ed41206c10e239637d7"
           },
           {
-            "author": "kshabelko@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "c0c956a1d31ca5fd4218e04616911a96eac37ba6",
             "comment": "Fix package-lock.json #5788"
@@ -2064,7 +1881,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.36.0",
             "commit": "38c29bdb23f75989f9b1efcdd038e28586370fb0"
@@ -2079,7 +1895,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.35.0",
             "commit": "98cb8fce7ff4199e528ffe819dccbf58d28a8c80"
@@ -2094,13 +1909,11 @@
       "comments": {
         "patch": [
           {
-            "author": "ykshtein@gmail.com",
             "package": "@azure/msal-angular",
             "commit": "f73ad6a05ef68f9d9528dafbf702168a4e3fdc28",
             "comment": "Avoid throwing 'Interaction is currently in progress' error in msal interceptor #5146"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.34.0",
             "commit": "cbd2c9ddae007b1ca0468a3299aebe0ae053bf80"
@@ -2108,7 +1921,6 @@
         ],
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "43cf9c877cf7055670252c115c65157665743475",
             "comment": "Mitigate ua-parser-js vulnerability in msal-angular #5686"
@@ -2123,13 +1935,11 @@
       "comments": {
         "patch": [
           {
-            "author": "milos.buda@hotmail.com",
             "package": "@azure/msal-angular",
             "commit": "aa799b962bba2472b9c7244ec103bfb15212f970",
             "comment": "Update ProtectedResourceScopes type to allow unprotected resource for concrete request type (#5563)"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.33.0",
             "commit": "a7d7ecc41dbd3aed621d22a3e3263aee25ce6c10"
@@ -2144,7 +1954,6 @@
       "comments": {
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "67a1646f747e9885b0abd8996c91c474ad655ba4",
             "comment": "Address dependabot alerts"
@@ -2152,7 +1961,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.32.2",
             "commit": "1c8f7d7e2fde5d0b701f7eb5bd1866177a5f8794"
@@ -2167,7 +1975,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.32.1",
             "commit": "48cb414b1a722dacf5439a1df6bad070cff62aa4"
@@ -2182,7 +1989,6 @@
       "comments": {
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.32.0",
             "commit": "b6454bd1ff556f8d3482689d6a769e5e659a9f7d"
@@ -2197,7 +2003,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.31.0",
             "commit": "ae6f326996be7eec25faa19d3f714b860a424878"
@@ -2212,7 +2017,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.30.0",
             "commit": "1bb8ed44ca44617636fb62199deb005d69341fb7"
@@ -2227,7 +2031,6 @@
       "comments": {
         "none": [
           {
-            "author": "sameera.gajjarapu@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "64e4116894106694d3f904e5eff885f958fd82ea",
             "comment": "Update package-lock.json for published releases #5213"
@@ -2235,7 +2038,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.29.0",
             "commit": "22b4edc74bd5a561ded056cf6451a8371598c76c"
@@ -2250,7 +2052,6 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "ffde7158aba741b804d5558fc162c1f1c45c28cd",
             "comment": "Post Release September 2022 #5186"
@@ -2258,7 +2059,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.28.3",
             "commit": "cf19d12246949f9cb99f4853953cbefb7d27009e"
@@ -2273,7 +2073,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.28.2",
             "commit": "75e3189e8cf3d46497a7587d7f221057a5f0ede6"
@@ -2288,7 +2087,6 @@
       "comments": {
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "674ff0c4a543fb2b5b52f3a7aed4fe32b387b7b2",
             "comment": "Update package-lock"
@@ -2296,7 +2094,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.28.1",
             "commit": "9ddeaca3f2b983b459cd0b4651aa4a7adc10e18c"
@@ -2311,7 +2108,6 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "ff3a2452ff8778a56df04065b798ed827589b434",
             "comment": "Update package-locks to fix CI issue #5005"
@@ -2319,13 +2115,11 @@
         ],
         "minor": [
           {
-            "author": "joarroyo@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "9a0b2c0b32c824c549356e29f895672e8439e7e9",
             "comment": "Add MsalBroadcastService configurations, allow replay of past events #4998"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.28.0",
             "commit": "1b74296d45864f3721895819733ea5ee39006b6f"
@@ -2340,7 +2134,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.27.0",
             "commit": "bfd3760ce1aca6b4be8ae937606215676a72e5c5"
@@ -2355,7 +2148,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.26.0",
             "commit": "e325d870a211b4ad6fa97bb95b6b224299247940"
@@ -2370,7 +2162,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.25.0",
             "commit": "3b8942d3cf281352236b820c931a89b4dbcbf85b"
@@ -2385,13 +2176,11 @@
       "comments": {
         "minor": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "cb93cc7e0deadefac126b23c3326c4b2aa4be142",
             "comment": "Add support for acquiring tokens from the native broker #4531"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.24.0",
             "commit": "cbf5e7a6c81d01ce40bfbcbca9be158c5ee395aa"
@@ -2399,13 +2188,11 @@
         ],
         "none": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "94372ab043804ccd56334d87f7cfa6306fcb1115",
             "comment": "Created Angular 14 RxJS 6/7 Sample Apps #4642"
           },
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "55adbfb3cc8c84aa64a11936da3cdf8602aa490b",
             "comment": "Bump caniuse-lite from 1.0.30001323 to 1.0.30001334 in /lib/msal-angular #4766"
@@ -2420,13 +2207,11 @@
       "comments": {
         "minor": [
           {
-            "author": "rginsburg@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "0feaf5678cf92abbf649b08565dfd74dba2a5620",
             "comment": "Add support for rxjs v7 and Angular 13 #4605"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.23.0",
             "commit": "63c34341780208480edc2f86e623ba12a7f847c3"
@@ -2441,7 +2226,6 @@
       "comments": {
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.22.1",
             "commit": "34ee02434be99db2e03376b5994579df27c4b546"
@@ -2456,13 +2240,11 @@
       "comments": {
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "19f76b1d9cd2b0f1a4a7e4765c8ee9e7e17f3d59",
             "comment": "Test changes #4383"
           },
           {
-            "author": "kamausamuel11@gmail.com",
             "package": "@azure/msal-angular",
             "commit": "5767008f8ef9f3b05aeba421cc4aa6c6bb616e86",
             "comment": "fix: update package-lock files"
@@ -2470,7 +2252,6 @@
         ],
         "patch": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.22.0",
             "commit": "639253acbc825e1f19ca712bc72dce8da149e3e8"
@@ -2485,7 +2266,6 @@
       "comments": {
         "none": [
           {
-            "author": "hemoral@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "60e2cfc0e9daa3c24e994617b4ac42aef6880b74",
             "comment": "Add support for requested claims in silent token acquisition #4296"
@@ -2493,7 +2273,6 @@
         ],
         "minor": [
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.21.0",
             "commit": "bd9b1af91c278926ab2e6943cf90817a7ac4957b"
@@ -2508,13 +2287,11 @@
       "comments": {
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "02dbd9172368bfc69e4a47f01a3ada0b96345c81",
             "comment": "Package.json updates"
           },
           {
-            "author": "kamausamuel11@gmail.com",
             "package": "@azure/msal-angular",
             "commit": "8259de7520d2940d290332cd03c5b8babeb0966e",
             "comment": "deps: audit fix on msal-angular"
@@ -2522,13 +2299,11 @@
         ],
         "patch": [
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "13ac4c3dc5a50648b2e462c71d4285b2a320e225",
             "comment": "Fix angular guard /code check to ensure proper length #4249"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.20.0",
             "commit": "d7c209f7aa3ae4380a77a31ff1319fbf7201ae45"
@@ -2543,19 +2318,16 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "4e6070227590e3ce147546718b59026dac988df2",
             "comment": "Fix redirect processing when allowRedirectInIframe: true #4142"
           },
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "a554867901e8b830de5e55d312da8540117f9823",
             "comment": "Ensure code is in fragment for Angular guard #4190"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.19.0",
             "commit": "6ac29855822ce1ba9531a68bcaa6f37443ef16c0"
@@ -2563,7 +2335,6 @@
         ],
         "none": [
           {
-            "author": "janutter@microsoft.com",
             "package": "@azure/msal-angular",
             "commit": "c5a8de4a5dc7acb9bdf1759eb3cb9811459c3d82",
             "comment": "Update package-locks to fix dependantbot alerts #4181"
@@ -2578,13 +2349,11 @@
       "comments": {
         "patch": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "comment": "Export library version #4124",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
           },
           {
-            "author": "beachball",
             "package": "@azure/msal-angular",
             "comment": "Bump @azure/msal-browser to v2.18.0",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
@@ -2592,25 +2361,21 @@
         ],
         "none": [
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "comment": "Disallow major bumps",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
           },
           {
-            "author": "prkanher@microsoft.com",
             "package": "@azure/msal-angular",
             "comment": "docs update for ssoSilent #4123",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
           },
           {
-            "author": "kamausamuel11@gmail.com",
             "package": "@azure/msal-angular",
             "comment": "fix: add forked bindings library to node-extensions",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
           },
           {
-            "author": "thomas.norling@microsoft.com",
             "package": "@azure/msal-angular",
             "comment": "Docs #3981",
             "commit": "d03c16f09026bac36048241da4635e73d32a6eed"
@@ -2626,13 +2391,11 @@
         "patch": [
           {
             "comment": "Fix inProgress state bug when returning from a redirect #4013",
-            "author": "thomas.norling@microsoft.com",
             "commit": "e5189470fb0c9b58ceec24769eccbfd478941eee",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Fix infinite reload on route protected by MsalGuard when '#code=' appears in the url #3995",
-            "author": "thomas.norling@microsoft.com",
             "commit": "2964454a86fec796bb01f8a5bc3992b423d47009",
             "package": "@azure/msal-angular"
           }
@@ -2640,19 +2403,16 @@
         "none": [
           {
             "comment": "Add missing fields to package.json #3977",
-            "author": "thomas.norling@microsoft.com",
             "commit": "18a4d771253e1821a3bce77199b632cd8cc0b2a0",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update docs with self-service sign up FAQ #3934",
-            "author": "joliuac@gmail.com",
             "commit": "323d7eabbbd95c499d2c2a2446cdea4531af71c5",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "patch fix",
-            "author": "ellymakuba@microsoft.com",
             "commit": "6f6c1fa9987d62a68583c513c4baabe4041eaf17",
             "package": "@azure/msal-angular"
           }
@@ -2667,13 +2427,11 @@
         "patch": [
           {
             "comment": "allow unprotect resources on certain http methods #3878",
-            "author": "daniel.vargastr@gmail.com",
             "commit": "2ba05427101893edf907d3469dbce81756577d2f",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "fix: fixing the npm audit issues",
-            "author": "samuelkamau@microsoft.com",
             "commit": "9b19470078b65bedf2b69246ba764b32b533a268",
             "package": "@azure/msal-angular"
           }
@@ -2681,7 +2439,6 @@
         "none": [
           {
             "comment": "Remove note from FAQ about active accounts not persisting",
-            "author": "thomas.norling@microsoft.com",
             "commit": "db59cc072e50f201f09e03a09a1b7b8355e10ee1",
             "package": "@azure/msal-angular"
           }
@@ -2696,19 +2453,16 @@
         "patch": [
           {
             "comment": "Don't use normalized url in Angular custom nav client #3757",
-            "author": "janutter@microsoft.com",
             "commit": "267087aa1443bdd8a1b0208f300f56e9b8b5b8d5",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "MsalInterceptor relative url fix #3729",
-            "author": "joarroyo@microsoft.com",
             "commit": "18e0a6e4e96c640216759547c2945da46182e4ea",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add window check to msal-guard #3664",
-            "author": "joarroyo@microsoft.com",
             "commit": "e4ee6981f042308d44f97590454b548a0197c3f1",
             "package": "@azure/msal-angular"
           }
@@ -2716,25 +2470,21 @@
         "none": [
           {
             "comment": "Unit test updates",
-            "author": "thomas.norling@microsoft.com",
             "commit": "f0c574a8c2ffeb3132703e7e9e17d01e1898abaa",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Regenerate package-lock #3719",
-            "author": "thomas.norling@microsoft.com",
             "commit": "6c34aa5be3ee9536bd2febd2b7781fcdf0d28786",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "fix: update package lock files",
-            "author": "samuelkamau@microsoft.com",
             "commit": "0199e41269b79de70f7d0da0fb12448db534f784",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Component governance dependency updates #3655",
-            "author": "joarroyo@microsoft.com",
             "commit": "d06ce5f5f4aa774e447d01e9cbf17d05a730bc47",
             "package": "@azure/msal-angular"
           }
@@ -2749,13 +2499,11 @@
         "none": [
           {
             "comment": "Update docs #3586",
-            "author": "joarroyo@microsoft.com",
             "commit": "85224c634353b49064e41202736896c1c12af2e8",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update packge locks",
-            "author": "janutter@microsoft.com",
             "commit": "a96f88d90512c2f5a0063a05ebe22240001d91be",
             "package": "@azure/msal-angular"
           }
@@ -2763,7 +2511,6 @@
         "patch": [
           {
             "comment": "Move MSAL Angular v2 and MSAL React to GA",
-            "author": "janutter@microsoft.com",
             "commit": "40509896e4820db7ec49093a8afc12b151b85a6a",
             "package": "@azure/msal-angular"
           }
@@ -2778,25 +2525,21 @@
         "prerelease": [
           {
             "comment": "Fix navigation bug when clearing auth code from hash in msal-angular #3609",
-            "author": "hemoral@microsoft.com",
             "commit": "a45a8c65a4261c820604db0c3afbe932928b7ace",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update MsalInterceptor to accept HTTP methods in protectedResourceMap #3546",
-            "author": "joarroyo@microsoft.com",
             "commit": "2de8256047baee8ca46702b2a470fe2dfd7f0947",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Properly handle MSAL guard on redirect uri for hash and path routing",
-            "author": "janutter@microsoft.com",
             "commit": "ca43850a0a6bac877b7004d3db45d3b28a01625e",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update msal-angular tooling to angular v11 #3584",
-            "author": "joarroyo@microsoft.com",
             "commit": "ca06366ac7c34e9e48fe67f18fef34dab3fab408",
             "package": "@azure/msal-angular"
           }
@@ -2804,13 +2547,11 @@
         "none": [
           {
             "comment": "[docs] updates and replacements",
-            "author": "dogan.erisen@gmail.com",
             "commit": "56a947b117302218a625d365b63e8ad85859125f",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update peer dependencies for msal-angular #3510",
-            "author": "joarroyo@microsoft.com",
             "commit": "1799e51fcd930dfd166f1136ebe72aa9bcd5c000",
             "package": "@azure/msal-angular"
           }
@@ -2825,13 +2566,11 @@
         "prerelease": [
           {
             "comment": "Prevent MSAL Guard from navigating app to url with code hash #3506",
-            "author": "janutter@microsoft.com",
             "commit": "06904071267f726ecb5501d2b75ec71c751cb097",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add .browserslistrc #3471",
-            "author": "thomas.norling@microsoft.com",
             "commit": "04c6d659d4dc76183ef9043075d3b6cacc450c9b",
             "package": "@azure/msal-angular"
           }
@@ -2839,19 +2578,16 @@
         "none": [
           {
             "comment": "Fix msal-angular packge-lock",
-            "author": "janutter@microsoft.com",
             "commit": "41483305debd20a1345262bd0167f1bef64dfd65",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update and fix eslint rules",
-            "author": "janutter@microsoft.com",
             "commit": "70debe58239b6a6fdf4e533a8a1ee057257846a8",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "details added to load dynamic configurations using APP_INITIALIZER",
-            "author": "itvinay12@gmail.com",
             "commit": "d22605301e23a65e28513678a10ab8136f149e80",
             "package": "@azure/msal-angular"
           }
@@ -2866,7 +2602,6 @@
         "prerelease": [
           {
             "comment": "fix(Msal-Angular): Dynamic interceptor authority",
-            "author": "1292510+svrooij@users.noreply.github.com",
             "commit": "ee6480557de68bb84765097e7b3aa79fb2b5977e",
             "package": "@azure/msal-angular"
           }
@@ -2881,7 +2616,6 @@
         "prerelease": [
           {
             "comment": "Update MsalInterceptor types and getScopesForEndpoint with query and relative paths #3307",
-            "author": "joarroyo@microsoft.com",
             "commit": "054804e1c99b9ac58a0e82c917bf0436d73db481",
             "package": "@azure/msal-angular"
           }
@@ -2889,7 +2623,6 @@
         "none": [
           {
             "comment": "Update samples and docs with event payload typecasting #3360",
-            "author": "joarroyo@microsoft.com",
             "commit": "24fda4c133476d87c12ac913f49eb9aff696f68e",
             "package": "@azure/msal-angular"
           }
@@ -2904,25 +2637,21 @@
         "prerelease": [
           {
             "comment": "Add support for logoutPopup API #3044",
-            "author": "thomas.norling@microsoft.com",
             "commit": "5b091a8926cad858b1e00c81b9ff863c5fd40fc4",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add MsalCustomNavigationClient, updates samples and docs #3174",
-            "author": "joarroyo@microsoft.com",
             "commit": "e99568a7060fe53cbea84607e35d2532e9fd605e",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update MsalGuard and _inProgress subject #3269",
-            "author": "joarroyo@microsoft.com",
             "commit": "2f29cb3f2b9cd36e8503ea45f9cf2a4c1a263801",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update MSAL Service handleRedirectObservable hash handling #3243",
-            "author": "joarroyo@microsoft.com",
             "commit": "1b389e80505b610f323347e06ab35249d0d0ecb3",
             "package": "@azure/msal-angular"
           }
@@ -2937,7 +2666,6 @@
         "prerelease": [
           {
             "comment": "fix: #3149 - Msal Redirect Component was not part of the Module",
-            "author": "rchinnakampalli@worldbankgroup.org",
             "commit": "852fff6690bdb86dec2344b0e01106ebfaf9bc59",
             "package": "@azure/msal-angular"
           }
@@ -2945,7 +2673,6 @@
         "none": [
           {
             "comment": "Docs update (#3137)",
-            "author": "joarroyo@microsoft.com",
             "commit": "9dbd969fd6faf7215887746add05cd370d291674",
             "package": "@azure/msal-angular"
           }
@@ -2960,19 +2687,16 @@
         "prerelease": [
           {
             "comment": "Fix BroadcastService logging to use msal-angular version, update samples versions, profile, and links (#3015)",
-            "author": "joarroyo@microsoft.com",
             "commit": "e7f09b6ada9dd8812c5c29263338a4afd41f2006",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add FAQ.md and active accounts in sample (#2977)",
-            "author": "joarroyo@microsoft.com",
             "commit": "c8561df04cb8d72328803429da37e45399238b53",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update msal-angular preinstall script to force npm-force-resolutions version (#3074)",
-            "author": "joarroyo@microsoft.com",
             "commit": "65c6b630d97ef5acbfa00e621e2177c7d514009f",
             "package": "@azure/msal-angular"
           }
@@ -2980,25 +2704,21 @@
         "none": [
           {
             "comment": "Add errors doc to msal-angular, update FAQ and redirect docs (#3093)",
-            "author": "joarroyo@microsoft.com",
             "commit": "c26265e6f337cead73979c8da396d09929d963e8",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update angular docs and samples with incremental vs. upfront consent of scopes (#3051)",
-            "author": "joarroyo@microsoft.com",
             "commit": "ec7b363ce639e15dd4f34049ad9e95e93e26c183",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Correct spelling mistake for 0.x-1.x-upgrade-guide.md",
-            "author": "30316250+wmundev@users.noreply.github.com",
             "commit": "1ffad19b63fc55b899eca850fb165241ad66e589",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add docs and sample for angular client-side navigation (#3073)",
-            "author": "joarroyo@microsoft.com",
             "commit": "bcf87e1077a1bd75b77d7b700d4197d64c8799a2",
             "package": "@azure/msal-angular"
           }
@@ -3013,7 +2733,6 @@
         "prerelease": [
           {
             "comment": "Await loginRedirect in MSAL Guard to prevent race conditions",
-            "author": "janutter@microsoft.com",
             "commit": "d33571952cfaf696b5151e46149b2f27cf1dfcdc",
             "package": "@azure/msal-angular"
           }
@@ -3028,19 +2747,16 @@
         "prerelease": [
           {
             "comment": "Msal-angular typedocs and instrumentation (#2863)",
-            "author": "joarroyo@microsoft.com",
             "commit": "b5815fe4b20a701cd0210bdfb0b16441f1e8dcfb",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Fix version.json import errors (#2993)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "6dc3bc9e2148bc53b181d9f079f6e11e0159620b",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update ssoSilent and cors-api documentation (#2971)",
-            "author": "joarroyo@microsoft.com",
             "commit": "a41c9f8a2035ed0965a21b2d6036199c955297e7",
             "package": "@azure/msal-angular"
           }
@@ -3055,13 +2771,11 @@
         "none": [
           {
             "comment": "Typedocs Updates (#2926)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "3fd4a48143ed4fb62b9e3266338b1abda920d68a",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add project references (#2930)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "a836e77e372f1b4da28195d4ad8c0c75d6794875",
             "package": "@azure/msal-angular"
           }
@@ -3069,31 +2783,26 @@
         "prerelease": [
           {
             "comment": "Invoke interaction if MSAL Interceptor resolves with null access token, mitigates B2C service not supporting RTs for multiple resources",
-            "author": "janutter@microsoft.com",
             "commit": "c701a75f041263aa2c7ce29c6d73f0b1ccc2a379",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Pass SKU and version to msal-browser (#2845)",
-            "author": "joarroyo@microsoft.com",
             "commit": "aaa262bad9a65a6bc391b7a7585504f6ad6ff833",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add redirect component, get interactionStatus from msal-browser, add inProgress$, and sample updates (#2885)",
-            "author": "joarroyo@microsoft.com",
             "commit": "ebd726a6eea98ef097d6f9ee1dc45a206d184065",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Get package version from version.json (#2915)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "a6f4702f9439e318a8cb6dc65d1def16351a84fd",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add version detection to msal guard for canLoad interface (#2948)",
-            "author": "joarroyo@microsoft.com",
             "commit": "f0dba5aeb3e0e88ca8816ada5323972e362f9d75",
             "package": "@azure/msal-angular"
           }
@@ -3108,7 +2817,6 @@
         "none": [
           {
             "comment": "Update configuration.md with platformBrowserDynamic (#2879)",
-            "author": "joarroyo@microsoft.com",
             "commit": "04fbd99cab9807919584d065b34e3a342ff88f3e",
             "package": "@azure/msal-angular"
           }
@@ -3123,43 +2831,36 @@
         "none": [
           {
             "comment": "Temporarily use npm-force-resolutions to get update transitive deps for MSAL Angular",
-            "author": "janutter@microsoft.com",
             "commit": "088541486482acf904b8b8d2461fad9f9bddd645",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Update docs and samples (#2764)",
-            "author": "joarroyo@microsoft.com",
             "commit": "0fce9aa83fe0f215a73fda80831c5bbd871d59fc",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Merge angular-v2 to dev (#2709)",
-            "author": "joarroyo@microsoft.com",
             "commit": "76a88f98fbab73fd6c0ad6d04b294814c169fc10",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "package-lock update",
-            "author": "prkanher@microsoft.com",
             "commit": "c092667cd997935625eafbc491ede54417d4b657",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add docs for Angular Universal SSR (#2746)",
-            "author": "joarroyo@microsoft.com",
             "commit": "4a90d46733b197b578955d6d54a7fad606bc4f05",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "package.lock changes",
-            "author": "samuel.kamau@microsoft.com",
             "commit": "0d8e60f38340cb7b9a49dc3e0be28503105b5857",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "package.lock change",
-            "author": "samuel.kamau@microsoft.com",
             "commit": "4e50ca592f5a17578072be9e4ac28e05b3e6d594",
             "package": "@azure/msal-angular"
           }
@@ -3167,25 +2868,21 @@
         "prerelease": [
           {
             "comment": "Make scopes optional for msal-guard config (#2829)",
-            "author": "joarroyo@microsoft.com",
             "commit": "b2f0bf9b492fa691b373612a7ac20b7763acd65a",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Interceptor, guard, and samples to use active account (#2784)",
-            "author": "joarroyo@microsoft.com",
             "commit": "7d2b1014e36bb3234b8a48618a5805a44d7a5dc8",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Msal guard supports angular routes for login failure (#2803)",
-            "author": "joarroyo@microsoft.com",
             "commit": "984098e18ac9af4fcdda46d87d7f5503d135f580",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "Add additional interfaces to msal-guard (#2759)",
-            "author": "joarroyo@microsoft.com",
             "commit": "70888a7b0dde9d2d7fa9e344ad21ad9de6bae39a",
             "package": "@azure/msal-angular"
           }
@@ -3200,7 +2897,6 @@
         "none": [
           {
             "comment": "Update readme and docs (#2638)",
-            "author": "joarroyo@microsoft.com",
             "commit": "ce8c0a1f8e0843d6be7a5dff9985bc38f4ca09a5",
             "package": "@azure/msal-angular"
           }
@@ -3208,7 +2904,6 @@
         "prerelease": [
           {
             "comment": "MSAL Angular v2 alpha.1 changes",
-            "author": "janutter@microsoft.com",
             "commit": "ad26bb58337d762e1ab60432ad7989b642c4a59c",
             "package": "@azure/msal-angular"
           }
@@ -3223,7 +2918,6 @@
         "prerelease": [
           {
             "comment": "Add msal-angular-v2-alpha-0 (#2463)",
-            "author": "joarroyo@microsoft.com",
             "commit": "31127561c00ce7d24e9a3059399140ab7984eb31",
             "package": "@azure/msal-angular"
           }
@@ -3238,7 +2932,6 @@
         "patch": [
           {
             "comment": "Pass generic to ModuleWithProviders for MsalModule v1, set supported Angular versions to 6-9 (#2577)",
-            "author": "janutter@microsoft.com",
             "commit": "8cf918d4dc99fe5c09d0b20b138fe71fd3ddb3a1",
             "package": "@azure/msal-angular"
           }
@@ -3253,7 +2946,6 @@
         "none": [
           {
             "comment": "Build Pipeline Changes (#2406)",
-            "author": "thomas.norling@microsoft.com",
             "commit": "af8459c0d53a4dc2bf495017608c0bb03004d006",
             "package": "@azure/msal-angular"
           }
@@ -3268,7 +2960,6 @@
         "none": [
           {
             "comment": "Add eslint rules for imports, unused variables, and copyright header (#2345)",
-            "author": "janutter@microsoft.com",
             "commit": "64a4f9e868e63346dfd711dec717abe7fd14d949",
             "package": "@azure/msal-angular"
           }
@@ -3283,7 +2974,6 @@
         "none": [
           {
             "comment": "Updating package-lock.json",
-            "author": "prkanher@microsoft.com",
             "commit": "3cffbc99730532bbd0b35f2e3a9df17f032c0675",
             "package": "@azure/msal-angular"
           }
@@ -3298,19 +2988,16 @@
         "none": [
           {
             "comment": "Update MSAL Angular to use central lint configuration",
-            "author": "janutter@microsoft.com",
             "commit": "fc49c6f16b3f7a62a67d249107fc484272133305",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "update package-lock.json",
-            "author": "prkanher@microsoft.com",
             "commit": "0b296f957303031552a8b768f56310488a9e63d2",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "package.lock changes",
-            "author": "sameera.gajjarapu@microsoft.com",
             "commit": "9760b6ff6c0ad403ac1b26968cb10d3d7e72a6fd",
             "package": "@azure/msal-angular"
           }
@@ -3325,7 +3012,6 @@
         "minor": [
           {
             "comment": "Update protectedResources with wildcard, remove unprotectedResources from msal-angular (#2029)",
-            "author": "joarroyo@microsoft.com",
             "commit": "1485f29f10687f05aca3d8cbe8185de47e08a40a",
             "package": "@azure/msal-angular"
           }
@@ -3340,13 +3026,11 @@
         "none": [
           {
             "comment": "Improved documentation of handleRedirectCallback in msal-angular (#2032)",
-            "author": "jamckenn@microsoft.com",
             "commit": "7868d2f99313d1ffe943c28f3516dd0a92fa33ba",
             "package": "@azure/msal-angular"
           },
           {
             "comment": "updating files for automated release steps",
-            "author": "prkanher@microsoft.com",
             "commit": "2c937a52cef36cbc84231f8868b4251529fa38c9",
             "package": "@azure/msal-angular"
           }

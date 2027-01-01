@@ -3,6 +3,7 @@
  * Licensed under the MIT License.
  */
 
+import { ClientConfigurationErrorCodes } from "@azure/msal-common/browser";
 import { broadcastResponseToMainFrame } from "../../src/redirect_bridge/index.js";
 import { NavigationClient } from "../../src/navigation/NavigationClient.js";
 import { parseAuthResponseFromUrl } from "../../src/utils/BrowserUtils.js";
@@ -229,6 +230,36 @@ describe("broadcastResponseToMainFrame", () => {
             // window.close should NOT be called for redirect (early return)
             expect(window.close).not.toHaveBeenCalled();
         });
+
+        it.each(["hash", "search"] as const)(
+            "clears the callback %s when the cached start page is rejected",
+            async (field) => {
+                mockSessionStorage["msal.interaction.status"] = JSON.stringify({
+                    clientId: "test-client",
+                    type: "signin",
+                });
+                mockSessionStorage["msal.test-client.request.origin"] =
+                    "custom:page";
+                window.location[field] =
+                    field === "hash"
+                        ? TEST_HASHES.TEST_SUCCESS_CODE_HASH_REDIRECT
+                        : `?state=${TEST_STATE_VALUES.TEST_STATE_REDIRECT}&code=test_code`;
+                await expect(
+                    broadcastResponseToMainFrame()
+                ).rejects.toMatchObject({
+                    errorCode: ClientConfigurationErrorCodes.urlParseError,
+                });
+                expect(mockHistoryReplaceState).toHaveBeenCalledWith(
+                    null,
+                    "",
+                    `${window.location.origin}${window.location.pathname}`
+                );
+                expect(window.sessionStorage.setItem).not.toHaveBeenCalled();
+                expect(
+                    mockNavigationClient.navigateInternal
+                ).not.toHaveBeenCalled();
+            }
+        );
 
         it("caches payload in sessionStorage and navigates to origin URL when client_id is present", async () => {
             const testClientId = "test-client-id-123";

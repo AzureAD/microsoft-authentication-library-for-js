@@ -1,8 +1,17 @@
 # Change Log - @azure/msal-angular
 
-<!-- This log was last generated on Fri, 18 Dec 2026 07:21:19 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 01 Jan 2027 01:15:29 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 6.4.2
+
+Fri, 01 Jan 2027 01:15:29 GMT
+
+### Patches
+
+- Align interceptor resource matching with resolved request URLs, ports, and query parameters.
+- Bump @azure/msal-browser to v5.32.1
 
 ## 6.4.1
 
@@ -10,8 +19,8 @@ Fri, 18 Dec 2026 07:21:19 GMT
 
 ### Patches
 
-- Align Angular build tooling with the public 3P tooling update [#2](https://msft.ghe.com/security/msal-javascript/pull/2) (223556219+Copilot@users.noreply.github.com)
-- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
+- Align Angular build tooling with the public 3P tooling update [#2](https://msft.ghe.com/security/msal-javascript/pull/2)
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)
 - Bump @azure/msal-browser to v5.32.0
 
 ## 6.4.0
@@ -36,7 +45,7 @@ Thu, 12 Nov 2026 18:58:53 GMT
 
 ### Patches
 
-- Update Angular build tooling dependencies [#8976](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8976) (spingale@microsoft.com)
+- Update Angular build tooling dependencies [#8976](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8976)
 - Bump @azure/msal-browser to v5.29.1
 
 ## 6.3.1
@@ -77,8 +86,8 @@ Tue, 13 Oct 2026 19:04:35 GMT
 
 ### Patches
 
-- Update Angular framework dependencies to 22.2.1 [#8906](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8906) (lalima.sharda@gmail.com)
-- Upgrade Angular tooling dependencies to patched versions [#8887](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8887) (joarroyo@microsoft.com)
+- Update Angular framework dependencies to 22.2.1 [#8906](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8906)
+- Upgrade Angular tooling dependencies to patched versions [#8887](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8887)
 - Bump @azure/msal-browser to v5.25.1
 
 ## 6.2.2
@@ -107,7 +116,7 @@ Fri, 28 Aug 2026 21:29:53 GMT
 
 ### Patches
 
-- Bump @angular-devkit/build-angular to 22.1.x to pull patched http-proxy-middleware 4.2.0 (GHSA-gcq2-9pq2-cxqm) [#8781](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8781) (lalima.sharda@gmail.com)
+- Bump @angular-devkit/build-angular to 22.1.x to pull patched http-proxy-middleware 4.2.0 (GHSA-gcq2-9pq2-cxqm) [#8781](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8781)
 
 ## 6.1.0
 
@@ -139,7 +148,7 @@ Wed, 15 Jul 2026 22:35:35 GMT
 
 ### Patches
 
-- Disallow major changes in MSAL Angular [#8702](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8702) (shylasummers@microsoft.com)
+- Disallow major changes in MSAL Angular [#8702](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8702)
 - Bump @azure/msal-browser to v5.17.1
 
 ## 6.0.0
@@ -148,7 +157,7 @@ Tue, 07 Jul 2026 22:16:01 GMT
 
 ### Major changes
 
-- Upgrade MSAL Angular to Angular 22 [#8646](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8646) (shylasummers@microsoft.com)
+- Upgrade MSAL Angular to Angular 22 [#8646](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8646)
 - Bump @azure/msal-browser to v5.17.0
 
 ## 5.3.1
@@ -165,7 +174,7 @@ Tue, 23 Jun 2026 22:19:29 GMT
 
 ### Minor changes
 
-- Pass correlationId to errors to match the updated msal-browser error signature [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609) (sameera.gajjarapu@microsoft.com)
+- Pass correlationId to errors to match the updated msal-browser error signature [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609)
 - Bump @azure/msal-browser to v5.15.0
 
 ## 5.2.8
@@ -263,8 +272,8 @@ Fri, 13 Mar 2026 22:36:57 GMT
 
 ### Patches
 
-- Add strictMatching runtime warning when strictMatching is not explicitly configured [#8388](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8388) (joarroyo@microsoft.com)
-- Update angular dependencies (joarroyo@microsoft.com)
+- Add strictMatching runtime warning when strictMatching is not explicitly configured [#8388](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8388)
+- Update angular dependencies
 - Bump @azure/msal-browser to v5.5.0
 - Bump eslint-config-msal to v0.0.0
 
@@ -283,13 +292,13 @@ Tue, 24 Feb 2026 21:51:51 GMT
 
 ### Minor changes
 
-- Make strictMatching default [#8355](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8355) (joarroyo@microsoft.com)
+- Make strictMatching default [#8355](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8355)
 - Bump @azure/msal-browser to v5.3.0
 - Bump eslint-config-msal to v0.0.0
 
 ### Patches
 
-- Update dev dependencies [#8335](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8335) (joarroyo@microsoft.com)
+- Update dev dependencies [#8335](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8335)
 
 ## 5.0.4
 
@@ -297,7 +306,7 @@ Tue, 10 Feb 2026 23:04:27 GMT
 
 ### Patches
 
-- Add handleRedirectObservable options [#8278](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/8278) (thomas.norling@microsoft.com)
+- Add handleRedirectObservable options [#8278](https://github.com/AzureAD/microsoft-authentication-library-for-js/issues/8278)
 - Bump @azure/msal-browser to v5.2.0
 - Bump eslint-config-msal to v0.0.0
 
@@ -316,29 +325,29 @@ Sat, 17 Jan 2026 03:11:36 GMT
 
 ### Major changes
 
-- dx: Fix InjectionToken types to allow new Angular 14+ inject(TOKEN) syntax. (bradkovach@gmail.com)
-- Drop support for Angular 17 and below, add support for Angular 20 (thomas.norling@microsoft.com)
-- Remove deprecated functions and parameters (shylasummers@microsoft.com)
-- Upgrade MSAL Angular to Angular 19 (shylasummers@microsoft.com)
-- Update handleRedirectPromise signature to consolidate hash into options type (hemoral@microsoft.com)
+- dx: Fix InjectionToken types to allow new Angular 14+ inject(TOKEN) syntax.
+- Drop support for Angular 17 and below, add support for Angular 20
+- Remove deprecated functions and parameters
+- Upgrade MSAL Angular to Angular 19
+- Update handleRedirectPromise signature to consolidate hash into options type
 
 ### Minor changes
 
-- Make correlation id mandatory for Logger calls #8071 (kshabelko@microsoft.com)
-- Update rxjs dependency #7726 (joarroyo@microsoft.com)
+- Make correlation id mandatory for Logger calls #8071
+- Update rxjs dependency #7726
 
 ### Patches
 
 - Bump @azure/msal-browser to v5.0.2
 - Bump eslint-config-msal to v0.0.0
-- Remove beta tag (joarroyo@microsoft.com)
-- Remove legacy APIs (shylasummers@microsoft.com)
+- Remove beta tag
+- Remove legacy APIs
 
 ### Changes
 
-- Mark package for prerelease (beta) (msaljsbuilds@microsoft.com)
-- Bump to pre-release alpha (hemoral@microsoft.com)
-- Remove dependency on msal-browser Util functions [#8122](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8122) (thomas.norling@microsoft.com)
+- Mark package for prerelease (beta)
+- Bump to pre-release alpha
+- Remove dependency on msal-browser Util functions [#8122](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8122)
 
 ## 4.0.25
 
@@ -445,7 +454,7 @@ Tue, 01 Jul 2025 14:23:25 GMT
 
 ### Patches
 
-- Fix build output during publishing (shylasummers@microsoft.com)
+- Fix build output during publishing
 - Bump @azure/msal-browser to v4.14.0
 - Bump eslint-config-msal to v0.0.0
 
@@ -473,7 +482,7 @@ Tue, 29 Apr 2025 20:25:48 GMT
 
 ### Patches
 
-- Fix circular dependency (thomas.norling@microsoft.com)
+- Fix circular dependency
 - Bump @azure/msal-browser to v4.11.1
 - Bump eslint-config-msal to v0.0.0
 
@@ -492,8 +501,8 @@ Tue, 08 Apr 2025 16:56:05 GMT
 
 ### Patches
 
-- added resetInProgressEvent function to reset event after handleRedirectPromise is called #7682 (lalimasharda@microsoft.com)
-- Deprecate logout() in Angular (shylasummers@microsoft.com)
+- added resetInProgressEvent function to reset event after handleRedirectPromise is called #7682
+- Deprecate logout() in Angular
 - Bump @azure/msal-browser to v4.10.0
 - Bump eslint-config-msal to v0.0.0
 
@@ -503,7 +512,7 @@ Tue, 25 Mar 2025 22:29:34 GMT
 
 ### Patches
 
-- Fix request type for ssoSilent (thomas.norling@microsoft.com)
+- Fix request type for ssoSilent
 - Bump @azure/msal-browser to v4.9.0
 - Bump eslint-config-msal to v0.0.0
 
@@ -567,7 +576,7 @@ Wed, 15 Jan 2025 05:05:16 GMT
 
 ### Breaking Changes
 
-- Update msal-browser peer dependency to include v4 (thomas.norling@microsoft.com)
+- Update msal-browser peer dependency to include v4
 
 Please see the msal-browser [migration guide](https://github.com/AzureAD/microsoft-authentication-library-for-js/blob/dev/lib/msal-browser/docs/v3-migration.md) for more details on what's changed in v4.
 
@@ -640,7 +649,7 @@ Tue, 04 Jun 2024 00:08:57 GMT
 
 ### Patches
 
-- Fix query string instead of HostNameAndPort bug in MsalInterceptor #7137 (joarroyo@microsoft.com)
+- Fix query string instead of HostNameAndPort bug in MsalInterceptor #7137
 - Bump @azure/msal-browser to v3.16.0
 - Bump eslint-config-msal to v0.0.0
 
@@ -769,7 +778,7 @@ Wed, 06 Sep 2023 17:19:21 GMT
 
 ### Patches
 
-- Remove `files` from `package.json` that breaks packaging/deploying #6442 (kshabelko@microsoft.com)
+- Remove `files` from `package.json` that breaks packaging/deploying #6442
 
 ## 3.0.3
 
@@ -777,8 +786,8 @@ Tue, 05 Sep 2023 22:13:47 GMT
 
 ### Patches
 
-- Add a linter rule to avoid floating promises #6421 (sameera.gajjarapu@microsoft.com)
-- Fix for source-map related errors #6398 (lalimasharda@microsoft.com)
+- Add a linter rule to avoid floating promises #6421
+- Fix for source-map related errors #6398
 - Bump @azure/msal-browser to v3.1.0
 
 ## 3.0.2
@@ -795,7 +804,7 @@ Fri, 11 Aug 2023 19:00:44 GMT
 
 ### Patches
 
-- Fix Angular deploy #6316 (hemoral@microsoft.com)
+- Fix Angular deploy #6316
 - Bump @azure/msal-browser to v3.0.1
 
 ## 3.0.0
@@ -804,19 +813,19 @@ Mon, 07 Aug 2023 18:15:15 GMT
 
 ### Major changes
 
-- Update msal-angular to Angular 15 (joarroyo@microsoft.com)
-- Rebase dev onto v3 #5843 (kshabelko@microsoft.com)
+- Update msal-angular to Angular 15
+- Rebase dev onto v3 #5843
 - Bump @azure/msal-browser to v3.0.0
 
 ### Minor changes
 
-- Remove unused main field in package.json #6190 (thomas.norling@microsoft.com)
-- Update log to match name change #6036 (joarroyo@microsoft.com)
-- Update rxjs dev dependency #6004 (joarroyo@microsoft.com)
+- Remove unused main field in package.json #6190
+- Update log to match name change #6036
+- Update rxjs dev dependency #6004
 
 ### Patches
 
-- Fix package-lock.json #5788 (kshabelko@microsoft.com)
+- Fix package-lock.json #5788
 
 ## 2.5.7
 
@@ -840,7 +849,7 @@ Tue, 07 Mar 2023 16:48:51 GMT
 
 ### Patches
 
-- Avoid throwing 'Interaction is currently in progress' error in msal interceptor #5146 (ykshtein@gmail.com)
+- Avoid throwing 'Interaction is currently in progress' error in msal interceptor #5146
 - Bump @azure/msal-browser to v2.34.0
 
 ## 2.5.3
@@ -849,7 +858,7 @@ Mon, 06 Feb 2023 18:51:51 GMT
 
 ### Patches
 
-- Update ProtectedResourceScopes type to allow unprotected resource for concrete request type (#5563) (milos.buda@hotmail.com)
+- Update ProtectedResourceScopes type to allow unprotected resource for concrete request type (#5563)
 - Bump @azure/msal-browser to v2.33.0
 
 ## 2.5.2
@@ -930,7 +939,7 @@ Mon, 18 Jul 2022 23:26:21 GMT
 
 ### Minor changes
 
-- Add MsalBroadcastService configurations, allow replay of past events #4998 (joarroyo@microsoft.com)
+- Add MsalBroadcastService configurations, allow replay of past events #4998
 - Bump @azure/msal-browser to v2.28.0
 
 ## 2.3.3
@@ -963,7 +972,7 @@ Mon, 02 May 2022 22:23:33 GMT
 
 ### Minor changes
 
-- Add support for acquiring tokens from the native broker #4531 (thomas.norling@microsoft.com)
+- Add support for acquiring tokens from the native broker #4531
 - Bump @azure/msal-browser to v2.24.0
 
 ## 2.2.0
@@ -972,7 +981,7 @@ Mon, 04 Apr 2022 21:12:41 GMT
 
 ### Minor changes
 
-- Add support for rxjs v7 and Angular 13 #4605 (rginsburg@microsoft.com)
+- Add support for rxjs v7 and Angular 13 #4605
 - Bump @azure/msal-browser to v2.23.0
 
 ## 2.1.2
@@ -1005,7 +1014,7 @@ Tue, 07 Dec 2021 00:17:01 GMT
 
 ### Patches
 
-- Fix angular guard /code check to ensure proper length #4249 (janutter@microsoft.com)
+- Fix angular guard /code check to ensure proper length #4249
 - Bump @azure/msal-browser to v2.20.0
 
 ## 2.0.5
@@ -1014,8 +1023,8 @@ Mon, 01 Nov 2021 23:53:22 GMT
 
 ### Patches
 
-- Fix redirect processing when allowRedirectInIframe: true #4142 (thomas.norling@microsoft.com)
-- Ensure code is in fragment for Angular guard #4190 (janutter@microsoft.com)
+- Fix redirect processing when allowRedirectInIframe: true #4142
+- Ensure code is in fragment for Angular guard #4190
 - Bump @azure/msal-browser to v2.19.0
 
 ## 2.0.4
@@ -1024,7 +1033,7 @@ Mon, 04 Oct 2021 23:12:35 GMT
 
 ### Patches
 
-- Export library version #4124 (thomas.norling@microsoft.com)
+- Export library version #4124
 - Bump @azure/msal-browser to v2.18.0
 
 ## 2.0.3
@@ -1033,8 +1042,8 @@ Tue, 07 Sep 2021 23:22:24 GMT
 
 ### Patches
 
-- Fix inProgress state bug when returning from a redirect #4013 (thomas.norling@microsoft.com)
-- Fix infinite reload on route protected by MsalGuard when '#code=' appears in the url #3995 (thomas.norling@microsoft.com)
+- Fix inProgress state bug when returning from a redirect #4013
+- Fix infinite reload on route protected by MsalGuard when '#code=' appears in the url #3995
 
 ## 2.0.2
 
@@ -1042,8 +1051,8 @@ Thu, 22 Jul 2021 22:50:22 GMT
 
 ### Patches
 
-- allow unprotect resources on certain http methods #3878 (daniel.vargastr@gmail.com)
-- fix: fixing the npm audit issues (samuelkamau@microsoft.com)
+- allow unprotect resources on certain http methods #3878
+- fix: fixing the npm audit issues
 
 ## 2.0.1
 
@@ -1051,9 +1060,9 @@ Mon, 28 Jun 2021 23:39:48 GMT
 
 ### Patches
 
-- Don't use normalized url in Angular custom nav client #3757 (janutter@microsoft.com)
-- MsalInterceptor relative url fix #3729 (joarroyo@microsoft.com)
-- Add window check to msal-guard #3664 (joarroyo@microsoft.com)
+- Don't use normalized url in Angular custom nav client #3757
+- MsalInterceptor relative url fix #3729
+- Add window check to msal-guard #3664
 
 ## 2.0.0
 
@@ -1061,7 +1070,7 @@ Thu, 13 May 2021 18:34:08 GMT
 
 ### Patches
 
-- Move MSAL Angular v2 and MSAL React to GA (janutter@microsoft.com)
+- Move MSAL Angular v2 and MSAL React to GA
 
 ## 2.0.0-beta.6
 
@@ -1069,10 +1078,10 @@ Wed, 12 May 2021 18:35:03 GMT
 
 ### Changes
 
-- Fix navigation bug when clearing auth code from hash in msal-angular #3609 (hemoral@microsoft.com)
-- Update MsalInterceptor to accept HTTP methods in protectedResourceMap #3546 (joarroyo@microsoft.com)
-- Properly handle MSAL guard on redirect uri for hash and path routing (janutter@microsoft.com)
-- Update msal-angular tooling to angular v11 #3584 (joarroyo@microsoft.com)
+- Fix navigation bug when clearing auth code from hash in msal-angular #3609
+- Update MsalInterceptor to accept HTTP methods in protectedResourceMap #3546
+- Properly handle MSAL guard on redirect uri for hash and path routing
+- Update msal-angular tooling to angular v11 #3584
 
 ## 2.0.0-beta.5
 
@@ -1080,8 +1089,8 @@ Thu, 22 Apr 2021 23:26:08 GMT
 
 ### Changes
 
-- Prevent MSAL Guard from navigating app to url with code hash #3506 (janutter@microsoft.com)
-- Add .browserslistrc #3471 (thomas.norling@microsoft.com)
+- Prevent MSAL Guard from navigating app to url with code hash #3506
+- Add .browserslistrc #3471
 
 ## 2.0.0-beta.4
 
@@ -1089,7 +1098,7 @@ Wed, 14 Apr 2021 18:39:53 GMT
 
 ### Changes
 
-- fix(Msal-Angular): Dynamic interceptor authority (1292510+svrooij@users.noreply.github.com)
+- fix(Msal-Angular): Dynamic interceptor authority
 
 ## 2.0.0-beta.3
 
@@ -1097,7 +1106,7 @@ Wed, 31 Mar 2021 22:25:57 GMT
 
 ### Changes
 
-- Update MsalInterceptor types and getScopesForEndpoint with query and relative paths #3307 (joarroyo@microsoft.com)
+- Update MsalInterceptor types and getScopesForEndpoint with query and relative paths #3307
 
 ## 2.0.0-beta.2
 
@@ -1105,10 +1114,10 @@ Wed, 24 Mar 2021 22:55:46 GMT
 
 ### Changes
 
-- Add support for logoutPopup API #3044 (thomas.norling@microsoft.com)
-- Add MsalCustomNavigationClient, updates samples and docs #3174 (joarroyo@microsoft.com)
-- Update MsalGuard and \_inProgress subject #3269 (joarroyo@microsoft.com)
-- Update MSAL Service handleRedirectObservable hash handling #3243 (joarroyo@microsoft.com)
+- Add support for logoutPopup API #3044
+- Add MsalCustomNavigationClient, updates samples and docs #3174
+- Update MsalGuard and \_inProgress subject #3269
+- Update MSAL Service handleRedirectObservable hash handling #3243
 
 ## 2.0.0-beta.1
 
@@ -1116,7 +1125,7 @@ Mon, 15 Mar 2021 23:45:17 GMT
 
 ### Changes
 
-- fix: #3149 - Msal Redirect Component was not part of the Module (rchinnakampalli@worldbankgroup.org)
+- fix: #3149 - Msal Redirect Component was not part of the Module
 
 ## 2.0.0-beta.0
 
@@ -1124,9 +1133,9 @@ Wed, 03 Mar 2021 21:47:05 GMT
 
 ### Changes
 
-- Fix BroadcastService logging to use msal-angular version, update samples versions, profile, and links (#3015) (joarroyo@microsoft.com)
-- Add FAQ.md and active accounts in sample (#2977) (joarroyo@microsoft.com)
-- Update msal-angular preinstall script to force npm-force-resolutions version (#3074) (joarroyo@microsoft.com)
+- Fix BroadcastService logging to use msal-angular version, update samples versions, profile, and links (#3015)
+- Add FAQ.md and active accounts in sample (#2977)
+- Update msal-angular preinstall script to force npm-force-resolutions version (#3074)
 
 ## 2.0.0-alpha.6
 
@@ -1134,7 +1143,7 @@ Thu, 18 Feb 2021 00:34:32 GMT
 
 ### Changes
 
-- Await loginRedirect in MSAL Guard to prevent race conditions (janutter@microsoft.com)
+- Await loginRedirect in MSAL Guard to prevent race conditions
 
 ## 2.0.0-alpha.5
 
@@ -1142,9 +1151,9 @@ Tue, 09 Feb 2021 01:48:22 GMT
 
 ### Changes
 
-- Msal-angular typedocs and instrumentation (#2863) (joarroyo@microsoft.com)
-- Fix version.json import errors (#2993) (thomas.norling@microsoft.com)
-- Update ssoSilent and cors-api documentation (#2971) (joarroyo@microsoft.com)
+- Msal-angular typedocs and instrumentation (#2863)
+- Fix version.json import errors (#2993)
+- Update ssoSilent and cors-api documentation (#2971)
 
 ## 2.0.0-alpha.4
 
@@ -1152,11 +1161,11 @@ Tue, 02 Feb 2021 01:56:47 GMT
 
 ### Changes
 
-- Invoke interaction if MSAL Interceptor resolves with null access token, mitigates B2C service not supporting RTs for multiple resources (janutter@microsoft.com)
-- Pass SKU and version to msal-browser (#2845) (joarroyo@microsoft.com)
-- Add redirect component, get interactionStatus from msal-browser, add inProgress$, and sample updates (#2885) (joarroyo@microsoft.com)
-- Get package version from version.json (#2915) (thomas.norling@microsoft.com)
-- Add version detection to msal guard for canLoad interface (#2948) (joarroyo@microsoft.com)
+- Invoke interaction if MSAL Interceptor resolves with null access token, mitigates B2C service not supporting RTs for multiple resources
+- Pass SKU and version to msal-browser (#2845)
+- Add redirect component, get interactionStatus from msal-browser, add inProgress$, and sample updates (#2885)
+- Get package version from version.json (#2915)
+- Add version detection to msal guard for canLoad interface (#2948)
 
 ## 2.0.0-alpha.3
 
@@ -1164,10 +1173,10 @@ Tue, 12 Jan 2021 00:51:26 GMT
 
 ### Changes
 
-- Make scopes optional for msal-guard config (#2829) (joarroyo@microsoft.com)
-- Interceptor, guard, and samples to use active account (#2784) (joarroyo@microsoft.com)
-- Msal guard supports angular routes for login failure (#2803) (joarroyo@microsoft.com)
-- Add additional interfaces to msal-guard (#2759) (joarroyo@microsoft.com)
+- Make scopes optional for msal-guard config (#2829)
+- Interceptor, guard, and samples to use active account (#2784)
+- Msal guard supports angular routes for login failure (#2803)
+- Add additional interfaces to msal-guard (#2759)
 
 ## 2.0.0-alpha.1
 
@@ -1175,7 +1184,7 @@ Mon, 07 Dec 2020 23:02:52 GMT
 
 ### Changes
 
-- MSAL Angular v2 alpha.1 changes (janutter@microsoft.com)
+- MSAL Angular v2 alpha.1 changes
 
 ## 2.0.0-alpha.0
 
@@ -1183,7 +1192,7 @@ Thu, 12 Nov 2020 00:45:30 GMT
 
 ### Changes
 
-- Add msal-angular-v2-alpha-0 (#2463) (joarroyo@microsoft.com)
+- Add msal-angular-v2-alpha-0 (#2463)
 
 ## 1.1.2
 
@@ -1191,7 +1200,7 @@ Wed, 11 Nov 2020 23:33:20 GMT
 
 ### Patches
 
-- Pass generic to ModuleWithProviders for MsalModule v1, set supported Angular versions to 6-9 (#2577) (janutter@microsoft.com)
+- Pass generic to ModuleWithProviders for MsalModule v1, set supported Angular versions to 6-9 (#2577)
 
 ## 1.1.0
 
@@ -1199,7 +1208,7 @@ Tue, 25 Aug 2020 00:40:45 GMT
 
 ### Minor changes
 
-- Update protectedResources with wildcard, remove unprotectedResources from msal-angular (#2029) (joarroyo@microsoft.com)
+- Update protectedResources with wildcard, remove unprotectedResources from msal-angular (#2029)
 
 ## 1.0.0
 

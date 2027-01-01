@@ -20,6 +20,7 @@ import { HttpMethod } from "../utils/Constants.js";
  * This class provides a clean interface for making HTTP requests using the modern
  * fetch API available in Node.js 18+. It replaces the previous implementation that
  * relied on custom proxy handling and the legacy http/https modules.
+ * HTTP redirects are rejected rather than forwarding requests to another endpoint.
  */
 export class HttpClient implements INetworkModule {
     /**
@@ -115,6 +116,7 @@ export class HttpClient implements INetworkModule {
 
         const fetchOptions: RequestInit = {
             method: method,
+            redirect: "error",
             headers: getFetchHeaders(options),
             signal: controller.signal, // Enable cancellation via AbortController
         };

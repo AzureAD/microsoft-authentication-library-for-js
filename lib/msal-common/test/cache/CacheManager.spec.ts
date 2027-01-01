@@ -3521,6 +3521,53 @@ describe("CacheManager.ts test cases", () => {
         ).toBeNull();
     });
 
+    it.each([
+        [undefined, undefined, true],
+        ["https://a.example", "https://a.example", true],
+        ["https://a.example", "https://b.example", false],
+        ["https://a.example", undefined, false],
+        [undefined, "https://a.example", false],
+        [undefined, "", true],
+    ] as const)(
+        "getAccessToken with cached resource %s and requested resource %s",
+        async (cachedResource, resource, matches) => {
+            await mockCache.cacheManager.clear();
+            const account: AccountInfo = {
+                homeAccountId: "uid.utid",
+                localAccountId: "uid",
+                environment: "login.microsoftonline.com",
+                tenantId: TEST_CONFIG.TENANT,
+                username: "user@example.com",
+            };
+            const token = CacheHelpers.createAccessTokenEntity(
+                account.homeAccountId,
+                account.environment,
+                TEST_TOKENS.ACCESS_TOKEN,
+                CACHE_MOCKS.MOCK_CLIENT_ID,
+                account.tenantId,
+                "user.read",
+                4600,
+                4600,
+                mockCrypto.base64Decode,
+                ""
+            );
+            token.resource = cachedResource;
+            await mockCache.cacheManager.setAccessTokenCredential(
+                token,
+                "",
+                false
+            );
+
+            const result = mockCache.cacheManager.getAccessToken(account, {
+                authority: TEST_CONFIG.validAuthority,
+                scopes: ["user.read"],
+                correlationId: TEST_CONFIG.CORRELATION_ID,
+                resource,
+            });
+            expect(result).toEqual(matches ? token : null);
+        }
+    );
+
     it("getAccessToken uses the cached access token key id for DPoP", async () => {
         const dpopAtEntity = CacheHelpers.createAccessTokenEntity(
             "uid.utid",

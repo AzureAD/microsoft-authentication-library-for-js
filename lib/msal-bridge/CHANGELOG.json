@@ -8,6 +8,7 @@
             "comments": {
                 "patch": [
                     {
+                        "author": "sameera.gajjarapu@microsoft.com",
                         "package": "@azure/msal-bridge",
                         "commit": "00844b45e8c906ff6dadf093f63f9cf23d21e62b",
                         "comment": "Promote MSAL Bridge from beta to the mainline 1.0.0 release"

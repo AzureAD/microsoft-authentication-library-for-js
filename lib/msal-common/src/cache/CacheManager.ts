@@ -1534,6 +1534,7 @@ export abstract class CacheManager implements ICacheManager {
                 // Validate value
                 if (
                     accessToken &&
+                    (accessToken.resource || "") === (request.resource || "") &&
                     this.credentialMatchesFilter(
                         accessToken,
                         accessTokenFilter,

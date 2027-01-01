@@ -78,6 +78,8 @@ describe("silent request preparation", () => {
         expect(JSON.parse(prepared.key!)).toEqual({
             ...originalThumbprint,
             accountTenantId: input.account.tenantId,
+            accountEnvironment: input.account.environment,
+            skipBrokerClaims: false,
             forceRefresh: true,
             cacheLookupPolicy: CacheLookupPolicy.Default,
             extraParameters: [["custom", "value"]],
@@ -100,6 +102,45 @@ describe("silent request preparation", () => {
         });
 
         expect(prepared.key).not.toBe(baseline.key);
+    });
+
+    it.each([
+        ["embedded client", { embeddedClientId: "embedded-client" }],
+        [
+            "broker client parameter",
+            { extraParameters: { brk_client_id: "embedded-client" } },
+        ],
+    ] satisfies Array<[string, Partial<SilentRequest>]>)(
+        "distinguishes web broker-claims settings for an %s",
+        (_name, broker) => {
+            const prepare = (skipBrokerClaims?: boolean) =>
+                prepareWebSilentRequest({
+                    ...input,
+                    request: {
+                        ...input.request,
+                        ...broker,
+                        skipBrokerClaims,
+                    },
+                }).key;
+
+            expect(prepare(true)).not.toBe(prepare(false));
+            expect(prepare()).toBe(prepare(false));
+        }
+    );
+
+    it("ignores unused web proof and broker-claims options", () => {
+        const baseline = prepareWebSilentRequest(input);
+        const prepared = prepareWebSilentRequest({
+            ...input,
+            request: {
+                ...input.request,
+                shrNonce: "unused",
+                shrOptions: { header: { alg: "RS256" } },
+                skipBrokerClaims: true,
+            },
+        });
+
+        expect(prepared.key).toBe(baseline.key);
     });
 
     it("does not include DPoP nonce state in the web request key", () => {

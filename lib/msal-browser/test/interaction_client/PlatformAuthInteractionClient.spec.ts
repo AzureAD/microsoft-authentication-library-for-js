@@ -5,6 +5,7 @@
 
 import {
     AccountInfo,
+    ClientConfigurationErrorCodes,
     AuthenticationResult,
     AccountEntity,
     IdTokenEntity,
@@ -154,6 +155,10 @@ describe("PlatformAuthInteractionClient Tests", () => {
         pca = new PublicClientApplication({
             auth: {
                 clientId: TEST_CONFIG.MSAL_CLIENT_ID,
+            },
+            system: {
+                // Preserve broker discovery's timeout path without two 2-second waits per test.
+                nativeBrokerHandshakeTimeout: 1,
             },
             telemetry: {
                 client: new BrowserPerformanceClient({
@@ -5538,6 +5543,27 @@ describe("PlatformAuthInteractionClient Tests", () => {
                 errors: [],
                 failedRequests: [],
             });
+        });
+
+        it("checks the start page before sending the platform request", async () => {
+            const send = jest.spyOn(
+                PlatformAuthExtensionHandler.prototype,
+                "sendMessage"
+            );
+            const navigate = jest.spyOn(
+                NavigationClient.prototype,
+                "navigateExternal"
+            );
+            await expect(
+                platformAuthInteractionClient.acquireTokenRedirect(
+                    { scopes: ["User.Read"], redirectStartPage: "custom:page" },
+                    perfMeasurement
+                )
+            ).rejects.toMatchObject({
+                errorCode: ClientConfigurationErrorCodes.urlParseError,
+            });
+            expect(send).not.toHaveBeenCalled();
+            expect(navigate).not.toHaveBeenCalled();
         });
 
         it("navigates to redirectStartPage when provided and navigateToLoginRequestUrl is true", (done) => {

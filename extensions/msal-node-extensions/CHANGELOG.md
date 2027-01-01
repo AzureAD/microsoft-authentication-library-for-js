@@ -1,8 +1,16 @@
 # Change Log - @azure/msal-node-extensions
 
-<!-- This log was last generated on Fri, 18 Dec 2026 07:21:20 GMT and should not be manually modified. -->
+<!-- This log was last generated on Fri, 01 Jan 2027 01:15:30 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 5.6.6
+
+Fri, 01 Jan 2027 01:15:30 GMT
+
+### Patches
+
+- Bump @azure/msal-common to v16.18.2
 
 ## 5.6.5
 
@@ -10,8 +18,8 @@ Fri, 18 Dec 2026 07:21:20 GMT
 
 ### Patches
 
-- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17) (shylasummers@microsoft.com)
-- Use node-gyp 13 to support Visual Studio 2026 and document contributor build requirements without changing supported application runtimes. [#8992](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8992) (hemoral@microsoft.com)
+- Synchronize current upstream source into Proxima [#17](https://msft.ghe.com/security/msal-javascript/pull/17)
+- Use node-gyp 13 to support Visual Studio 2026 and document contributor build requirements without changing supported application runtimes. [#8992](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8992)
 - Bump @azure/msal-common to v16.18.1
 
 ## 5.6.4
@@ -28,7 +36,7 @@ Wed, 18 Nov 2026 21:34:22 GMT
 
 ### Patches
 
-- Use node-gyp 13 to support Visual Studio 2026 and document contributor build requirements without changing supported application runtimes. [#8992](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8992) (hemoral@microsoft.com)
+- Use node-gyp 13 to support Visual Studio 2026 and document contributor build requirements without changing supported application runtimes. [#8992](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8992)
 - Bump @azure/msal-common to v16.17.0
 
 ## 5.6.2
@@ -149,7 +157,7 @@ Tue, 23 Jun 2026 22:19:30 GMT
 
 ### Minor changes
 
-- Match the updated msal-common error signatures [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609) (sameera.gajjarapu@microsoft.com)
+- Match the updated msal-common error signatures [#8609](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8609)
 - Bump @azure/msal-common to v16.10.0
 
 ## 5.2.5
@@ -174,8 +182,8 @@ Fri, 05 Jun 2026 22:24:22 GMT
 
 ### Patches
 
-- fix: set restrictive file permissions in FilePersistence [#8623](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8623) (thomas.norling@microsoft.com)
-- bump msal-common to version 16.6.3 [#8622](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8622) (lalimasharda@microsoft.com)
+- fix: set restrictive file permissions in FilePersistence [#8623](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8623)
+- bump msal-common to version 16.6.3 [#8622](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8622)
 - Bump @azure/msal-common to v16.7.0
 
 ## 5.2.2
@@ -200,7 +208,7 @@ Thu, 07 May 2026 19:01:04 GMT
 
 ### Minor changes
 
-- Remove duplicate typings in the build output [#8557](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8557) (thomas.norling@microsoft.com)
+- Remove duplicate typings in the build output [#8557](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8557)
 - Bump @azure/msal-common to v16.6.0
 
 ## 5.1.5
@@ -252,7 +260,7 @@ Fri, 13 Mar 2026 22:36:58 GMT
 
 ### Minor changes
 
-- "Add MCP Support [#8363](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8363)" (shylasummers@microsoft.com)
+- "Add MCP Support [#8363](https://github.com/AzureAD/microsoft-authentication-library-for-js/pull/8363)"
 - Bump @azure/msal-common to v16.3.0
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
@@ -308,30 +316,30 @@ Sat, 17 Jan 2026 03:11:36 GMT
 
 ### Major changes
 
-- Remove support for old versions of Node and React #8014 (shylasummers@microsoft.com)
+- Remove support for old versions of Node and React #8014
 
 ### Minor changes
 
-- Make correlation id mandatory for Logger calls #8071 (kshabelko@microsoft.com)
-- Decompose nested constants #7782 (kshabelko@microsoft.com)
+- Make correlation id mandatory for Logger calls #8071
+- Decompose nested constants #7782
 
 ### Patches
 
 - Bump @azure/msal-common to v16.0.2
-- Remove beta tag  (joarroyo@microsoft.com)
-- error surfacing changes (akaliugonna@microsoft.com)
-- Surface Errors from MsalRuntime with Interaction Required #7961 (akaliugonna@microsoft.com)
-- Enable passing of redirect uri to broker plugin #8153 (akaliugonna@microsoft.com)
-- Bump msal-node-runtime to v0.20.0 (akaliugonna@microsoft.com)
+- Remove beta tag 
+- error surfacing changes
+- Surface Errors from MsalRuntime with Interaction Required #7961
+- Enable passing of redirect uri to broker plugin #8153
+- Bump msal-node-runtime to v0.20.0
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
 - Bump rollup-msal to v0.0.0
-- Rename fromNativeBroker to fromPlatformBroker #7940 (shylasummers@microsoft.com)
-- Add handling for redirect URI based on platform #7939 (shylasummers@microsoft.com)
+- Rename fromNativeBroker to fromPlatformBroker #7940
+- Add handling for redirect URI based on platform #7939
 
 ### Changes
 
-- Mark package for prerelease (beta) (msaljsbuilds@microsoft.com)
+- Mark package for prerelease (beta)
 
 ## 1.5.28
 
@@ -372,7 +380,7 @@ Wed, 19 Nov 2025 23:13:10 GMT
 
 ### Patches
 
-- error surfacing changes (akaliugonna@microsoft.com)
+- error surfacing changes
 - Bump @azure/msal-common to v15.13.2
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
@@ -384,7 +392,7 @@ Wed, 29 Oct 2025 00:04:34 GMT
 
 ### Patches
 
-- Bump msal-node-runtime to v0.20.0 (akaliugonna@microsoft.com)
+- Bump msal-node-runtime to v0.20.0
 - Bump @azure/msal-common to v15.13.1
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
@@ -407,7 +415,7 @@ Wed, 27 Aug 2025 00:59:59 GMT
 
 ### Patches
 
-- enable passing of redirect uri (akaliugonna@microsoft.com)
+- enable passing of redirect uri
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
 - Bump rollup-msal to v0.0.0
@@ -429,8 +437,8 @@ Tue, 12 Aug 2025 22:53:33 GMT
 
 ### Patches
 
-- Surface Errors from MsalRuntime with Interaction Required #7961 (akaliugonna@microsoft.com)
-- Bump msal-node-runtime to v0.19.0 (akaliugonna@microsoft.com)
+- Surface Errors from MsalRuntime with Interaction Required #7961
+- Bump msal-node-runtime to v0.19.0
 - Bump @azure/msal-common to v15.11.0
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
@@ -453,7 +461,7 @@ Wed, 23 Jul 2025 14:54:36 GMT
 
 ### Patches
 
-- Add handling for redirect URI based on platform #7908 (shylasummers@microsoft.com)
+- Add handling for redirect URI based on platform #7908
 - Bump @azure/msal-common to v15.9.0
 - Bump eslint-config-msal to v0.0.0
 - Bump msal-test-utils to v0.0.1
@@ -498,7 +506,7 @@ Fri, 30 May 2025 22:36:45 GMT
 
 ### Patches
 
--   update common version (shylasummers@microsoft.com)
+-   update common version
 -   Bump eslint-config-msal to v0.0.0
 -   Bump msal-test-utils to v0.0.1
 -   Bump rollup-msal to v0.0.0
@@ -553,7 +561,7 @@ Tue, 25 Mar 2025 22:29:34 GMT
 
 ### Patches
 
--   Update @azure/msal-node-runtime dependency to ^0.18.1 (thomas.norling@microsoft.com)
+-   Update @azure/msal-node-runtime dependency to ^0.18.1
 -   Bump @azure/msal-common to v15.4.0
 -   Bump eslint-config-msal to v0.0.0
 -   Bump msal-test-utils to v0.0.1
@@ -576,7 +584,7 @@ Tue, 11 Mar 2025 18:51:25 GMT
 
 ### Patches
 
--   Use TimeUtils for time/date conversion #7613 (joarroyo@microsoft.com)
+-   Use TimeUtils for time/date conversion #7613
 -   Bump @azure/msal-common to v15.2.1
 -   Bump eslint-config-msal to v0.0.0
 -   Bump msal-test-utils to v0.0.1
@@ -588,7 +596,7 @@ Tue, 04 Mar 2025 23:02:15 GMT
 
 ### Patches
 
--   Fix NativeBrokerPlugin expiresOn bug #7602 (joarroyo@microsoft.com)
+-   Fix NativeBrokerPlugin expiresOn bug #7602
 -   Bump eslint-config-msal to v0.0.0
 -   Bump rollup-msal to v0.0.0
 
@@ -638,7 +646,7 @@ Wed, 15 Jan 2025 05:05:17 GMT
 
 ### Patches
 
--   Update msal-common dependency (thomas.norling@microsoft.com)
+-   Update msal-common dependency
 -   Bump @azure/msal-common to v15.0.1
 -   Bump eslint-config-msal to v0.0.0
 -   Bump rollup-msal to v0.0.0
@@ -649,7 +657,7 @@ Tue, 19 Nov 2024 17:21:57 GMT
 
 ### Minor changes
 
--   Allow requiring msal-node-extensions without Dpapi dependency (tyleonha@microsoft.com)
+-   Allow requiring msal-node-extensions without Dpapi dependency
 -   Bump eslint-config-msal to v0.0.0
 -   Bump rollup-msal to v0.0.0
 
@@ -669,7 +677,7 @@ Tue, 08 Oct 2024 16:51:05 GMT
 
 ### Minor changes
 
--   Fix POP token acquisition via MsalRuntime (thomas.norling@microsoft.com)
+-   Fix POP token acquisition via MsalRuntime
 -   Bump eslint-config-msal to v0.0.0
 -   Bump rollup-msal to v0.0.0
 
@@ -679,7 +687,7 @@ Thu, 19 Sep 2024 23:48:30 GMT
 
 ### Minor changes
 
--   Fix type resolution when using moduleResolution node16 (thomas.norling@microsoft.com)
+-   Fix type resolution when using moduleResolution node16
 -   Bump @azure/msal-common to v14.15.0
 -   Bump eslint-config-msal to v0.0.0
 -   Bump rollup-msal to v0.0.0
@@ -690,7 +698,7 @@ Tue, 23 Jul 2024 14:19:34 GMT
 
 ### Minor changes
 
--   Track MSAL node SKU for broker flows #7213 (kshabelko@microsoft.com)
+-   Track MSAL node SKU for broker flows #7213
 -   Bump @azure/msal-common to v14.14.0
 -   Bump eslint-config-msal to v0.0.0
 
@@ -753,7 +761,7 @@ Thu, 11 Apr 2024 21:46:57 GMT
 
 ### Patches
 
--   Add install script to workaround regression in npm version 10.4.0 (thomas.norling@microsoft.com)
+-   Add install script to workaround regression in npm version 10.4.0
 -   Bump @azure/msal-common to v14.9.0
 -   Bump eslint-config-msal to v0.0.0
 
@@ -799,7 +807,7 @@ Tue, 23 Jan 2024 00:06:05 GMT
 
 ### Patches
 
--   Create require when it is not defined in MJS (altinokd@microsoft.com)
+-   Create require when it is not defined in MJS
 -   Bump @azure/msal-common to v14.6.1
 
 ## 1.0.9
@@ -808,7 +816,7 @@ Tue, 09 Jan 2024 00:03:25 GMT
 
 ### Patches
 
--   Set engines field to >=16 (thomas.norling@microsoft.com)
+-   Set engines field to >=16
 -   Bump @azure/msal-common to v14.6.0
 
 ## 1.0.8
@@ -817,7 +825,7 @@ Fri, 01 Dec 2023 18:46:06 GMT
 
 ### Patches
 
--   add Node 16 to engines (thomas.norling@microsoft.com)
+-   add Node 16 to engines
 -   Bump @azure/msal-common to v14.5.0
 
 ## 1.0.7
@@ -826,7 +834,7 @@ Tue, 07 Nov 2023 00:01:50 GMT
 
 ### Patches
 
--   fix: Environment.getUserRootDirectory() only ever executes Windows code path (janusz@corechain.tech)
+-   fix: Environment.getUserRootDirectory() only ever executes Windows code path
 -   Bump @azure/msal-common to v14.4.0
 
 ## 1.0.6
@@ -835,7 +843,7 @@ Mon, 30 Oct 2023 21:38:25 GMT
 
 ### Patches
 
--   Fix downstream ESM imports, fixes #6573 (janusz@corechain.tech)
+-   Fix downstream ESM imports, fixes #6573
 -   Bump @azure/msal-common to v14.3.0
 
 ## 1.0.5
@@ -852,8 +860,8 @@ Thu, 05 Oct 2023 18:06:40 GMT
 
 ### Patches
 
--   Refactor ClientAuthError for reduced size #6433 (thomas.norling@microsoft.com)
--   Refactor ClientConfigurationError #6471 (thomas.norling@microsoft.com)
+-   Refactor ClientAuthError for reduced size #6433
+-   Refactor ClientConfigurationError #6471
 -   Bump @azure/msal-common to v14.1.0
 
 ## 1.0.3
@@ -878,7 +886,7 @@ Fri, 11 Aug 2023 19:00:44 GMT
 
 ### Patches
 
--   Update dist settings for packages #6322 (hemoral@microsoft.com)
+-   Update dist settings for packages #6322
 -   Bump @azure/msal-common to v14.0.1
 
 ## 1.0.0
@@ -891,7 +899,7 @@ Mon, 07 Aug 2023 18:15:15 GMT
 
 ### Changes
 
--   Add exports to package.json and update type to module #6194 (thomas.norling@microsoft.com)
+-   Add exports to package.json and update type to module #6194
 
 ## 1.0.0-beta.1
 
@@ -907,13 +915,13 @@ Thu, 15 Jun 2023 22:19:25 GMT
 
 ### Changes
 
--   Include prebuilt binaries (thomas.norling@microsoft.com)
--   Drop TSDX in favor of using rollup & jest directly #5893 (thomas.norling@microsoft.com)
--   enable strict type checking (thomas.norling@microsoft.com)
--   Bump typescript version to 4.9.5 #5750 (kshabelko@microsoft.com)
--   Switch from enums to object literals to reduce the bundle size #6068 (kshabelko@microsoft.com)
--   Fix response expiresOn property (thomas.norling@microsoft.com)
--   Revert to common as a regular dependency #5985 (hemoral@microsoft.com)
+-   Include prebuilt binaries
+-   Drop TSDX in favor of using rollup & jest directly #5893
+-   enable strict type checking
+-   Bump typescript version to 4.9.5 #5750
+-   Switch from enums to object literals to reduce the bundle size #6068
+-   Fix response expiresOn property
+-   Revert to common as a regular dependency #5985
 -   Bump @azure/msal-common to v14.0.0-beta.0
 
 ## 1.0.0-alpha.34
@@ -922,7 +930,7 @@ Mon, 01 May 2023 20:47:42 GMT
 
 ### Changes
 
--   Update token expiry (thomas.norling@microsoft.com)
+-   Update token expiry
 -   Bump @azure/msal-common to v13.0.0
 
 ## 1.0.0-alpha.32
@@ -939,7 +947,7 @@ Tue, 07 Mar 2023 16:48:52 GMT
 
 ### Changes
 
--   Expose NativeBrokerPlugin #5485 (thomas.norling@microsoft.com)
+-   Expose NativeBrokerPlugin #5485
 -   Bump @azure/msal-common to v11.0.0
 
 ## 1.0.0-alpha.30
@@ -948,8 +956,8 @@ Mon, 06 Feb 2023 18:51:50 GMT
 
 ### Changes
 
--   Add Logging options to IPersistenceConfiguration #5626 (fredrik.rasch@gmail.com)
--   Include packageMetadata in bundle #5638 (thomas.norling@microsoft.com)
+-   Add Logging options to IPersistenceConfiguration #5626
+-   Include packageMetadata in bundle #5638
 -   Bump @azure/msal-common to v10.0.0
 
 ## 1.0.0-alpha.29
@@ -990,7 +998,7 @@ Mon, 10 Oct 2022 22:27:03 GMT
 
 ### Changes
 
--   Migrate from nan to node-api #5280 (thomas.norling@microsoft.com)
+-   Migrate from nan to node-api #5280
 -   Bump @azure/msal-common to v7.6.0
 
 ## 1.0.0-alpha.24
@@ -1007,7 +1015,7 @@ Fri, 02 Sep 2022 18:06:53 GMT
 
 ### Changes
 
--   Point to the correct esm file in msal-node-extensions package.json (#5135) (miles@svtrobotics.com)
+-   Point to the correct esm file in msal-node-extensions package.json (#5135)
 -   Bump @azure/msal-common to v7.4.0
 
 ## 1.0.0-alpha.22
@@ -1072,7 +1080,7 @@ Tue, 08 Feb 2022 00:41:06 GMT
 
 ### Changes
 
--   Update keytar dependency to ^7.8.0 #4483 (thomas.norling@microsoft.com)
+-   Update keytar dependency to ^7.8.0 #4483
 -   Bump @azure/msal-common to v6.1.0
 
 ## 1.0.0-alpha.14
@@ -1089,7 +1097,7 @@ Tue, 07 Dec 2021 00:17:01 GMT
 
 ### Changes
 
--   Use https to install bindings dependency #4234 (thomas.norling@microsoft.com)
+-   Use https to install bindings dependency #4234
 -   Bump @azure/msal-common to v5.2.0
 
 ## 1.0.0-alpha.12
@@ -1106,7 +1114,7 @@ Mon, 04 Oct 2021 23:12:35 GMT
 
 ### Changes
 
--   fix: integrate forked bindings package (kamausamuel11@gmail.com)
+-   fix: integrate forked bindings package
 -   Bump @azure/msal-common to v5.0.1
 
 ## 1.0.0-alpha.10
@@ -1115,7 +1123,7 @@ Thu, 09 Sep 2021 23:58:01 GMT
 
 ### Changes
 
--   Upgrade msal-common to v5 for Node extensions (janutter@microsoft.com)
+-   Upgrade msal-common to v5 for Node extensions
 
 ## 1.0.0-alpha.9
 
@@ -1123,8 +1131,8 @@ Thu, 22 Jul 2021 22:50:22 GMT
 
 ### Changes
 
--   feat: add the persistence creator (#3859) (samuelkamau@microsoft.com)
--   fix: bump up the msal-common version (samuelkamau@microsoft.com)
+-   feat: add the persistence creator (#3859)
+-   fix: bump up the msal-common version
 
 ## 1.0.0-alpha.8
 
@@ -1132,7 +1140,7 @@ Tue, 29 Jun 2021 00:28:30 GMT
 
 ### Changes
 
--   verifyPersistence returns the right value on failure(#3787) (sameera.gajjarapu@microsoft.com)
+-   verifyPersistence returns the right value on failure(#3787)
 
 ## 1.0.0-alpha.7
 
@@ -1140,7 +1148,7 @@ Wed, 23 Jun 2021 00:01:49 GMT
 
 ### Changes
 
--   Add logs to test beachball (sameera.gajjarapu@microsoft.com)
+-   Add logs to test beachball
 
 ## 1.0.0-alpha.6
 
@@ -1148,7 +1156,7 @@ Fri, 05 Mar 2021 21:26:46 GMT
 
 ### Changes
 
--   Fix lint in extensions to trigger version bump (janutter@microsoft.com)
+-   Fix lint in extensions to trigger version bump
 
 ## 1.0.0-alpha.5
 
@@ -1156,7 +1164,7 @@ Wed, 03 Mar 2021 22:13:23 GMT
 
 ### Changes
 
--   Fix npm audit warnings (janutter@microsoft.com)
+-   Fix npm audit warnings
 
 ## 1.0.0-alpha.4
 
@@ -1164,7 +1172,7 @@ Wed, 14 Oct 2020 23:45:07 GMT
 
 ### Changes
 
--   Update PersistenceCachePlugin (#2348) (sameera.gajjarapu@microsoft.com)
+-   Update PersistenceCachePlugin (#2348)
 
 ## 1.0.0-alpha.3
 
@@ -1172,7 +1180,7 @@ Wed, 23 Sep 2020 21:13:48 GMT
 
 ### Changes
 
--   Update error message (#2265) (sagonzal@microsoft.com)
+-   Update error message (#2265)
 
 # 1.0.0-alpha.2
 

@@ -3605,7 +3605,7 @@ export type ValidCacheType = AccountEntity | IdTokenEntity | AccessTokenEntity |
 export type ValidCredentialType = IdTokenEntity | AccessTokenEntity | RefreshTokenEntity;
 
 // @public (undocumented)
-export const version = "16.18.1";
+export const version = "16.18.2";
 
 // @public
 function wasClockTurnedBack(cachedAt: string): boolean;
