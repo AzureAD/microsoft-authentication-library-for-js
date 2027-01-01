@@ -1824,6 +1824,44 @@ describe("AuthorizationCodeClient unit tests", () => {
             );
         });
 
+        it("throws before token request when SSH key id is missing", async () => {
+            jest.spyOn(
+                Authority.prototype,
+                <any>"getEndpointMetadataFromNetwork"
+            ).mockResolvedValue(DEFAULT_OPENID_CONFIG_RESPONSE.body);
+            const executePostToTokenEndpointSpy = jest.spyOn(
+                TokenProtocol,
+                "executePostToTokenEndpoint"
+            );
+            const client = new AuthorizationCodeClient(
+                config,
+                stubPerformanceClient
+            );
+            const authCodeRequest: CommonAuthorizationCodeRequest = {
+                authenticationScheme: Constants.AuthenticationScheme.SSH,
+                authority: Constants.DEFAULT_AUTHORITY,
+                scopes: [
+                    ...TEST_CONFIG.DEFAULT_GRAPH_SCOPE,
+                    ...TEST_CONFIG.DEFAULT_SCOPES,
+                ],
+                redirectUri: TEST_URIS.TEST_REDIRECT_URI_LOCALHOST,
+                code: TEST_TOKENS.AUTHORIZATION_CODE,
+                codeVerifier: TEST_CONFIG.TEST_VERIFIER,
+                correlationId: RANDOM_TEST_GUID,
+                sshJwk: TEST_SSH_VALUES.SSH_JWK,
+            };
+
+            await expect(
+                client.acquireToken(authCodeRequest, 0, {
+                    code: authCodeRequest.code,
+                    nonce: "123523",
+                })
+            ).rejects.toMatchObject({
+                errorCode: ClientConfigurationErrorCodes.missingSshKid,
+            });
+            expect(executePostToTokenEndpointSpy).not.toHaveBeenCalled();
+        });
+
         it("properly handles expiration timestamps as strings", async () => {
             jest.spyOn(
                 Authority.prototype,
