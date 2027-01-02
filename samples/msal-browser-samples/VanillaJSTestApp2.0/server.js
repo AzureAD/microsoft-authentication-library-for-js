@@ -42,6 +42,20 @@ let logHttpRequests = true;
 // Set the front-end folder to serve public assets.
 app.use("/lib", express.static(path.join(__dirname, "../../../lib/msal-browser/lib")));
 
+const vendorAssets = {
+    "bootstrap.min.css": "bootstrap/dist/css/bootstrap.min.css",
+    "bootstrap.min.js": "bootstrap/dist/js/bootstrap.min.js",
+    "jquery.slim.min.js": "jquery/dist/jquery.slim.min.js",
+    "popper.min.js": "popper.js/dist/umd/popper.min.js",
+};
+Object.entries(vendorAssets).forEach(([name, modulePath]) => {
+    const serveAsset = express.static(path.dirname(require.resolve(modulePath)));
+    app.use("/vendor", (req, res, next) =>
+        req.path === `/${name}` ? serveAsset(req, res, next) : next()
+    );
+});
+app.use("/vendor", (req, res) => res.sendStatus(404));
+
 let sampleName = argv.sample || "default";
 const isSample = sampleFolders.includes(sampleName);
 if (sampleName && isSample) {
@@ -96,8 +110,11 @@ if (argv.https) {
     const certificate = fs.readFileSync('<path_to_key>/certs/cert.pem', 'utf8');
     const credentials = { key: privateKey, cert: certificate };
     const httpsServer = https.createServer(credentials, app);
-    httpsServer.listen(port);
+    httpsServer.listen(port, () => {
+        console.log(`Listening on port ${httpsServer.address().port}...`);
+    });
 } else {
-    app.listen(port);
+    const server = app.listen(port, () => {
+        console.log(`Listening on port ${server.address().port}...`);
+    });
 }
-console.log(`Listening on port ${port}...`);
